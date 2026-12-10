@@ -1,0 +1,405 @@
+# =====================================================================
+#  VillagerKeeper 設定ファイル
+#  変更したら /vk reload で反映できます(サーバー再起動は不要)
+# =====================================================================
+
+# ---------------------------------------------------------------------
+#  通貨
+#  取引の price(払う金額)と reward(もらえる金額)で使う通貨と、その価値です。
+#  価値は「エメラルド何個分か」で書きます。
+#  金額は自動で通貨アイテムに分けられます(取引欄は 2 つ、1 欄 64 個まで)。
+#    price: 200 → エメラルド 20 個 + エメラルドペーパー 2 枚
+#    price: 179 → エメラルド 8 個 + エメラルドブロック 19 個
+#    reward: 90 → エメラルドペーパー 1 枚
+#  "mm:名前" は MythicMobs のアイテムです(MythicMobs が必要)。
+# ---------------------------------------------------------------------
+currency:
+  units:
+    - item: EMERALD
+      value: 1
+    - item: EMERALD_BLOCK
+      value: 9
+    # エメラルドペーパー(エメラルドブロック 10 個分)
+    - item: "mm:1EBc_hikikaekenn"
+      value: 90
+
+# ---------------------------------------------------------------------
+#  取引
+#  バニラと同じく、職業レベルごとの「候補」から決まった数(pick)を
+#  ランダムに選んで村人に持たせます。
+#    - レベルが上がると、そのレベルの候補から選んで追加
+#    - まだ取引していない村人の職業ブロックを置き直すと、選び直し(取引の引き直し)
+#    - /vk reload で設定を変えても、選ばれている取引はそのまま、中身(個数など)だけ更新
+# ---------------------------------------------------------------------
+trades:
+  enabled: true
+
+  # pick を書かなかったレベルで選ぶ数(バニラは 2)
+  default-pick: 2
+
+  # ここに書いた職業だけ、取引をこの候補から選びます。
+  # 書いていない職業はバニラの取引のままです。
+  # 職業を書いた場合、書いていないレベルでは取引は増えません(レベル 1〜5 すべて書くのがおすすめ)。
+  #
+  # 職業名: armorer, butcher, cartographer, cleric, farmer, fisherman,
+  #         fletcher, leatherworker, librarian, mason, shepherd,
+  #         toolsmith, weaponsmith
+  #
+  # レベル: 1=見習い 2=熟練者 3=ベテラン 4=専門家 5=達人
+  #
+  # 1 レベルの書き方:
+  #   pick:   このレベルで選ぶ数(候補より多ければ全部)
+  #   trades: 候補のリスト
+  #
+  # 1 つの取引の書き方:
+  #   buy:    払うアイテム(1〜2個)  "アイテム名:個数"
+  #   price:  払う金額(エメラルド換算)。通貨アイテムに自動で分ける
+  #           buy と一緒に書くときは、合わせて 2 欄以内
+  #   sell:   もらえるアイテム        "アイテム名:個数"
+  #   reward: もらえる金額(エメラルド換算)。sell の代わりに書く
+  #   buy-brew: 買い取るお酒のレシピ名。払うのはそのお酒 1 本(品質は問わない)で、
+  #           reward が品質の基準(brew-buy.base-quality)のときの代金になります(下の「お酒の買い取り」)
+  #   sell-brew: 売るお酒のレシピ名。品質は村人ごとにランダムで、price が品質の基準
+  #           (brew-sell.base-quality)のときの値段になります(下の「お酒の販売」)
+  #   quality:  sell-brew の品質の範囲。"4-10" のように書く。省略時 1-10、"8" なら品質 8 だけ
+  #   max-uses:          在庫(補充までに取引できる回数)   省略時 12
+  #   xp:                村人が得る経験値(レベルアップ用) 省略時 2
+  #   price-multiplier:  需要による値上がりの強さ         省略時 0.05
+  #   give-player-xp:    プレイヤーに経験値オーブを出すか 省略時 true
+  #   id:                取引の名前(省略可)。省略すると「払う品>もらう品」になり、
+  #                      個数を変えても同じ取引として扱われます
+  #
+  # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
+  # MythicMobs のアイテムは "mm:アイテム名:個数" と書きます(例 "mm:smart_phone_green:1")。
+  # Brewery のお酒は "brew:レシピ名:品質" と書きます(品質 1〜10、省略すると 10)。
+  #   例 "brew:Wheatbeer"、"brew:Apple Cider:8"
+  #   Brewery・BreweryX ではレシピの名前(3 つのどれでも)か ID、
+  #   TheBrewingProject ではレシピの ID を書きます(品質は指定できず、常に最高品質)。
+  #   お酒は 1 欄に 1 本までです。buy に書くと、その品質ちょうどのお酒しか受け取れないため、
+  #   プレイヤーが作ったお酒を買い取るときは buy-brew を使ってください。
+  #
+  # 値上がり・割引(需要、村人の評判、村の英雄):
+  #   price で書いた取引は、取引画面を開いたときにバニラと同じ式で「金額(エメラルド換算)」に
+  #   値上がり・割引を掛け、通貨アイテムに分け直して表示します。
+  #   例: price 200 の取引を村の英雄 I で開く → 200 - 60 = 140 → エメラルド 50 + エメラルドペーパー 1
+  #   評判と需要の効き具合は price-multiplier で決まります(0 にすると評判・需要では動かず、村の英雄だけ効く)。
+  #   buy で通貨アイテムを直接書いた取引は、バニラどおり 1 欄目の個数に掛かります。
+  professions:
+    # 例: バニラの農民と同じ候補(怪しげなシチューは効果を指定できないため入れていません)
+    farmer:
+      1:
+        pick: 2
+        trades:
+          - buy: [WHEAT:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [POTATO:26]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [CARROT:22]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [BEETROOT:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: BREAD:6
+            max-uses: 16
+            xp: 1
+      2:
+        pick: 2
+        trades:
+          - buy: [PUMPKIN:6]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: PUMPKIN_PIE:4
+            max-uses: 12
+            xp: 5
+          - buy: [EMERALD:1]
+            sell: APPLE:4
+            max-uses: 16
+            xp: 5
+      3:
+        pick: 2
+        trades:
+          - buy: [MELON:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:3]
+            sell: COOKIE:18
+            max-uses: 12
+            xp: 10
+          # Brewery のお酒を足す例(先頭の # を外すと候補に加わります)
+          # - sell-brew: 白ビール              # お酒を売る(品質は村人ごとにランダム)
+          #   price: 5                        # 品質 5 の値段。品質 1 で 0.7 倍、品質 10 で 2 倍
+          #   max-uses: 8
+          #   xp: 10
+          # - buy-brew: 白ビール               # お酒を買い取る(品質は問わない)
+          #   reward: 9                       # 品質 5 でエメラルドブロック 1 個、品質 10 で 2 個
+          #   max-uses: 12
+          #   xp: 15
+      4:
+        pick: 2
+        trades:
+          - buy: [EMERALD:1]
+            sell: CAKE:1
+            max-uses: 12
+            xp: 15
+      5:
+        pick: 2
+        trades:
+          - buy: [EMERALD:3]
+            sell: GOLDEN_CARROT:3
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:4]
+            sell: GLISTERING_MELON_SLICE:3
+            max-uses: 12
+            xp: 30
+
+    # 例: 肉屋にお酒を売らせる(使うときは先頭の # を外してください)
+    # butcher:
+    #   1:
+    #     trades:
+    #       - buy: [CHICKEN:14]
+    #         sell: EMERALD:1
+    #         max-uses: 16
+    #       - buy: [PORKCHOP:7]
+    #         sell: EMERALD:1
+    #         max-uses: 16
+    #       - sell-brew: エール              # 品質 5 でエメラルドブロック 1 個
+    #         price: 9
+    #         quality: 3-10                 # 品質 3〜10 のどれか
+    #         max-uses: 8
+    #       - buy-brew: エール               # 買い取り(品質 5 でエメラルド 4 個分)
+    #         reward: 4                     # 売り値より十分安くする(下の「お酒の販売」の注意)
+    #   2:
+    #     trades:
+    #       - buy: [COAL:15]
+    #         sell: EMERALD:1
+    #         max-uses: 16
+    #         xp: 10
+    #       - buy: [EMERALD:1]
+    #         sell: COOKED_PORKCHOP:5
+    #         max-uses: 16
+    #         xp: 5
+    #       - buy: [EMERALD:1]
+    #         sell: COOKED_CHICKEN:8
+    #         max-uses: 16
+    #         xp: 5
+    #   3:
+    #     pick: 1
+    #     trades:
+    #       - price: 27                     # エメラルドブロック 3 個
+    #         sell: "brew:生ビール:8"       # 品質 8 ちょうどを売る(値段は固定)
+    #         max-uses: 6
+    #         xp: 20
+    #       - buy-brew: 蜂蜜酒
+    #         reward: 18                    # 品質 10 なら 36(エメラルドブロック 4 個)
+    #         max-uses: 8
+    #         xp: 20
+    #   4:
+    #     trades:
+    #       - buy: [DRIED_KELP_BLOCK:10]
+    #         sell: EMERALD:1
+    #         max-uses: 12
+    #         xp: 30
+    #   5:
+    #     pick: 1
+    #     trades:
+    #       - price: 90                     # エメラルドペーパー 1 枚
+    #         sell: "brew:金の蜂蜜酒"
+    #         max-uses: 3
+    #         xp: 30
+    #         price-multiplier: 0
+
+    # 例: 司書に MythicMobs のスマホを通貨で売らせ、本を買い取らせる
+    #     (使うときは先頭の # を外してください)
+    # librarian:
+    #   1:
+    #     trades:
+    #       - buy: [BOOK:4]
+    #         reward: 9                     # エメラルドブロック 1 個で買い取る
+    #       - price: 20
+    #         sell: "mm:smart_phone_red:1"  # エメラルド 20 個で売る
+    #   3:
+    #     pick: 1
+    #     trades:
+    #       - price: 200                    # エメラルド 20 個 + エメラルドペーパー 2 枚
+    #         sell: "mm:smart_phone_green:1"
+    #         max-uses: 3
+    #         xp: 15
+    #       - price: 900                    # エメラルドペーパー 10 枚
+    #         sell: "mm:smart_phone_indigo:1"
+    #         max-uses: 1
+    #         xp: 30
+    #         price-multiplier: 0
+
+    # 例: 道具鍛冶にダイヤのツルハシを売らせる(使うときは先頭の # を外してください)
+    # toolsmith:
+    #   1:
+    #     trades:
+    #       - buy: [COAL:15]
+    #         sell: EMERALD:1
+    #       - buy: [EMERALD:1]
+    #         sell: STONE_PICKAXE:1
+    #   3:
+    #     pick: 1
+    #     trades:
+    #       - buy: [EMERALD:12, DIAMOND:1]
+    #         sell: DIAMOND_PICKAXE:1
+    #         max-uses: 3
+    #         xp: 15
+
+# ---------------------------------------------------------------------
+#  お酒の買い取り(Brewery・BreweryX・TheBrewingProject が必要)
+#  買い取るお酒は、上の trades の取引候補に buy-brew で書きます。ほかの取引と同じように
+#  ランダムに選ばれ、取引画面の中でバニラの取引と同じ操作で売れます。
+#
+#    - buy-brew: 白ビール    レシピ名(Brewery は 3 つの名前のどれか、または config のレシピ ID)
+#      reward: 9            品質が base-quality のときの代金(エメラルド換算)
+#      max-uses: 12         在庫(補充までに買い取る本数)  省略時 12
+#      xp: 10               村人が得る経験値               省略時 2
+#      price-multiplier: 0.05  評判の効き具合              省略時 0.05
+#
+#  取引の「払うもの」は、お酒の名前とカスタムモデルデータ(どちらも名札では付けられない)だけを
+#  見ます。熟成年数や効果が違っても、同じお酒なら置けます。取引一覧には品質 base-quality の
+#  名前とアイコンが出ます(名前とアイコンは品質 3 以下 / 4〜7 / 8 以上で変わります)。
+#  お酒を置くと、品質を読んで、その品質の代金を「もらうもの」に出します。
+#
+#  代金 = reward × 品質倍率
+#    品質 1 以下 … min-multiplier 倍(0.1 倍)
+#    品質 base-quality … 1.0 倍(reward のまま)
+#    品質 10 … max-multiplier 倍(2 倍)
+#    その間は直線で変わります(品質は Brewery の 0〜10。TheBrewingProject はスコア 0〜1 を 10 倍)。
+#  apply-reputation が true なら、評判と村の英雄で代金が上がります(評判が悪いと下がります)。
+#  代金は通貨アイテム 1 種類・1 欄(64 個まで)で、ちょうど表せない金額は切り下げます
+#  (例 100 → エメラルドブロック 11 個 = 99)。
+#  名前だけ似せた偽物や、代金を出し直す前のお酒は、取引の瞬間に確かめて受け取りません。
+# ---------------------------------------------------------------------
+brew-buy:
+  min-multiplier: 0.1
+  max-multiplier: 2.0
+  base-quality: 5
+  apply-reputation: true
+
+# ---------------------------------------------------------------------
+#  お酒の販売(Brewery・BreweryX・TheBrewingProject が必要)
+#  売るお酒は、上の trades の取引候補に sell-brew で書きます。
+#
+#    - sell-brew: エール      レシピ名(Brewery は 3 つの名前のどれか、または config のレシピ ID)
+#      price: 9              品質が base-quality のときの値段(エメラルド換算)
+#      quality: 3-10         村人ごとに決める品質の範囲(省略時 1-10)
+#      max-uses: 8
+#
+#  お酒の品質は、その取引が村人に選ばれたときにランダムで決まり、その村人はずっと同じ品質の
+#  お酒を売ります(職業ブロックを置き直して取引を引き直すと決め直します)。
+#  値段 = price × 品質倍率
+#    品質 1 以下 … min-multiplier 倍(0.7 倍)
+#    品質 base-quality … 1.0 倍(price のまま)
+#    品質 10 … max-multiplier 倍(2 倍)
+#  取引画面では、ほかの price の取引と同じく需要・評判・村の英雄で値段が動きますが、
+#  どれだけ値引きされても price × min-price-multiplier(0.7 倍)より安くはなりません。
+#  TheBrewingProject は品質を指定できないため、品質 10 だけを売ります。
+#  注意: 同じお酒を売る村人と買い取る村人がいると、村の英雄・評判の割引とボーナスで
+#  差額が出ることがあります。買い取りの reward は売り値(price)の半分以下がおすすめです。
+# ---------------------------------------------------------------------
+brew-sell:
+  min-multiplier: 0.7
+  max-multiplier: 2.0
+  base-quality: 5
+  min-price-multiplier: 0.7
+
+# ---------------------------------------------------------------------
+#  村人のリスポーン
+#  プレイヤーに倒された場合(素手・剣・弓・プレイヤーが着火した TNT・ペットなど)は
+#  リスポーンしません。それ以外(襲撃者、ゾンビ、窒息、void、落下、溶岩、雷、
+#  圧死、/kill など)で死んだ村人は、職業・レベル・経験値・取引・名前を引き継いで
+#  復活します。
+#  直前にプレイヤーが殴っていても、最後に襲撃者やゾンビなどのモブに倒された場合は
+#  プレイヤー以外の死として復活します。
+# ---------------------------------------------------------------------
+respawn:
+  enabled: true
+
+  # true: 就職したことがある村人だけ復活させる(無職・ニットウィット・子供は復活しない)
+  #       村人は就職した時点で登録(確定)され、villagers.yml に保存されます
+  # false: すべての村人を復活させる
+  only-employed: true
+
+  # 死んでから復活するまでの秒数
+  delay-seconds: 5
+
+  # 復活させる場所の優先順。上から順に使える場所を探します。
+  # どの場所も、ブロックに埋まる・溶岩や火の中・ワールドの高さの外なら使いません。
+  #   death       … 死んだ場所(下の unsafe-death-causes で死んだときは使わない)
+  #   bed         … その村人が使っていたベッド
+  #   job_site    … その村人の職業ブロック
+  #   world_spawn … ワールドの初期スポーン地点
+  locations:
+    - death
+    - bed
+    - job_site
+    - world_spawn
+
+  # この原因で死んだときは、死んだ場所では復活させない(また死ぬのを防ぐため)
+  #   RAID        … 襲撃者(ピリジャー・ヴィンディケーター・ラヴェジャー・エヴォーカー・魔女など)
+  #   SUFFOCATION … 窒息(ブロックに埋まった)
+  #   VOID        … 奈落に落ちた
+  #   CRAMMING    … 詰め込みすぎによる圧死
+  unsafe-death-causes:
+    - RAID
+    - SUFFOCATION
+    - VOID
+    - CRAMMING
+    - LAVA
+    - FIRE
+    - FIRE_TICK
+    - HOT_FLOOR
+    - DROWNING
+    - FREEZE
+    - CONTACT
+
+  # false(既定): バニラどおり、ゾンビに倒されるとゾンビ村人になることがある。
+  #   治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない。
+  #   ゾンビ村人にならずに死んだ場合は、ほかの死因と同じく復活する。
+  # true: ゾンビ村人にならないようにして、村人として復活させる
+  prevent-zombie-conversion: false
+
+  # 雷に打たれても魔女にならないようにする
+  prevent-witch-conversion: true
+
+  # 復活した村人が職業を失わないようにする
+  # (まだ一度も取引していない村人は経験値 1 で復活するため、その後の取引の引き直しはできません)
+  keep-profession: true
+
+  # 復活・プレイヤーによる殺害をサーバーログに出す
+  log: true
+
+# ---------------------------------------------------------------------
+#  保存(plugins/VillagerKeeper/villagers.yml)
+#  登録済みの村人の状態と、復活待ちの村人を保存します。
+#  復活待ちは死亡した時点ですぐ保存するので、サーバーが落ちても次の起動時に復活します。
+# ---------------------------------------------------------------------
+storage:
+  # 登録済みの村人の状態を書き出す間隔(秒)
+  save-interval-seconds: 60
+
+# ---------------------------------------------------------------------
+#  他プラグインとの共存
+#  ここに書いたメタデータが付いた村人には、取引の書き換えもリスポーンもしません。
+#    shopkeeper … Shopkeepers の店員
+#    NPC        … Citizens の NPC
+#  他の NPC プラグインを使う場合は、そのプラグインが付けるメタデータ名を追加してください。
+# ---------------------------------------------------------------------
+compat:
+  ignore-metadata:
+    - shopkeeper
+    - NPC

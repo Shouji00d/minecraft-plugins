@@ -1,0 +1,105 @@
+package com.example.villagerkeeper;
+
+import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Villager;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public final class VillagerKeeperPlugin extends JavaPlugin {
+
+    private TradeManager tradeManager;
+    private RespawnManager respawnManager;
+    private NpcFilter npcFilter;
+    private VillagerStore store;
+    private BrewSupport brewSupport;
+    private BrewBuyManager brewBuyManager;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+
+        npcFilter = new NpcFilter(this);
+        npcFilter.load();
+
+        brewSupport = new BrewSupport();
+
+        // お酒の買い取りの設定(基準の品質)は、取引の読み込みで使うので先に読む
+        brewBuyManager = new BrewBuyManager(this, brewSupport);
+        brewBuyManager.load();
+
+        tradeManager = new TradeManager(this);
+        tradeManager.load();
+
+        store = new VillagerStore(this);
+        store.load();
+        store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
+
+        respawnManager = new RespawnManager(this);
+        respawnManager.load();
+
+        getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
+        getServer().getPluginManager().registerEvents(respawnManager, this);
+
+        PluginCommand cmd = getCommand("villagerkeeper");
+        if (cmd != null) {
+            cmd.setExecutor(new KeeperCommand(this));
+        }
+
+        // 前回の停止・クラッシュで残った復活待ちを、ワールドの準備ができてから処理する
+        getServer().getScheduler().runTaskLater(this, respawnManager::resumePending, 40L);
+
+        // MythicMobs・Brewery はアイテムやレシピの読み込みが遅れることがあるので、作れなかったものがあれば 5 秒後に読み直す
+        getServer().getScheduler().runTaskLater(this, () -> {
+            if (tradeManager.hadExternalFailures()) {
+                getLogger().info("MythicMobs・Brewery のアイテムを読み直します");
+                tradeManager.load();
+            }
+        }, 100L);
+        getLogger().info("VillagerKeeper を有効化しました");
+    }
+
+    @Override
+    public void onDisable() {
+        // 復活待ちはファイルに残し、次の起動時に復活させる
+        if (respawnManager != null) respawnManager.cancelTasks();
+        if (store != null) store.close();
+    }
+
+    void reloadAll() {
+        reloadConfig();
+        npcFilter.load();
+        brewBuyManager.load();
+        tradeManager.load();
+        respawnManager.load();
+        store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
+    }
+
+    /** 村人の現在の状態を登録・保存する(未登録なら登録して「確定」させる)。取引中は保存しない(閉じたときに保存)。 */
+    void saveState(Villager villager) {
+        if (villager.isTrading()) return;
+        store.put(villager, VillagerState.capture(villager, tradeManager.pdcKeys()));
+    }
+
+    TradeManager trades() {
+        return tradeManager;
+    }
+
+    RespawnManager respawns() {
+        return respawnManager;
+    }
+
+    NpcFilter npcs() {
+        return npcFilter;
+    }
+
+    VillagerStore store() {
+        return store;
+    }
+
+    BrewSupport brews() {
+        return brewSupport;
+    }
+
+    BrewBuyManager brewBuy() {
+        return brewBuyManager;
+    }
+}
