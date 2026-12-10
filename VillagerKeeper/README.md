@@ -56,6 +56,7 @@ trades:
 - `group` はリストでも書ける(`group: [パン, 野菜料理]`)。どれか 1 つが合えば合っている扱い
 - group・weight・follow-only を変えても、すでに選ばれている取引はそのまま(次に選ぶときから効く)
 - 同梱の config.yml の農民(パン / 甘味 / 野菜料理 / ジュース)と肉屋(加工肉 / 保存食 / 肉料理 / 酒)が例
+- 武器鍛冶(weaponsmith)と防具鍛冶(armorer)の例は系統なし。MythicMobs の装備(3_CraftWeapon / 3_Craft_Equipment)を、レベルが上がるほど上位の素材になるよう並べてある
 
 ## カスタムアイテム
 

@@ -785,6 +785,524 @@ trades:
             group: 酒
             follow-only: true
 
+    # 武器鍛冶: MythicMobs の武器(系統なし。レベルが上がるほど上位の素材)
+    weaponsmith:
+      1:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [STICK:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - price: 3                      # 木のレイピア
+            sell: "mm:Craft_Wooden_Sword2:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木の刀
+            sell: "mm:Craft_Wooden_Sword4:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # 大樹の剣
+            sell: "mm:Craft_Bigtree_Sword1:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # 骨の剣
+            sell: "mm:Craft_Bone_Sword:1"
+            max-uses: 3
+            xp: 2
+          - price: 5                      # 石のレイピア
+            sell: "mm:Craft_Stone_Sword2:1"
+            max-uses: 3
+            xp: 2
+          - price: 5                      # 石の大剣
+            sell: "mm:Craft_Stone_Sword3:1"
+            max-uses: 3
+            xp: 2
+          - price: 5                      # 石の鎚
+            sell: "mm:Craft_Stone_Axe2:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 石のナイフ
+            sell: "mm:Craft_Stone_Offhand5:1"
+            max-uses: 3
+            xp: 2
+      2:
+        trades:
+          - buy: [IRON_INGOT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - price: 12                     # 鉄のレイピア
+            sell: "mm:Craft_Iron_Sword2:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の大剣
+            sell: "mm:Craft_Iron_Sword3:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の刀
+            sell: "mm:Craft_Iron_Sword4:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の鎚
+            sell: "mm:Craft_Iron_Axe2:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 鉄のナイフ
+            sell: "mm:Craft_Iron_Offhand5:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 骨の大剣
+            sell: "mm:Craft_Bone_Sword3:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 金のレイピア
+            sell: "mm:Craft_Golden_Sword2:1"
+            max-uses: 3
+            xp: 10
+          - price: 15                     # 蝦夷刀
+            sell: "mm:craft_sword1:1"
+            max-uses: 3
+            xp: 10
+      3:
+        trades:
+          - buy: [FLINT:24]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - price: 27                     # ハイメタルソード
+            sell: "mm:Craft_Highiron_Sword:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルレイピア
+            sell: "mm:Craft_Highiron_Sword2:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルクレイモア
+            sell: "mm:Craft_Highiron_Sword3:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルシミター
+            sell: "mm:Craft_Highiron_Sword4:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルハンマー
+            sell: "mm:Craft_Highiron_Axe2:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 打刀
+            sell: "mm:craft_sword4:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ブロードソード
+            sell: "mm:craft_sword44:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 珊瑚の剣
+            sell: "mm:Craft_Coral_Sword:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 水晶の剣
+            sell: "mm:Craft_Quartz_Sword:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 青氷の剣
+            sell: "mm:Craft_Ice_Sword:1"
+            max-uses: 2
+            xp: 20
+      4:
+        trades:
+          - buy: [DIAMOND:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 63                     # ハイダイヤモンドソード
+            sell: "mm:Craft_Highdiamond_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドクレイモア
+            sell: "mm:Craft_Highdiamond_Sword3:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドシミター
+            sell: "mm:Craft_Highdiamond_Sword4:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ダイヤモンドの刀
+            sell: "mm:Craft_Diamond_Sword4:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # ルーンソード
+            sell: "mm:Craft_Rune_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動の剣
+            sell: "mm:Craft_Electric_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # オブシダンソード
+            sell: "mm:Craft_Obsidian_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 太刀
+            sell: "mm:craft_sword5:1"
+            max-uses: 2
+            xp: 30
+          - price: 81                     # 風切
+            sell: "mm:craft_sword7:1"
+            max-uses: 2
+            xp: 30
+          - price: 81                     # 火切
+            sell: "mm:craft_sword8:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # ナイトソード
+            sell: "mm:craft_sword45:1"
+            max-uses: 2
+            xp: 30
+      5:
+        trades:
+          - price: 180                    # ハイネザライトソード
+            sell: "mm:Craft_Highnetherite_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトクレイモア
+            sell: "mm:Craft_Highnetherite_Sword3:1"
+            max-uses: 1
+            xp: 30
+          - price: 135                    # ネザライトの刀
+            sell: "mm:Craft_Netherite_Sword4:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の剣
+            sell: "mm:Craft_Hermit_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の剣
+            sell: "mm:Craft_Backdoor_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 純潔の剣
+            sell: "mm:Craft_Purity_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 竜爪
+            sell: "mm:craft_sword15:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 龍牙
+            sell: "mm:craft_sword16:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 精霊剣
+            sell: "mm:craft_sword47:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # カリバーン
+            sell: "mm:craft_sword51:1"
+            max-uses: 1
+            xp: 30
+
+    # 防具鍛冶: MythicMobs の防具・盾・アクセサリー(系統なし)
+    armorer:
+      1:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [LEATHER:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - price: 3                      # 木のリボン
+            sell: "mm:Craft_Wooden_Helmet:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木のチュニック
+            sell: "mm:Craft_Wooden_Chestplate:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木のスカート
+            sell: "mm:Craft_Wooden_Leggings:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木の靴
+            sell: "mm:Craft_Wooden_Boots:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールリボン
+            sell: "mm:Craft_Wool_Helmet:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールドレス
+            sell: "mm:Craft_Wool_Chestplate:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールスカート
+            sell: "mm:Craft_Wool_Leggings:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールブーツ
+            sell: "mm:Craft_Wool_Boots:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # 石の盾
+            sell: "mm:Craft_Stone_Offhand6:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 皮の手袋
+            sell: "mm:Craft_Wooden_Offhand1:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木の腕輪
+            sell: "mm:Craft_Wooden_Offhand3:1"
+            max-uses: 3
+            xp: 2
+      2:
+        trades:
+          - buy: [IRON_INGOT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - price: 9                      # 厚手のリボン
+            sell: "mm:Craft_Thick_Helmet:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 厚手のドレス
+            sell: "mm:Craft_Thick_Chestplate:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 厚手のスカート
+            sell: "mm:Craft_Thick_Leggings:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 厚手の靴
+            sell: "mm:Craft_Thick_Boots:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーグラス
+            sell: "mm:Craft_Fiberglass_Helmet:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーベスト
+            sell: "mm:Craft_Fiberglass_Chestplate:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーレッグ
+            sell: "mm:Craft_Fiberglass_Leggings:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーブーツ
+            sell: "mm:Craft_Fiberglass_Boots:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の盾
+            sell: "mm:Craft_Iron_Offhand6:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 骨の盾
+            sell: "mm:Craft_Bone_Offhand6:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の篭手
+            sell: "mm:Craft_Iron_Offhand2:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の指輪
+            sell: "mm:Craft_Iron_Offhand4:1"
+            max-uses: 3
+            xp: 10
+      3:
+        trades:
+          - buy: [LAVA_BUCKET:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - price: 27                     # ハイメタルヘルム
+            sell: "mm:Craft_Highiron_Helmet:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルプレート
+            sell: "mm:Craft_Highiron_Chestplate:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルレギンス
+            sell: "mm:Craft_Highiron_Leggings:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルブーツ
+            sell: "mm:Craft_Highiron_Boots:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンヘルメット
+            sell: "mm:Craft_Rune_Helmet:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンベスト
+            sell: "mm:Craft_Rune_Chestplate:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンレギンス
+            sell: "mm:Craft_Rune_Leggings:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンブーツ
+            sell: "mm:Craft_Rune_Boots:1"
+            max-uses: 2
+            xp: 20
+          - price: 18                     # 金の盾
+            sell: "mm:Craft_Golden_Offhand6:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 珊瑚の盾
+            sell: "mm:Craft_Coral_Offhand6:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 水晶の盾
+            sell: "mm:Craft_Quartz_Offhand6:1"
+            max-uses: 2
+            xp: 20
+      4:
+        trades:
+          - buy: [DIAMOND:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 63                     # ハイダイヤモンドヘルム
+            sell: "mm:Craft_Highdiamond_Helmet:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドプレート
+            sell: "mm:Craft_Highdiamond_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドレギンス
+            sell: "mm:Craft_Highdiamond_Leggings:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドブーツ
+            sell: "mm:Craft_Highdiamond_Boots:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーヘルム
+            sell: "mm:Craft_Kevlar_Helmet:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーアーマー
+            sell: "mm:Craft_Kevlar_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーレギンス
+            sell: "mm:Craft_Kevlar_Leggings:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーブーツ
+            sell: "mm:Craft_Kevlar_Boots:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のヘルメット
+            sell: "mm:Craft_Electric_Helmet:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のチェストプレート
+            sell: "mm:Craft_Electric_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のレギンス
+            sell: "mm:Craft_Electric_Leggings:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のブーツ
+            sell: "mm:Craft_Electric_Boots:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ダイヤモンドの盾
+            sell: "mm:Craft_Diamond_Offhand6:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # オブシダンシールド
+            sell: "mm:Craft_Obsidian_Offhand6:1"
+            max-uses: 2
+            xp: 30
+      5:
+        trades:
+          - price: 180                    # ハイネザライトヘルム
+            sell: "mm:Craft_Highnetherite_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトプレート
+            sell: "mm:Craft_Highnetherite_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトレギンス
+            sell: "mm:Craft_Highnetherite_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトブーツ
+            sell: "mm:Craft_Highnetherite_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の兜
+            sell: "mm:Craft_Hermit_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の鎧
+            sell: "mm:Craft_Hermit_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の腰当て
+            sell: "mm:Craft_Hermit_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の靴
+            sell: "mm:Craft_Hermit_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の兜
+            sell: "mm:Craft_Backdoor_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の鎧
+            sell: "mm:Craft_Backdoor_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の腰当て
+            sell: "mm:Craft_Backdoor_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の靴
+            sell: "mm:Craft_Backdoor_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の兜
+            sell: "mm:Craft_Purity_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の鎧
+            sell: "mm:Craft_Purity_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の腰当て
+            sell: "mm:Craft_Purity_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の靴
+            sell: "mm:Craft_Purity_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ネザライトの盾
+            sell: "mm:Craft_Netherite_Offhand6:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ネザライトの指輪
+            sell: "mm:Craft_Netherite_Offhand4:1"
+            max-uses: 1
+            xp: 30
+
     # 例: 司書に MythicMobs のスマホを通貨で売らせ、本を買い取らせる
     #     (使うときは先頭の # を外してください)
     # librarian:
