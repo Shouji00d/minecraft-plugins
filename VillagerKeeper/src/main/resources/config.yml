@@ -24,6 +24,233 @@ currency:
       value: 90
 
 # ---------------------------------------------------------------------
+#  カスタムアイテム
+#  RecipeManager の料理のように「バニラのアイテムに名前・カスタムモデルデータ(・説明文)を
+#  付けただけ」のアイテムを、ここで名前を付けて定義します。取引には "custom:名前:個数" で使えます。
+#    material: 元のアイテム(英語の ID)
+#    name:     表示名。RecipeManager の @name と同じ文字列(§f や &f の色コードもそのまま)
+#    model:    カスタムモデルデータ(RecipeManager の @custommodeldata)
+#    lore:     説明文のリスト(RecipeManager の @lore。無ければ省略)
+#  名前・モデル・説明文が RecipeManager の完成品とぴったり同じなら、作業台で作ったものと
+#  村人から買ったものが同じアイテムとして重なります(1 文字でも違うと重なりません)。
+#  下は RecipeManager の recipes/1_Craft_Foods.txt から写したものです。
+# ---------------------------------------------------------------------
+custom-items:
+  玉子サンド:
+    material: PUMPKIN_PIE
+    name: "§f玉子サンド§f"
+    model: 1
+  フルーツサンド:
+    material: PUMPKIN_PIE
+    name: "§fフルーツサンド§f"
+    model: 1
+  ポテトサンド:
+    material: PUMPKIN_PIE
+    name: "§fポテトサンド§f"
+    model: 1
+  チョコサンド:
+    material: PUMPKIN_PIE
+    name: "§fチョコサンド§f"
+    model: 1
+  ドーナッツ:
+    material: PUMPKIN_PIE
+    name: "§fドーナッツ§f"
+    model: 5
+  飴:
+    material: COOKIE
+    name: "§f飴§f"
+    model: 1
+  グミ:
+    material: COOKIE
+    name: "§fグミ§f"
+    model: 2
+  いちごクレープ:
+    material: PUMPKIN_PIE
+    name: "§fいちごクレープ§f"
+    model: 2
+  チョコクレープ:
+    material: PUMPKIN_PIE
+    name: "§fチョコクレープ§f"
+    model: 2
+  りんごクレープ:
+    material: PUMPKIN_PIE
+    name: "§fりんごクレープ§f"
+    model: 2
+  ピザまん:
+    material: PUMPKIN_PIE
+    name: "§fピザまん§f"
+    model: 6
+  チーズまん:
+    material: PUMPKIN_PIE
+    name: "§fチーズまん§f"
+    model: 6
+  チョコまん:
+    material: PUMPKIN_PIE
+    name: "§fチョコまん§f"
+    model: 6
+  アイスクリーム:
+    material: PUMPKIN_PIE
+    name: "§fアイスクリーム§f"
+    model: 3
+  わたあめ:
+    material: COOKIE
+    name: "§fわたあめ"
+    model: 11
+    lore: ["§3夏祭りの売店で売っている和菓子"]
+  チョコバナナ:
+    material: APPLE
+    name: "§fチョコバナナ§f"
+    model: 11
+  山盛り野菜サラダ:
+    material: RABBIT_STEW
+    name: "§f山盛り野菜サラダ§f"
+    model: 6
+  フルーツサラダ:
+    material: RABBIT_STEW
+    name: "§fフルーツサラダ§f"
+    model: 6
+  山菜のポトフ:
+    material: RABBIT_STEW
+    name: "§f山菜のポトフ§f"
+    model: 5
+  甘露煮野菜:
+    material: RABBIT_STEW
+    name: "§f甘露煮野菜§f"
+    model: 5
+  ポテトグラタン:
+    material: RABBIT_STEW
+    name: "§fポテトグラタン§f"
+    model: 11
+  かぼちゃグラタン:
+    material: RABBIT_STEW
+    name: "§fかぼちゃグラタン§f"
+    model: 11
+  かぼちゃオムレツ:
+    material: RABBIT_STEW
+    name: "§fかぼちゃオムレツ§f"
+    model: 3
+  チョココロネ:
+    material: PUMPKIN_PIE
+    name: "§fチョココロネ§f"
+    model: 9
+  野菜カレー:
+    material: RABBIT_STEW
+    name: "§f野菜カレー§f"
+    model: 9
+  キノコピザ:
+    material: RABBIT_STEW
+    name: "§fキノコピザ§f"
+    model: 13
+  ソーセージ:
+    material: COOKED_PORKCHOP
+    name: "§fソーセージ§f"
+    model: 2
+  ペミカン:
+    material: COOKED_MUTTON
+    name: "§fペミカン§f"
+    model: 1
+    lore: ["§3保存と携帯に適した脂肪の塊", "§cゲロの臭いとウンコの味がする"]
+  唐揚げサンド:
+    material: PUMPKIN_PIE
+    name: "§f唐揚げサンド§f"
+    model: 1
+  豚カツサンド:
+    material: PUMPKIN_PIE
+    name: "§f豚カツサンド§f"
+    model: 1
+  フランクフルト:
+    material: PUMPKIN_PIE
+    name: "§fフランクフルト§f"
+    model: 1203
+  携帯食料:
+    material: COOKED_BEEF
+    name: "§f携帯食料§f"
+    model: 1
+    lore: ["§3加工された栄養ペースト"]
+  甘露煮肉:
+    material: RABBIT_STEW
+    name: "§f甘露煮肉§f"
+    model: 5
+  肉まん:
+    material: PUMPKIN_PIE
+    name: "§f肉まん§f"
+    model: 6
+  ブタまん:
+    material: PUMPKIN_PIE
+    name: "§fブタまん§f"
+    model: 6
+  アメリカンドッグ:
+    material: PUMPKIN_PIE
+    name: "§fアメリカンドッグ§f"
+    model: 1204
+  ホットドッグ:
+    material: PUMPKIN_PIE
+    name: "§fホットドッグ§f"
+    model: 1201
+  非常用食品:
+    material: COOKED_BEEF
+    name: "§f非常用食品§f"
+    model: 1
+    lore: ["§3パッケージされた総合栄養食"]
+  ミートオムレツ:
+    material: RABBIT_STEW
+    name: "§fミートオムレツ§f"
+    model: 3
+  鶏ガラ風ラーメン:
+    material: RABBIT_STEW
+    name: "§f鶏ガラ風ラーメン§f"
+    model: 2
+  ハンバーガー:
+    material: PUMPKIN_PIE
+    name: "§fハンバーガー§f"
+    model: 1202
+  高級保存食:
+    material: COOKED_BEEF
+    name: "§f高級保存食§f"
+    model: 1
+    lore: ["§3とっても美味しいレトルト食品"]
+  ビーフカレー:
+    material: RABBIT_STEW
+    name: "§fビーフカレー§f"
+    model: 9
+  チキンカレー:
+    material: RABBIT_STEW
+    name: "§fチキンカレー§f"
+    model: 9
+  豚骨風ラーメン:
+    material: RABBIT_STEW
+    name: "§f豚骨風ラーメン§f"
+    model: 2
+  パストラミビーフサンド:
+    material: PUMPKIN_PIE
+    name: "§fパストラミビーフサンド§f"
+    model: 1
+  チーズバーガー:
+    material: PUMPKIN_PIE
+    name: "§fチーズバーガー§f"
+    model: 1205
+  煮込みハンバーグ:
+    material: RABBIT_STEW
+    name: "§f煮込みハンバーグ§f"
+    model: 12
+  ベーコンピザ:
+    material: RABBIT_STEW
+    name: "§fベーコンピザ§f"
+    model: 13
+  野性味オードブル:
+    material: RABBIT_STEW
+    name: "§f野性味オードブル§f"
+    model: 1
+  フライドポテト:
+    material: BAKED_POTATO
+    name: "§fフライドポテト§f"
+    model: 1
+  チキンナゲット:
+    material: COOKED_CHICKEN
+    name: "§fチキンナゲット§f"
+    model: 2
+
+# ---------------------------------------------------------------------
 #  取引
 #  バニラと同じく、職業レベルごとの「候補」から決まった数(pick)を
 #  ランダムに選んで村人に持たせます。
@@ -35,7 +262,21 @@ trades:
   enabled: true
 
   # pick を書かなかったレベルで選ぶ数(バニラは 2)
-  default-pick: 2
+  # カスタムアイテムの候補が多いので 3 にしています。すでにいる村人も、次に取引画面を開いたときに
+  # 各レベルの取引が 3 つになるまで追加されます(選ばれている取引はそのまま)。
+  default-pick: 3
+
+  # 取引の「系統」(group)と育ち方
+  #   候補に group: 系統名 を書くと、その村人がすでに持っている系統の候補が、
+  #   次のレベルで group-bonus 倍だけ選ばれやすくなります(レベル 1 で引いた方向に育つ)。
+  #     例: レベル 1 で「玉子サンド」(group: パン)を引いた農民は、レベル 2 で
+  #         ポテトサンド・ピザまんなどパンの系統が出やすい
+  #   weight: 2         … この候補自体の選ばれやすさ(省略時 1)
+  #   follow-only: true … その系統をすでに持っている村人にだけ出る(系統の上位品)
+  #   group はリストでも書けます(例 group: [パン, 野菜料理])。どれか 1 つが合えば合っている扱い。
+  #   group・weight・follow-only を変えても、すでに選ばれている取引は変わりません(次に選ぶときから効く)。
+  # group-bonus を 1 にすると、系統は選ばれやすさに影響しません(follow-only だけ効く)。
+  group-bonus: 4
 
   # ここに書いた職業だけ、取引をこの候補から選びます。
   # 書いていない職業はバニラの取引のままです。
@@ -68,9 +309,13 @@ trades:
   #   give-player-xp:    プレイヤーに経験値オーブを出すか 省略時 true
   #   id:                取引の名前(省略可)。省略すると「払う品>もらう品」になり、
   #                      個数を変えても同じ取引として扱われます
+  #   group:             取引の系統(省略可)。上の group-bonus を参照
+  #   weight:            選ばれやすさ                       省略時 1
+  #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
   # MythicMobs のアイテムは "mm:アイテム名:個数" と書きます(例 "mm:smart_phone_green:1")。
+  # 下の custom-items に書いたアイテムは "custom:名前:個数" と書きます(例 "custom:チョココロネ:3")。
   # Brewery のお酒は "brew:レシピ名:品質" と書きます(品質 1〜10、省略すると 10)。
   #   例 "brew:Wheatbeer"、"brew:Apple Cider:8"
   #   Brewery・BreweryX ではレシピの名前(3 つのどれでも)か ID、
@@ -85,48 +330,109 @@ trades:
   #   評判と需要の効き具合は price-multiplier で決まります(0 にすると評判・需要では動かず、村の英雄だけ効く)。
   #   buy で通貨アイテムを直接書いた取引は、バニラどおり 1 欄目の個数に掛かります。
   professions:
-    # 例: バニラの農民と同じ候補(怪しげなシチューは効果を指定できないため入れていません)
+    # 農民: バニラの作物の買い取り + RecipeManager の料理(custom:)・MythicMobs の食べ物(mm:)・
+    #       Brewery のジュース(sell-brew)を売る。
+    #   系統(group): パン / 甘味 / 野菜料理 / ジュース
+    #   レベル 1 で引いた系統が、レベル 2 以降で出やすくなります(group-bonus)。
+    #   follow-only の取引は、その系統をすでに持っている村人にだけ出る「上位品」です。
     farmer:
       1:
-        pick: 2
         trades:
           - buy: [WHEAT:20]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [POTATO:26]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [CARROT:22]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [BEETROOT:15]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [EMERALD:1]
             sell: BREAD:6
             max-uses: 16
             xp: 1
+            group: パン
+          - price: 2
+            sell: "custom:玉子サンド:3"
+            max-uses: 12
+            xp: 2
+            group: パン
+          - price: 2
+            sell: "custom:フルーツサンド:3"
+            max-uses: 12
+            xp: 2
+            group: パン
+          - price: 2
+            sell: "custom:ドーナッツ:2"
+            max-uses: 12
+            xp: 2
+            group: 甘味
+          - price: 1
+            sell: "custom:飴:4"
+            max-uses: 16
+            xp: 1
+            group: 甘味
+          - sell-brew: リンゴジュース
+            price: 3
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: ジュース
       2:
-        pick: 2
         trades:
           - buy: [PUMPKIN:6]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
           - buy: [EMERALD:1]
-            sell: PUMPKIN_PIE:4
-            max-uses: 12
-            xp: 5
-          - buy: [EMERALD:1]
             sell: APPLE:4
             max-uses: 16
             xp: 5
+          - buy: [EMERALD:1]
+            sell: PUMPKIN_PIE:4
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 3
+            sell: "custom:ポテトサンド:3"
+            max-uses: 12
+            xp: 5
+            group: パン
+          - price: 4
+            sell: "custom:ピザまん:3"
+            max-uses: 12
+            xp: 5
+            group: パン
+          - price: 4
+            sell: "custom:いちごクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 4
+            sell: "custom:チョコクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 3
+            sell: "mm:food_gumi_apple:4"
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 2
+            sell: "custom:甘露煮野菜:1"
+            max-uses: 12
+            xp: 5
+            group: 野菜料理
+          - sell-brew: ニンジンジュース
+            price: 4
+            quality: 2-7
+            max-uses: 8
+            xp: 5
+            group: ジュース
       3:
-        pick: 2
         trades:
           - buy: [MELON:4]
             sell: EMERALD:1
@@ -136,24 +442,89 @@ trades:
             sell: COOKIE:18
             max-uses: 12
             xp: 10
-          # Brewery のお酒を足す例(先頭の # を外すと候補に加わります)
-          # - sell-brew: 白ビール              # お酒を売る(品質は村人ごとにランダム)
-          #   price: 5                        # 品質 5 の値段。品質 1 で 0.7 倍、品質 10 で 2 倍
-          #   max-uses: 8
-          #   xp: 10
-          # - buy-brew: 白ビール               # お酒を買い取る(品質は問わない)
-          #   reward: 9                       # 品質 5 でエメラルドブロック 1 個、品質 10 で 2 個
-          #   max-uses: 12
-          #   xp: 15
+            group: 甘味
+          - price: 5
+            sell: "custom:チーズまん:3"
+            max-uses: 12
+            xp: 10
+            group: パン
+          - price: 5
+            sell: "custom:チョコサンド:3"
+            max-uses: 12
+            xp: 10
+            group: パン
+          - price: 6
+            sell: "custom:アイスクリーム:4"
+            max-uses: 12
+            xp: 10
+            group: 甘味
+          - price: 4
+            sell: "custom:わたあめ:4"
+            max-uses: 12
+            xp: 10
+            group: 甘味
+          - price: 4
+            sell: "custom:山盛り野菜サラダ:1"
+            max-uses: 12
+            xp: 10
+            group: 野菜料理
+          - price: 4
+            sell: "custom:山菜のポトフ:1"
+            max-uses: 12
+            xp: 10
+            group: 野菜料理
+          - sell-brew: シードル
+            price: 6
+            quality: 3-8
+            max-uses: 8
+            xp: 10
+            group: ジュース
       4:
-        pick: 2
         trades:
           - buy: [EMERALD:1]
             sell: CAKE:1
             max-uses: 12
             xp: 15
+            group: 甘味
+          - price: 9
+            sell: "custom:チョココロネ:3"
+            max-uses: 8
+            xp: 15
+            group: パン
+            follow-only: true
+          - price: 6
+            sell: "custom:チョコバナナ:4"
+            max-uses: 12
+            xp: 15
+            group: 甘味
+          - price: 6
+            sell: "mm:food_dango:3"
+            max-uses: 12
+            xp: 15
+            group: 甘味
+          - price: 6
+            sell: "custom:ポテトグラタン:1"
+            max-uses: 12
+            xp: 15
+            group: 野菜料理
+          - price: 6
+            sell: "custom:かぼちゃグラタン:1"
+            max-uses: 12
+            xp: 15
+            group: 野菜料理
+          - price: 5
+            sell: "custom:フルーツサラダ:1"
+            max-uses: 12
+            xp: 15
+            group: [野菜料理, 甘味]
+          - sell-brew: ベリークワス
+            price: 9
+            quality: 4-9
+            max-uses: 6
+            xp: 15
+            group: ジュース
+            follow-only: true
       5:
-        pick: 2
         trades:
           - buy: [EMERALD:3]
             sell: GOLDEN_CARROT:3
@@ -163,62 +534,256 @@ trades:
             sell: GLISTERING_MELON_SLICE:3
             max-uses: 12
             xp: 30
+          - price: 9
+            sell: "custom:キノコピザ:1"
+            max-uses: 8
+            xp: 30
+            group: [パン, 野菜料理]
+          - price: 9
+            sell: "custom:野菜カレー:1"
+            max-uses: 8
+            xp: 30
+            group: 野菜料理
+          - price: 27                     # エメラルドブロック 3 個
+            sell: "mm:food_magic_cake:1"
+            max-uses: 4
+            xp: 30
+            group: 甘味
+            follow-only: true
+          - price: 27
+            sell: "mm:food_magic_rabbit_stew_salad:1"
+            max-uses: 4
+            xp: 30
+            group: 野菜料理
+            follow-only: true
+          - sell-brew: リンゴジュース       # 高品質だけを売る上位品
+            id: sellbrew_applejuice_premium
+            price: 3
+            quality: 8-10
+            max-uses: 8
+            xp: 30
+            group: ジュース
+            follow-only: true
 
-    # 例: 肉屋にお酒を売らせる(使うときは先頭の # を外してください)
-    # butcher:
-    #   1:
-    #     trades:
-    #       - buy: [CHICKEN:14]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #       - buy: [PORKCHOP:7]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #       - sell-brew: エール              # 品質 5 でエメラルドブロック 1 個
-    #         price: 9
-    #         quality: 3-10                 # 品質 3〜10 のどれか
-    #         max-uses: 8
-    #       - buy-brew: エール               # 買い取り(品質 5 でエメラルド 4 個分)
-    #         reward: 4                     # 売り値より十分安くする(下の「お酒の販売」の注意)
-    #   2:
-    #     trades:
-    #       - buy: [COAL:15]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #         xp: 10
-    #       - buy: [EMERALD:1]
-    #         sell: COOKED_PORKCHOP:5
-    #         max-uses: 16
-    #         xp: 5
-    #       - buy: [EMERALD:1]
-    #         sell: COOKED_CHICKEN:8
-    #         max-uses: 16
-    #         xp: 5
-    #   3:
-    #     pick: 1
-    #     trades:
-    #       - price: 27                     # エメラルドブロック 3 個
-    #         sell: "brew:生ビール:8"       # 品質 8 ちょうどを売る(値段は固定)
-    #         max-uses: 6
-    #         xp: 20
-    #       - buy-brew: 蜂蜜酒
-    #         reward: 18                    # 品質 10 なら 36(エメラルドブロック 4 個)
-    #         max-uses: 8
-    #         xp: 20
-    #   4:
-    #     trades:
-    #       - buy: [DRIED_KELP_BLOCK:10]
-    #         sell: EMERALD:1
-    #         max-uses: 12
-    #         xp: 30
-    #   5:
-    #     pick: 1
-    #     trades:
-    #       - price: 90                     # エメラルドペーパー 1 枚
-    #         sell: "brew:金の蜂蜜酒"
-    #         max-uses: 3
-    #         xp: 30
-    #         price-multiplier: 0
+    # 肉屋: バニラの肉の買い取り + RecipeManager の肉料理(custom:)・MythicMobs の食べ物(mm:)・
+    #       Brewery のお酒(sell-brew / buy-brew)。
+    #   系統(group): 加工肉 / 保存食 / 肉料理 / 酒
+    butcher:
+      1:
+        trades:
+          - buy: [CHICKEN:14]
+            sell: EMERALD:1
+            max-uses: 16
+          - buy: [PORKCHOP:7]
+            sell: EMERALD:1
+            max-uses: 16
+          - buy: [RABBIT:4]
+            sell: EMERALD:1
+            max-uses: 16
+          - buy: [EMERALD:1]
+            sell: RABBIT_STEW:1
+            max-uses: 12
+            xp: 1
+            group: 肉料理
+          - price: 2
+            sell: "custom:ソーセージ:4"
+            max-uses: 12
+            xp: 2
+            group: 加工肉
+          - price: 2
+            sell: "custom:ペミカン:3"
+            max-uses: 12
+            xp: 2
+            group: 保存食
+          - price: 3
+            sell: "custom:唐揚げサンド:3"
+            max-uses: 12
+            xp: 2
+            group: 肉料理
+          - sell-brew: 狩人ビール
+            price: 5
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 酒
+      2:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: COOKED_PORKCHOP:5
+            max-uses: 16
+            xp: 5
+            group: 加工肉
+          - buy: [EMERALD:1]
+            sell: COOKED_CHICKEN:8
+            max-uses: 16
+            xp: 5
+            group: 肉料理
+          - price: 3
+            sell: "custom:フランクフルト:2"
+            max-uses: 12
+            xp: 5
+            group: 加工肉
+          - price: 4
+            sell: "custom:肉まん:3"
+            max-uses: 12
+            xp: 5
+            group: 加工肉
+          - price: 4
+            sell: "custom:携帯食料:2"
+            max-uses: 12
+            xp: 5
+            group: 保存食
+          - price: 3
+            sell: "custom:甘露煮肉:1"
+            max-uses: 12
+            xp: 5
+            group: 肉料理
+          - sell-brew: エール
+            price: 9
+            quality: 2-7
+            max-uses: 8
+            xp: 5
+            group: 酒
+          - buy-brew: エール               # 買い取り(売り値の半分以下)
+            reward: 4
+            max-uses: 12
+            xp: 5
+            group: 酒
+      3:
+        trades:
+          - buy: [MUTTON:7]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [BEEF:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - price: 5
+            sell: "custom:アメリカンドッグ:2"
+            max-uses: 12
+            xp: 10
+            group: 加工肉
+          - price: 6
+            sell: "custom:ホットドッグ:3"
+            max-uses: 12
+            xp: 10
+            group: 加工肉
+          - price: 9
+            sell: "custom:非常用食品:4"
+            max-uses: 8
+            xp: 10
+            group: 保存食
+          - price: 9
+            sell: "mm:food_war_beef:2"
+            max-uses: 8
+            xp: 10
+            group: 保存食
+          - price: 5
+            sell: "custom:ミートオムレツ:1"
+            max-uses: 12
+            xp: 10
+            group: 肉料理
+          - price: 5
+            sell: "custom:鶏ガラ風ラーメン:1"
+            max-uses: 12
+            xp: 10
+            group: 肉料理
+          - sell-brew: 生ビール
+            price: 9
+            quality: 3-8
+            max-uses: 8
+            xp: 10
+            group: 酒
+      4:
+        trades:
+          - buy: [DRIED_KELP_BLOCK:10]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 12
+            sell: "custom:ハンバーガー:4"
+            max-uses: 8
+            xp: 15
+            group: 加工肉
+          - price: 18
+            sell: "custom:高級保存食:3"
+            max-uses: 6
+            xp: 15
+            group: 保存食
+            follow-only: true
+          - price: 8
+            sell: "custom:ビーフカレー:1"
+            max-uses: 12
+            xp: 15
+            group: 肉料理
+          - price: 8
+            sell: "custom:チキンカレー:1"
+            max-uses: 12
+            xp: 15
+            group: 肉料理
+          - price: 7
+            sell: "custom:豚骨風ラーメン:1"
+            max-uses: 12
+            xp: 15
+            group: 肉料理
+          - price: 18
+            sell: "mm:food_magic_nikuman:3"
+            max-uses: 6
+            xp: 15
+            group: 加工肉
+            follow-only: true
+          - sell-brew: ハイボール
+            price: 12
+            quality: 4-9
+            max-uses: 6
+            xp: 15
+            group: 酒
+      5:
+        trades:
+          - buy: [SWEET_BERRIES:10]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 18
+            sell: "custom:チーズバーガー:4"
+            max-uses: 6
+            xp: 30
+            group: 加工肉
+            follow-only: true
+          - price: 12
+            sell: "custom:煮込みハンバーグ:1"
+            max-uses: 8
+            xp: 30
+            group: 肉料理
+          - price: 12
+            sell: "custom:野性味オードブル:1"
+            max-uses: 8
+            xp: 30
+            group: 肉料理
+          - price: 36                     # エメラルドブロック 4 個
+            sell: "mm:food_magic_ration:2"
+            max-uses: 4
+            xp: 30
+            group: 保存食
+            follow-only: true
+          - price: 36
+            sell: "mm:food_magic_rabbit_stew_hamburg:1"
+            max-uses: 4
+            xp: 30
+            group: 肉料理
+            follow-only: true
+          - sell-brew: 金の蜂蜜酒
+            price: 45
+            quality: 5-10
+            max-uses: 3
+            xp: 30
+            group: 酒
+            follow-only: true
 
     # 例: 司書に MythicMobs のスマホを通貨で売らせ、本を買い取らせる
     #     (使うときは先頭の # を外してください)

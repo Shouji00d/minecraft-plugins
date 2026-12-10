@@ -1,13 +1,18 @@
 package com.example.villagerkeeper;
 
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * config.yml に書かれたアイテム名を ItemStack にする。
@@ -17,6 +22,7 @@ import java.util.Locale;
  *   brew:Wheatbeer           … Brewery のお酒(最高品質)
  *   brew:Wheatbeer:6         … 品質 6(1〜10)
  *   brew:Wheatbeer:10:1      … 品質 10、個数 1
+ *   custom:チョココロネ:3     … config.yml の custom-items に書いたアイテム(素材 + 名前 + モデルなど)
  *
  * 外部プラグインには依存させず、入っていれば反射で API を呼ぶ。
  *   MythicMobs                 MythicBukkit.inst().getItemManager().getItemStack(名前)
@@ -38,6 +44,9 @@ final class ItemResolver {
 
     private final BrewSupport brews;
     private boolean tbpQualityWarned;
+
+    /** custom-items に書いたアイテム(名前 → 1 個分の見本)。名前は小文字で引く */
+    private final Map<String, ItemStack> customItems = new HashMap<>();
 
     ItemResolver(TradeManager.Warner warner) {
         this(warner, new BrewSupport());
@@ -92,7 +101,7 @@ final class ItemResolver {
             String head = s.substring(0, colon).trim();
             String tail = s.substring(colon + 1).trim();
             boolean headIsPrefixOnly = head.equalsIgnoreCase("mm") || head.equalsIgnoreCase("mythic")
-                    || head.equalsIgnoreCase("minecraft");
+                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom");
             if (tail.matches("\\d+") && !headIsPrefixOnly) {
                 amount = Integer.parseInt(tail);
                 s = head;
@@ -104,6 +113,17 @@ final class ItemResolver {
         }
 
         String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("custom:")) {
+            String name = s.substring(7).trim();
+            ItemStack base = customItems.get(name.toLowerCase(Locale.ROOT));
+            if (base == null) {
+                warner.warn(where + ": custom-items に \"" + name + "\" がありません");
+                return null;
+            }
+            ItemStack item = base.clone();
+            item.setAmount(amount);
+            return new Resolved(item, "custom_" + name);
+        }
         if (lower.startsWith("mm:") || lower.startsWith("mythic:")) {
             String name = s.substring(s.indexOf(':') + 1).trim();
             ItemStack item = mythicItem(name, where);
@@ -152,6 +172,67 @@ final class ItemResolver {
         }
         warner.warn(where + ": MythicMobs のアイテム \"" + name + "\" が見つかりません(名前の大文字・小文字も確認してください)");
         return null;
+    }
+
+    // ------------------------------------------------------------------ custom-items
+
+    /**
+     * config.yml の custom-items を読む。RecipeManager などで作る「バニラの食べ物に名前と
+     * カスタムモデルデータを付けただけ」のアイテムを、同じ形で作れるようにする。
+     *
+     *   チョココロネ:
+     *     material: PUMPKIN_PIE
+     *     name: "§fチョココロネ§f"     (&f のように & でも書ける)
+     *     model: 9                    (custom-model-data でも可)
+     *     lore: ["§3..."]             (省略可)
+     *
+     * 名前と説明文は、RecipeManager と同じく Bukkit の旧来の API(色コード付きの文字列)で付ける。
+     * こうしておくと、作業台で作ったものと村人から買ったものが同じアイテムとして重なる。
+     */
+    @SuppressWarnings("deprecation")
+    void loadCustomItems(ConfigurationSection sec) {
+        customItems.clear();
+        if (sec == null) return;
+        for (String key : sec.getKeys(false)) {
+            ConfigurationSection c = sec.getConfigurationSection(key);
+            String where = "custom-items." + key;
+            if (c == null) {
+                warner.warn(where + ": material・name・model を書いてください");
+                continue;
+            }
+            String matName = c.getString("material", "");
+            Material mat = Material.matchMaterial(matName);
+            if (mat == null || mat.isAir() || !mat.isItem()) {
+                warner.warn(where + ": material \"" + matName + "\" が見つかりません");
+                continue;
+            }
+            ItemStack item = new ItemStack(mat, 1);
+            ItemMeta meta = item.getItemMeta();
+            if (meta != null) {
+                String name = c.getString("name");
+                if (name != null) meta.setDisplayName(color(name));
+                Object model = c.contains("model") ? c.get("model") : c.get("custom-model-data");
+                if (model != null) {
+                    try {
+                        meta.setCustomModelData(Integer.parseInt(model.toString().trim()));
+                    } catch (NumberFormatException ex) {
+                        warner.warn(where + ": model は数字で書いてください (" + model + ")");
+                    }
+                }
+                List<String> lore = c.getStringList("lore");
+                if (!lore.isEmpty()) meta.setLore(lore.stream().map(ItemResolver::color).toList());
+                item.setItemMeta(meta);
+            }
+            customItems.put(key.toLowerCase(Locale.ROOT), item);
+        }
+    }
+
+    int customItemCount() {
+        return customItems.size();
+    }
+
+    private static String color(String s) {
+        return ChatColor.translateAlternateColorCodes('&', s);
     }
 
     // ------------------------------------------------------------------ Brewery

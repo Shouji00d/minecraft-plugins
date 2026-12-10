@@ -1,21 +1,24 @@
-# VillagerKeeper 1.8.0
+# VillagerKeeper 1.9.0
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.8.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.9.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
 1.1.0 以前から更新する場合、古い config.yml は取引の書き方が違うため、いったん削除して新しいものを作り直してください。1.2.0・1.3.0 からの場合も、通貨(currency)と respawn の設定が増えたので作り直しをおすすめします。
+1.8.0 からの場合は、config.yml の `trades.default-pick` を 3 にし、`trades.group-bonus` と `custom-items` セクションを足してください(農民・肉屋の候補は新しい config.yml の例を参考に)。既存の村人は、次に取引画面を開いたときに各レベルの取引が 3 つになるまで追加されます。
 1.7.0 からの場合は、config.yml に `brew-sell` セクションを足してください(無くても既定値で動きます)。
 1.6.0 からの場合は、config.yml の `brew-buy.professions` を消し、買い取るお酒を trades の候補に `buy-brew` で書き直してください(残っていると起動時に警告が出ます)。
 
 ## 動き
 
-- 取引: 職業レベルごとの候補から pick 個(既定 2)をランダムに選ぶ。レベルアップで追加、職業ブロックの置き直しで引き直し
+- 取引: 職業レベルごとの候補から pick 個(既定 3)をランダムに選ぶ。レベルアップで追加、職業ブロックの置き直しで引き直し
+- 系統と育ち方: 候補に `group` を書くと、村人がすでに持っている系統の候補が次のレベルで出やすくなる(下の「取引の系統」)
+- カスタムアイテム: RecipeManager の料理のような「素材 + 名前 + カスタムモデルデータ」のアイテムを `custom-items` に定義し、`custom:名前:個数` で使える(下の「カスタムアイテム」)
 - 登録: 村人は就職した時点で登録され、`plugins/VillagerKeeper/villagers.yml` に保存される。引き直し・レベルアップ・在庫補充のたびに更新
 - 復活: 登録済みの村人が、プレイヤー以外の原因(襲撃者・ゾンビ・窒息・void・圧死など)で死ぬと復活する。復活待ちもファイルに保存されるので、サーバーが落ちても次の起動で復活する
 - ゾンビ化: バニラどおり。治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない
@@ -25,6 +28,53 @@ Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 - お酒の買い取り: 取引候補に `buy-brew: レシピ名` と `reward: 基準の代金` を書くと、取引画面でバニラの取引と同じようにお酒を売れる。代金は品質に応じて基準の 0.1〜2 倍(下の「お酒の買い取り」)
 - 値引き: price の取引は、取引画面を開いたときに評判・村の英雄・需要をバニラと同じ式で金額に掛け、通貨アイテムに分け直す
 - 通貨: エメラルド(1)・エメラルドブロック(9)・エメラルドペーパー(90)を設定済み。`price: 200` のように金額で書くと、通貨アイテムに自動で分けられる
+
+## 取引の系統(育ち方)
+
+```yaml
+trades:
+  default-pick: 3
+  group-bonus: 4          # 持っている系統の候補は 4 倍選ばれやすい
+  professions:
+    farmer:
+      1:
+        trades:
+          - price: 2
+            sell: "custom:玉子サンド:3"
+            group: パン         # 系統
+      4:
+        trades:
+          - price: 9
+            sell: "custom:チョココロネ:3"
+            group: パン
+            follow-only: true   # パンの系統を持っている村人にだけ出る上位品
+```
+
+- 新しいレベルの候補を選ぶとき、重み = `weight`(省略時 1)× (村人がすでに持っている系統なら `group-bonus`)で 1 つずつ選ぶ。同じレベルで先に選んだ取引の系統も数に入る
+- レベル 1 の最初の引きで方向が決まり、レベルが上がるほどその系統に寄っていく(確定ではないので、ほかの系統も混ざる)
+- `follow-only: true` の候補は、その系統をすでに持っている村人にだけ出る。選べる候補が pick より少なければ、そのレベルの取引は少なくなる
+- `group` はリストでも書ける(`group: [パン, 野菜料理]`)。どれか 1 つが合えば合っている扱い
+- group・weight・follow-only を変えても、すでに選ばれている取引はそのまま(次に選ぶときから効く)
+- 同梱の config.yml の農民(パン / 甘味 / 野菜料理 / ジュース)と肉屋(加工肉 / 保存食 / 肉料理 / 酒)が例
+
+## カスタムアイテム
+
+```yaml
+custom-items:
+  チョココロネ:
+    material: PUMPKIN_PIE
+    name: "§fチョココロネ§f"   # RecipeManager の @name と同じ文字列
+    model: 9                    # @custommodeldata
+  ペミカン:
+    material: COOKED_MUTTON
+    name: "§fペミカン§f"
+    model: 1
+    lore: ["§3保存と携帯に適した脂肪の塊", "§cゲロの臭いとウンコの味がする"]   # @lore(無ければ省略)
+```
+
+- 取引では `sell: "custom:チョココロネ:3"` のように使う(buy にも書ける)
+- 名前・説明文は RecipeManager と同じく Bukkit の色コード付き文字列で付けるので、名前・モデル・説明文がぴったり同じなら作業台で作ったものと重なる
+- 同梱の config.yml には RecipeManager の `1_Craft_Foods.txt` から写した料理 52 種が入っている
 
 ## お酒の販売
 
@@ -78,7 +128,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.8.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.9.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 
@@ -87,7 +137,7 @@ VillagerKeeper/
   pom.xml
   src/main/java/com/example/villagerkeeper/
     VillagerKeeperPlugin.java   起動・停止、設定の再読み込み
-    ItemResolver.java           アイテム名(バニラ・MythicMobs・Brewery)を ItemStack にする
+    ItemResolver.java           アイテム名(バニラ・MythicMobs・Brewery・custom-items)を ItemStack にする
     Currency.java               通貨の価値と、金額を通貨アイテムに分ける処理
     Pricing.java                評判・村の英雄・需要の値動き(バニラの式を金額で計算)
     BrewSupport.java            Brewery 系プラグインでお酒を作る・お酒のレシピと品質を読む

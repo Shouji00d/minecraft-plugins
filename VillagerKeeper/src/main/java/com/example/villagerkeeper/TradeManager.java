@@ -44,6 +44,8 @@ final class TradeManager {
 
     private boolean enabled;
     private int defaultPick;
+    /** すでに持っている系統(group)の候補が選ばれやすくなる倍率 */
+    private double groupBonus;
     private Currency currency = new Currency(List.of());
     /** 直前の読み込みで、MythicMobs・Brewery のアイテムを作れなかった数 */
     private int externalFailures;
@@ -74,9 +76,14 @@ final class TradeManager {
         Map<String, String> hashes = new HashMap<>();
 
         enabled = plugin.getConfig().getBoolean("trades.enabled", true);
-        defaultPick = Math.max(1, plugin.getConfig().getInt("trades.default-pick", 2));
+        defaultPick = Math.max(1, plugin.getConfig().getInt("trades.default-pick", 3));
+        groupBonus = Math.max(0, plugin.getConfig().getDouble("trades.group-bonus", 4.0));
 
         ItemResolver resolver = new ItemResolver(this::warn, plugin.brews());
+        resolver.loadCustomItems(plugin.getConfig().getConfigurationSection("custom-items"));
+        if (resolver.customItemCount() > 0) {
+            plugin.getLogger().info("custom-items: " + resolver.customItemCount() + " 個");
+        }
         // お酒の買い取り: 取引一覧に出す名前は、基準の品質のお酒の名前にする
         int brewQuality = plugin.brewBuy() == null ? 5 : (int) Math.round(plugin.brewBuy().baseQuality());
         plugin.getLogger().info("連携しているプラグイン: " + ItemResolver.describeIntegrations());
@@ -115,6 +122,7 @@ final class TradeManager {
                     }
 
                     LinkedHashMap<String, TradeOffer> offers = new LinkedHashMap<>();
+                    Map<String, PickRule> rules = new HashMap<>();
                     int index = 0;
                     for (Map<?, ?> raw : rawList) {
                         index++;
@@ -125,8 +133,10 @@ final class TradeManager {
                         int n = 2;
                         while (offers.containsKey(id)) id = offer.id + "#" + (n++);
                         offers.put(id, offer.withId(id));
+                        PickRule rule = PickRule.parse(raw, where, this::warn);
+                        if (rule != null) rules.put(id, rule);
                     }
-                    if (!offers.isEmpty()) levels.put(level, new Pool(pick, offers));
+                    if (!offers.isEmpty()) levels.put(level, new Pool(pick, offers, rules));
                 }
                 if (levels.isEmpty()) {
                     warn(profKey + ": 有効な取引が 1 つもないため、この職業はバニラのままにします");
@@ -251,8 +261,16 @@ final class TradeManager {
             if (chosen.size() > target) chosen = new ArrayList<>(chosen.subList(0, target));
             List<String> remaining = new ArrayList<>(pool.offers.keySet());
             remaining.removeAll(chosen);
-            while (chosen.size() < target && !remaining.isEmpty()) {
-                chosen.add(remaining.remove(ThreadLocalRandom.current().nextInt(remaining.size())));
+            if (chosen.size() < target) {
+                Set<String> held = heldGroups(levels, picks, lv, chosen);
+                while (chosen.size() < target) {
+                    String next = pickWeighted(pool, remaining, held);
+                    if (next == null) break;
+                    remaining.remove(next);
+                    chosen.add(next);
+                    PickRule r = pool.rules.get(next);
+                    if (r != null) held.addAll(r.groups);
+                }
             }
             picks.put(lv, chosen);
         }
@@ -329,6 +347,62 @@ final class TradeManager {
             pdc.set(keyQuality, PersistentDataType.STRING, qualityText);
         }
         return true;
+    }
+
+    // ------------------------------------------------------------------ 系統(group)による選び方
+
+    /** 村人がすでに持っている取引の系統(lv より前のレベルで選んだもの + このレベルで選んだもの) */
+    private static Set<String> heldGroups(TreeMap<Integer, Pool> levels, TreeMap<Integer, List<String>> picks,
+                                          int lv, List<String> chosenNow) {
+        Set<String> held = new HashSet<>();
+        for (Map.Entry<Integer, List<String>> e : picks.entrySet()) {
+            if (e.getKey() >= lv) continue;
+            Pool p = levels.get(e.getKey());
+            if (p == null) continue;
+            for (String id : e.getValue()) {
+                PickRule r = p.rules.get(id);
+                if (r != null) held.addAll(r.groups);
+            }
+        }
+        Pool p = levels.get(lv);
+        for (String id : chosenNow) {
+            PickRule r = p.rules.get(id);
+            if (r != null) held.addAll(r.groups);
+        }
+        return held;
+    }
+
+    /**
+     * 残りの候補から 1 つを重み付きで選ぶ。
+     *   重み = weight(省略時 1) × (すでに持っている系統なら group-bonus)
+     *   follow-only の候補は、その系統をすでに持っているときだけ選ばれる
+     * 選べる候補がなければ null。
+     */
+    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held) {
+        List<String> ids = new ArrayList<>();
+        List<Double> weights = new ArrayList<>();
+        double total = 0;
+        for (String id : remaining) {
+            PickRule r = pool.rules.get(id);
+            double wgt = 1;
+            if (r != null) {
+                boolean match = false;
+                for (String g : r.groups) if (held.contains(g)) { match = true; break; }
+                if (r.followOnly && !match) continue;
+                wgt = r.weight * (match ? groupBonus : 1);
+            }
+            if (wgt <= 0) continue;
+            ids.add(id);
+            weights.add(wgt);
+            total += wgt;
+        }
+        if (ids.isEmpty()) return null;
+        double x = ThreadLocalRandom.current().nextDouble(total);
+        for (int i = 0; i < ids.size(); i++) {
+            x -= weights.get(i);
+            if (x < 0) return ids.get(i);
+        }
+        return ids.get(ids.size() - 1);
     }
 
     // ------------------------------------------------------------------ お酒を売る(sell-brew)
@@ -573,15 +647,58 @@ final class TradeManager {
     static final class Pool {
         final int pick;
         final LinkedHashMap<String, TradeOffer> offers;
+        /** 取引 ID → 選び方(group・weight・follow-only)。書いていない取引は入らない */
+        final Map<String, PickRule> rules;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers) {
-            this.pick = pick;
-            this.offers = offers;
+            this(pick, offers, Map.of());
         }
 
+        Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules) {
+            this.pick = pick;
+            this.offers = offers;
+            this.rules = rules;
+        }
+
+        // 選び方(rules)はハッシュに入れない: group や weight を変えても、選ばれている取引を作り直さない
         @Override
         public String toString() {
             return "pick=" + pick + offers;
+        }
+    }
+
+    /**
+     * 候補の選ばれ方。
+     *   group:       系統の名前(1 つか、リスト)。同じ系統をすでに持っている村人ほど選ばれやすい
+     *   weight:      選ばれやすさ(省略時 1)
+     *   follow-only: true なら、その系統をすでに持っている村人にだけ出る(系統の「次の段階」)
+     */
+    record PickRule(Set<String> groups, double weight, boolean followOnly) {
+        static PickRule parse(Map<?, ?> raw, String where, Warner w) {
+            Object g = raw.get("group");
+            Object wt = raw.get("weight");
+            Object fo = raw.get("follow-only");
+            if (g == null && wt == null && fo == null) return null;
+            Set<String> groups = new HashSet<>();
+            if (g instanceof List<?> list) {
+                for (Object o : list) if (o != null) groups.add(o.toString().trim().toLowerCase(Locale.ROOT));
+            } else if (g != null) {
+                groups.add(g.toString().trim().toLowerCase(Locale.ROOT));
+            }
+            groups.remove("");
+            double weight = 1;
+            if (wt != null) {
+                try {
+                    weight = Double.parseDouble(wt.toString().trim());
+                } catch (NumberFormatException ex) {
+                    w.warn(where + ": weight は数字で書いてください (" + wt + ")");
+                }
+            }
+            boolean followOnly = fo != null && Boolean.parseBoolean(fo.toString().trim());
+            if (followOnly && groups.isEmpty()) {
+                w.warn(where + ": follow-only には group も書いてください(この取引は選ばれません)");
+            }
+            return new PickRule(groups, Math.max(0, weight), followOnly);
         }
     }
 
