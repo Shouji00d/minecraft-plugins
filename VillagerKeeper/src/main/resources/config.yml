@@ -312,6 +312,14 @@ trades:
   #   group:             取引の系統(省略可)。上の group-bonus を参照
   #   weight:            選ばれやすさ                       省略時 1
   #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
+  #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
+  #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
+  #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
+  #                      price にそのレベルを足す(例 price: 13 + random-enchant: 5-19 → 18〜32)
+  #   random-book:       true でバニラの司書と同じランダムなエンチャントの本を売る。
+  #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
+  #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
+  #                      ランダムなエンチャントは村人ごとに 1 回決まり、取引を引き直すまで同じものを売ります
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
   # MythicMobs のアイテムは "mm:アイテム名:個数" と書きます(例 "mm:smart_phone_green:1")。
@@ -1325,6 +1333,26 @@ trades:
     #         xp: 30
     #         price-multiplier: 0
 
+    # 例: 司書にエンチャントの本を売らせる(使うときは先頭の # を外してください)
+    # librarian:
+    #   1:
+    #     trades:
+    #       - buy: [PAPER:24]
+    #         sell: EMERALD:1
+    #         max-uses: 16
+    #       - buy: [BOOK:1]                 # バニラと同じランダムなエンチャントの本
+    #         price: 2
+    #         sell: ENCHANTED_BOOK:1
+    #         random-book: true
+    #         price-multiplier: 0.2
+    #   5:
+    #     trades:
+    #       - buy: [BOOK:1]                 # 修繕の本(決まったエンチャント)
+    #         price: 45
+    #         sell: BOOK:1
+    #         enchant: "mending:1"
+    #         max-uses: 3
+
     # 例: 道具鍛冶にダイヤのツルハシを売らせる(使うときは先頭の # を外してください)
     # toolsmith:
     #   1:
@@ -1340,6 +1368,14 @@ trades:
     #         sell: DIAMOND_PICKAXE:1
     #         max-uses: 3
     #         xp: 15
+    #   5:
+    #     trades:
+    #       - price: 13                     # バニラと同じエンチャント付きダイヤのツルハシ(18〜32)
+    #         sell: DIAMOND_PICKAXE:1
+    #         random-enchant: 5-19
+    #         max-uses: 3
+    #         xp: 30
+    #         price-multiplier: 0.2
 
 # ---------------------------------------------------------------------
 #  お酒の買い取り(Brewery・BreweryX・TheBrewingProject が必要)

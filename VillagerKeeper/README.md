@@ -58,6 +58,27 @@ trades:
 - 同梱の config.yml の農民(パン / 甘味 / 野菜料理 / ジュース)と肉屋(加工肉 / 保存食 / 肉料理 / 酒)が例
 - 武器鍛冶(weaponsmith)と防具鍛冶(armorer)の例は系統なし。MythicMobs の装備(3_CraftWeapon / 3_Craft_Equipment)を、レベルが上がるほど上位の素材になるよう並べてある
 
+## エンチャント
+
+```yaml
+          - price: 13
+            sell: DIAMOND_PICKAXE:1
+            random-enchant: 5-19      # バニラと同じランダムなエンチャント。値段にレベルを足す(18〜32)
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true         # バニラの司書と同じランダムなエンチャントの本
+            book-pool: "mending, efficiency"   # 省略時は村人が売れるもの全部
+          - buy: [BOOK:1]
+            price: 45
+            sell: BOOK:1
+            enchant: "mending:1"      # 決まったエンチャント(本ならエンチャントの本になる)
+```
+
+- ランダムなエンチャントは、その取引が選ばれたときに村人ごとの種を決めて PDC(villagerkeeper:trade_quality)に保存し、取引を引き直すまで同じものを売る
+- random-enchant は Paper の ItemFactory#enchantWithLevels(エンチャント台と同じ抽選)。random-book の値段はバニラと同じ式(2 + 3×レベル + 0〜4+10×レベル、宝は 2 倍、64 まで。price に書いた値が 2 の部分)
+- 値段の上乗せは price で書いた取引だけに効く
+
 ## カスタムアイテム
 
 ```yaml

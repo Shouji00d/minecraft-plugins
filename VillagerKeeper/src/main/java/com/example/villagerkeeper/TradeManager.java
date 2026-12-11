@@ -298,8 +298,14 @@ final class TradeManager {
         Map<String, Integer> qualities = new java.util.LinkedHashMap<>();
         for (int i = 0; i < offers.size(); i++) {
             TradeOffer o = offers.get(i);
-            if (!o.isSellBrew()) continue;
             Integer q = oldQ.get(order.get(i));
+            if (o.randomEnchant != null) {
+                // ランダムなエンチャント: 選ばれたときに種を決め、引き直すまで同じエンチャントを売る
+                if (q == null || q < 0) q = ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE);
+                qualities.put(order.get(i), q);
+                continue;
+            }
+            if (!o.isSellBrew()) continue;
             if (q == null || q < o.qualityMin || q > o.qualityMax) {
                 q = o.qualityMin + ThreadLocalRandom.current().nextInt(o.qualityMax - o.qualityMin + 1);
             }
@@ -328,6 +334,7 @@ final class TradeManager {
             TradeOffer o = offers.get(i);
             MerchantRecipe r = o.isSellBrew()
                     ? sellBrewRecipe(o, qualities.get(order.get(i)), createBrew(o, qualities.get(order.get(i))))
+                    : o.randomEnchant != null ? rolled(o, qualities.get(order.get(i))).toRecipe()
                     : o.toRecipe();
             MerchantRecipe old = previous.get(order.get(i));
             if (old != null) {
@@ -403,6 +410,29 @@ final class TradeManager {
             if (x < 0) return ids.get(i);
         }
         return ids.get(ids.size() - 1);
+    }
+
+    // ------------------------------------------------------------------ ランダムなエンチャント
+
+    /**
+     * random-enchant / random-book の取引を、村人の種で具体的な取引にする(エンチャント済みのアイテムと値段)。
+     * 種が無ければ設定のまま。
+     */
+    TradeOffer rolled(TradeOffer o, Integer seed) {
+        if (o.randomEnchant == null || seed == null) return o;
+        Enchants.Rolled r = o.randomEnchant.roll(o.sell, o.priceValue, seed);
+        List<ItemStack> buy = o.buy;
+        int price = o.priceValue;
+        if (o.priceValue > 0 && r.price() != o.priceValue) {
+            List<ItemStack> coins = currency.splitPriceNear(r.price(), 2 - o.extraBuy.size());
+            if (coins != null) {
+                List<ItemStack> merged = new ArrayList<>(coins);
+                merged.addAll(o.extraBuy);
+                buy = merged;
+                price = r.price();
+            }
+        }
+        return o.withRoll(buy, r.item(), price);
     }
 
     // ------------------------------------------------------------------ お酒を売る(sell-brew)
@@ -487,6 +517,7 @@ final class TradeManager {
         String list = rendered.substring(bar + 1);
         List<TradeOffer> out = new ArrayList<>();
         if (list.isEmpty()) return out;
+        Map<String, Integer> seeds = null;
         for (String entry : list.split(",")) {
             int colon = entry.indexOf(':');
             if (colon <= 0) return null;
@@ -494,6 +525,12 @@ final class TradeManager {
                 Pool pool = levels.get(Integer.parseInt(entry.substring(0, colon)));
                 TradeOffer o = pool == null ? null : pool.offers.get(entry.substring(colon + 1));
                 if (o == null) return null;
+                if (o.randomEnchant != null) {
+                    if (seeds == null) {
+                        seeds = decodeQualities(villager.getPersistentDataContainer().get(keyQuality, PersistentDataType.STRING));
+                    }
+                    o = rolled(o, seeds.get(entry));
+                }
                 out.add(o);
             } catch (NumberFormatException ex) {
                 return null;
@@ -747,9 +784,22 @@ final class TradeManager {
             this.qualityMax = qualityMax;
         }
 
+        /** random-enchant / random-book の設定(無ければ null)。村人ごとの種で rolled() が具体的にする */
+        Enchants.RandomSpec randomEnchant;
+
         TradeOffer withId(String newId) {
-            return new TradeOffer(newId, buy, sell, maxUses, villagerXp, priceMultiplier, playerXp, priceValue, extraBuy,
+            TradeOffer t = new TradeOffer(newId, buy, sell, maxUses, villagerXp, priceMultiplier, playerXp, priceValue, extraBuy,
                     brewRecipe, brewCanonical, rewardValue, sellBrew, qualityMin, qualityMax);
+            t.randomEnchant = randomEnchant;
+            return t;
+        }
+
+        /** エンチャントを決めたあとの取引(払うもの・もらうもの・値段だけ違う) */
+        TradeOffer withRoll(List<ItemStack> newBuy, ItemStack newSell, int newPrice) {
+            TradeOffer t = new TradeOffer(id, newBuy, newSell, maxUses, villagerXp, priceMultiplier, playerXp, newPrice, extraBuy,
+                    brewRecipe, brewCanonical, rewardValue, sellBrew, qualityMin, qualityMax);
+            t.randomEnchant = randomEnchant;
+            return t;
         }
 
         boolean isBuyBrew() {
@@ -786,6 +836,7 @@ final class TradeManager {
               .append('/').append(maxUses).append('/').append(villagerXp)
               .append('/').append(priceMultiplier).append('/').append(playerXp);
             if (isBuyBrew()) sb.append("/brew=").append(brewCanonical).append('/').append(rewardValue);
+            if (randomEnchant != null) sb.append("/rand=").append(randomEnchant);
             if (isSellBrew()) sb.append("/sellbrew=").append(sellBrew).append('/').append(priceValue)
                     .append('/').append(qualityMin).append('-').append(qualityMax);
             return sb.toString();
@@ -874,8 +925,11 @@ final class TradeManager {
             } else if (sellRaw != null) {
                 ItemResolver.Resolved r = resolver.resolve(String.valueOf(sellRaw), where);
                 if (r == null) return null;
-                sell = r.item();
+                sell = Enchants.applyFixed(r.item(), Enchants.parseFixed(raw.get("enchant"), where, w));
                 sellKey = r.key();
+                if (raw.get("enchant") != null) {
+                    sellKey += "_" + String.valueOf(raw.get("enchant")).replaceAll("[^A-Za-z0-9]+", "_");
+                }
             } else {
                 w.warn(where + ": sell か reward がありません");
                 return null;
@@ -896,8 +950,13 @@ final class TradeManager {
             }
             id = id.toLowerCase(Locale.ROOT).replaceAll("[,;=|:\\s]", "_");
 
-            return new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
+            TradeOffer offer = new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
                     priceValue, extraBuy, null, null, 0, null, 0, 0);
+            offer.randomEnchant = Enchants.parseRandom(raw, where, w);
+            if (offer.randomEnchant != null && priceValue <= 0) {
+                w.warn(where + ": random-enchant / random-book の値段の上乗せは price で書いた取引だけに効きます");
+            }
+            return offer;
         }
 
         /**

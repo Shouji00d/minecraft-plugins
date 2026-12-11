@@ -1,0 +1,172 @@
+package com.example.villagerkeeper;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.EnchantmentStorageMeta;
+import org.bukkit.inventory.meta.ItemMeta;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+
+/**
+ * 取引のエンチャント。
+ *
+ *   enchant: "efficiency:5, unbreaking:3"   … 決まったエンチャントを付ける(エンチャントの本なら本に入れる)
+ *   random-enchant: 5-19                   … バニラの道具鍛冶などと同じ「レベル 5〜19 のエンチャント台相当」をランダムに付ける。
+ *                                            値段(price)に、そのレベルを足す
+ *   random-book: true                      … バニラの司書と同じ、ランダムなエンチャントの本。
+ *                                            値段 = price + ランダム(0〜5+レベル×10) + レベル×3、宝のエンチャントは 2 倍、64 まで
+ *   book-pool: "mending, efficiency"       … random-book で選ぶエンチャントを絞る(省略時は村人が売れるもの全部)
+ *
+ * ランダムな結果は村人ごとに保存した種(seed)から作るので、同じ村人はずっと同じエンチャントを売る。
+ */
+final class Enchants {
+
+    private Enchants() { }
+
+    /** ランダムに付けるエンチャントの設定 */
+    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool) {
+
+        /** 種から、エンチャント済みのアイテムと、値段に足す額を作る */
+        Rolled roll(ItemStack base, int basePrice, long seed) {
+            Random rnd = new Random(seed);
+            ItemStack item = base.clone();
+            if (book) {
+                List<Enchantment> candidates = pool.isEmpty() ? tradeableEnchantments() : pool;
+                if (candidates.isEmpty()) return new Rolled(item, basePrice);
+                Enchantment e = candidates.get(rnd.nextInt(candidates.size()));
+                int level = 1 + rnd.nextInt(Math.max(1, e.getMaxLevel()));
+                if (item.getType() != Material.ENCHANTED_BOOK) item = new ItemStack(Material.ENCHANTED_BOOK, item.getAmount());
+                ItemMeta meta = item.getItemMeta();
+                if (meta instanceof EnchantmentStorageMeta esm) {
+                    esm.addStoredEnchant(e, level, true);
+                    item.setItemMeta(esm);
+                }
+                int price = basePrice + rnd.nextInt(5 + level * 10) + 3 * level;
+                if (e.isTreasure()) price *= 2;
+                return new Rolled(item, Math.min(64, price));
+            }
+            int level = levelMin + rnd.nextInt(levelMax - levelMin + 1);
+            try {
+                item = Bukkit.getItemFactory().enchantWithLevels(item, Math.max(1, Math.min(30, level)), false, rnd);
+            } catch (RuntimeException | LinkageError ex) {
+                return new Rolled(item, basePrice);
+            }
+            return new Rolled(item, basePrice + level);
+        }
+
+        @Override
+        public String toString() {
+            StringBuilder sb = new StringBuilder(book ? "book" : levelMin + "-" + levelMax);
+            for (Enchantment e : pool) sb.append(',').append(e.getKey().getKey());
+            return sb.toString();
+        }
+    }
+
+    record Rolled(ItemStack item, int price) { }
+
+    /** 村人が売れるエンチャント(名前順。種から同じ結果を出すため並びを固定する) */
+    @SuppressWarnings("deprecation")
+    static List<Enchantment> tradeableEnchantments() {
+        List<Enchantment> out = new ArrayList<>();
+        for (Enchantment e : Registry.ENCHANTMENT) {
+            boolean tradeable;
+            try {
+                tradeable = e.isTradeable();
+            } catch (RuntimeException | LinkageError ex) {
+                tradeable = true;
+            }
+            if (tradeable) out.add(e);
+        }
+        out.sort(Comparator.comparing(e -> e.getKey().toString()));
+        return out;
+    }
+
+    @SuppressWarnings("deprecation")
+    static Enchantment byName(String name) {
+        String n = name.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        NamespacedKey key = n.contains(":") ? NamespacedKey.fromString(n) : NamespacedKey.minecraft(n);
+        return key == null ? null : Registry.ENCHANTMENT.get(key);
+    }
+
+    /** "efficiency:5, unbreaking:3" → 順番どおりの Map。読めないものは警告して飛ばす */
+    static Map<Enchantment, Integer> parseFixed(Object raw, String where, TradeManager.Warner w) {
+        Map<Enchantment, Integer> out = new LinkedHashMap<>();
+        if (raw == null) return out;
+        List<String> parts = new ArrayList<>();
+        if (raw instanceof List<?> list) {
+            for (Object o : list) if (o != null) parts.add(o.toString());
+        } else {
+            for (String s : raw.toString().split("[,、]")) parts.add(s);
+        }
+        for (String p : parts) {
+            String s = p.trim();
+            if (s.isEmpty()) continue;
+            int level = 1;
+            int colon = s.lastIndexOf(':');
+            if (colon > 0 && s.substring(colon + 1).trim().matches("\\d+")) {
+                level = Integer.parseInt(s.substring(colon + 1).trim());
+                s = s.substring(0, colon);
+            }
+            Enchantment e = byName(s);
+            if (e == null) {
+                w.warn(where + ": エンチャント \"" + s + "\" が見つかりません(英語の ID で書いてください。例 efficiency)");
+                continue;
+            }
+            out.put(e, Math.max(1, level));
+        }
+        return out;
+    }
+
+    /** 決まったエンチャントを付ける。本ならエンチャントの本にして中に入れる */
+    static ItemStack applyFixed(ItemStack item, Map<Enchantment, Integer> enchants) {
+        if (enchants.isEmpty()) return item;
+        ItemStack out = item;
+        if (out.getType() == Material.BOOK) out = new ItemStack(Material.ENCHANTED_BOOK, out.getAmount());
+        ItemMeta meta = out.getItemMeta();
+        if (meta == null) return out;
+        for (Map.Entry<Enchantment, Integer> e : enchants.entrySet()) {
+            if (meta instanceof EnchantmentStorageMeta esm) esm.addStoredEnchant(e.getKey(), e.getValue(), true);
+            else meta.addEnchant(e.getKey(), e.getValue(), true);
+        }
+        out.setItemMeta(meta);
+        return out;
+    }
+
+    /** random-enchant / random-book / book-pool を読む。どれも無ければ null */
+    static RandomSpec parseRandom(Map<?, ?> raw, String where, TradeManager.Warner w) {
+        Object re = raw.get("random-enchant");
+        Object rb = raw.get("random-book");
+        boolean book = rb != null && (rb instanceof Boolean b ? b : Boolean.parseBoolean(rb.toString().trim())
+                || rb.toString().trim().equals("○"));
+        if (re == null && !book) return null;
+        List<Enchantment> pool = new ArrayList<>(parseFixed(raw.get("book-pool"), where, w).keySet());
+        if (book) return new RandomSpec(0, 0, true, pool);
+        int lo = 5, hi = 19;
+        String s = re.toString().trim();
+        try {
+            int dash = s.indexOf('-');
+            if (dash > 0) {
+                lo = Integer.parseInt(s.substring(0, dash).trim());
+                hi = Integer.parseInt(s.substring(dash + 1).trim());
+            } else {
+                lo = hi = Integer.parseInt(s);
+            }
+        } catch (NumberFormatException ex) {
+            w.warn(where + ": random-enchant は \"5-19\" のように書いてください (" + s + ")");
+            return null;
+        }
+        lo = Math.max(1, Math.min(30, lo));
+        hi = Math.max(lo, Math.min(30, hi));
+        return new RandomSpec(lo, hi, false, List.of());
+    }
+}
