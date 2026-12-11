@@ -41,6 +41,8 @@ final class TradeManager {
     final NamespacedKey keyRendered;
     /** sell-brew の取引ごとのお酒の品質 "1:id=7;3:id2=4"(取引が選ばれたときに決め、引き直すまで変えない) */
     final NamespacedKey keyQuality;
+    /** 探検家の地図(explorer-map)の取引ごとの地図 "1:id=<base64>"(選ばれたときに作り、引き直すまで変えない) */
+    final NamespacedKey keyMaps;
 
     private boolean enabled;
     private int defaultPick;
@@ -63,10 +65,11 @@ final class TradeManager {
         this.keyPicks = new NamespacedKey(plugin, "trade_picks");
         this.keyRendered = new NamespacedKey(plugin, "trade_rendered");
         this.keyQuality = new NamespacedKey(plugin, "trade_quality");
+        this.keyMaps = new NamespacedKey(plugin, "trade_maps");
     }
 
     List<NamespacedKey> pdcKeys() {
-        return List.of(keyProfession, keyPicks, keyRendered, keyQuality);
+        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps);
     }
 
     // ------------------------------------------------------------------ config
@@ -215,6 +218,7 @@ final class TradeManager {
         pdc.remove(keyPicks);
         pdc.remove(keyRendered);
         pdc.remove(keyQuality);
+        pdc.remove(keyMaps);
     }
 
     /**
@@ -247,6 +251,9 @@ final class TradeManager {
         boolean fresh = !prof.equals(storedProf);
         TreeMap<Integer, List<String>> picks = fresh ? new TreeMap<>()
                 : decodePicks(pdc.get(keyPicks, PersistentDataType.STRING));
+        String storedMaps = pdc.get(keyMaps, PersistentDataType.STRING);
+        Map<String, ItemStack> maps = fresh ? new LinkedHashMap<>() : ExplorerMaps.decode(storedMaps);
+        boolean mapsChanged = false;
 
         // 1) 現在のレベルまで、候補の選択をそろえる
         for (int lv = 1; lv <= level; lv++) {
@@ -267,6 +274,14 @@ final class TradeManager {
                     String next = pickWeighted(pool, remaining, held);
                     if (next == null) break;
                     remaining.remove(next);
+                    TradeOffer cand = pool.offers.get(next);
+                    if (cand.explorerMap != null && !maps.containsKey(lv + ":" + next)) {
+                        // 探検家の地図: 近くに未探索の構造物が無ければ、この取引は選ばない(バニラと同じ)
+                        ItemStack map = ExplorerMaps.create(villager, cand.explorerMap);
+                        if (map == null) continue;
+                        maps.put(lv + ":" + next, map);
+                        mapsChanged = true;
+                    }
                     chosen.add(next);
                     PickRule r = pool.rules.get(next);
                     if (r != null) held.addAll(r.groups);
@@ -291,6 +306,16 @@ final class TradeManager {
             }
         }
         String wanted = hash + "|" + String.join(",", order);
+        if (maps.keySet().retainAll(order)) mapsChanged = true;
+        for (int i = 0; i < offers.size(); i++) {
+            // 設定を変えて探検家の地図になった取引など、地図がまだ無いものは今作る
+            if (offers.get(i).explorerMap == null || maps.containsKey(order.get(i))) continue;
+            ItemStack map = ExplorerMaps.create(villager, offers.get(i).explorerMap);
+            if (map != null) {
+                maps.put(order.get(i), map);
+                mapsChanged = true;
+            }
+        }
 
         // sell-brew のお酒の品質: 選ばれたときに決めて、そのまま持ち続ける(設定の範囲から外れたら決め直す)
         String storedQuality = pdc.get(keyQuality, PersistentDataType.STRING);
@@ -316,7 +341,7 @@ final class TradeManager {
 
         // getRecipes() はバニラの取引生成を起こすことがある(applying 中なので取り消される)
         List<MerchantRecipe> current = villager.getRecipes();
-        if (!fresh && wanted.equals(storedRendered) && current.size() == offers.size() && !qualityChanged) {
+        if (!fresh && wanted.equals(storedRendered) && current.size() == offers.size() && !qualityChanged && !mapsChanged) {
             return false;
         }
 
@@ -334,8 +359,7 @@ final class TradeManager {
             TradeOffer o = offers.get(i);
             MerchantRecipe r = o.isSellBrew()
                     ? sellBrewRecipe(o, qualities.get(order.get(i)), createBrew(o, qualities.get(order.get(i))))
-                    : o.randomEnchant != null ? rolled(o, qualities.get(order.get(i))).toRecipe()
-                    : o.toRecipe();
+                    : withMap(rolled(o, qualities.get(order.get(i))), maps.get(order.get(i))).toRecipe();
             MerchantRecipe old = previous.get(order.get(i));
             if (old != null) {
                 r.setUses(Math.min(old.getUses(), r.getMaxUses()));
@@ -348,6 +372,11 @@ final class TradeManager {
         pdc.set(keyProfession, PersistentDataType.STRING, prof);
         pdc.set(keyPicks, PersistentDataType.STRING, encodePicks(picks));
         pdc.set(keyRendered, PersistentDataType.STRING, wanted);
+        if (maps.isEmpty()) {
+            pdc.remove(keyMaps);
+        } else {
+            pdc.set(keyMaps, PersistentDataType.STRING, ExplorerMaps.encode(maps));
+        }
         if (qualities.isEmpty()) {
             pdc.remove(keyQuality);
         } else {
@@ -418,6 +447,12 @@ final class TradeManager {
      * random-enchant / random-book の取引を、村人の種で具体的な取引にする(エンチャント済みのアイテムと値段)。
      * 種が無ければ設定のまま。
      */
+    /** 探検家の地図の取引に、村人ごとに作った地図を入れる(無ければ設定のまま) */
+    static TradeOffer withMap(TradeOffer o, ItemStack map) {
+        if (o.explorerMap == null || map == null) return o;
+        return o.withRoll(o.buy, map.clone(), o.priceValue);
+    }
+
     TradeOffer rolled(TradeOffer o, Integer seed) {
         if (o.randomEnchant == null || seed == null) return o;
         Enchants.Rolled r = o.randomEnchant.roll(o.sell, o.priceValue, seed);
@@ -518,6 +553,7 @@ final class TradeManager {
         List<TradeOffer> out = new ArrayList<>();
         if (list.isEmpty()) return out;
         Map<String, Integer> seeds = null;
+        Map<String, ItemStack> mapItems = null;
         for (String entry : list.split(",")) {
             int colon = entry.indexOf(':');
             if (colon <= 0) return null;
@@ -530,6 +566,12 @@ final class TradeManager {
                         seeds = decodeQualities(villager.getPersistentDataContainer().get(keyQuality, PersistentDataType.STRING));
                     }
                     o = rolled(o, seeds.get(entry));
+                }
+                if (o.explorerMap != null) {
+                    if (mapItems == null) {
+                        mapItems = ExplorerMaps.decode(villager.getPersistentDataContainer().get(keyMaps, PersistentDataType.STRING));
+                    }
+                    o = withMap(o, mapItems.get(entry));
                 }
                 out.add(o);
             } catch (NumberFormatException ex) {
@@ -786,11 +828,14 @@ final class TradeManager {
 
         /** random-enchant / random-book の設定(無ければ null)。村人ごとの種で rolled() が具体的にする */
         Enchants.RandomSpec randomEnchant;
+        /** explorer-map の設定(無ければ null) */
+        ExplorerMaps.Spec explorerMap;
 
         TradeOffer withId(String newId) {
             TradeOffer t = new TradeOffer(newId, buy, sell, maxUses, villagerXp, priceMultiplier, playerXp, priceValue, extraBuy,
                     brewRecipe, brewCanonical, rewardValue, sellBrew, qualityMin, qualityMax);
             t.randomEnchant = randomEnchant;
+            t.explorerMap = explorerMap;
             return t;
         }
 
@@ -799,6 +844,7 @@ final class TradeManager {
             TradeOffer t = new TradeOffer(id, newBuy, newSell, maxUses, villagerXp, priceMultiplier, playerXp, newPrice, extraBuy,
                     brewRecipe, brewCanonical, rewardValue, sellBrew, qualityMin, qualityMax);
             t.randomEnchant = randomEnchant;
+            t.explorerMap = explorerMap;
             return t;
         }
 
@@ -837,6 +883,7 @@ final class TradeManager {
               .append('/').append(priceMultiplier).append('/').append(playerXp);
             if (isBuyBrew()) sb.append("/brew=").append(brewCanonical).append('/').append(rewardValue);
             if (randomEnchant != null) sb.append("/rand=").append(randomEnchant);
+            if (explorerMap != null) sb.append("/map=").append(explorerMap);
             if (isSellBrew()) sb.append("/sellbrew=").append(sellBrew).append('/').append(priceValue)
                     .append('/').append(qualityMin).append('-').append(qualityMax);
             return sb.toString();
@@ -930,6 +977,9 @@ final class TradeManager {
                 if (raw.get("enchant") != null) {
                     sellKey += "_" + String.valueOf(raw.get("enchant")).replaceAll("[^A-Za-z0-9]+", "_");
                 }
+            } else if (raw.get("explorer-map") != null) {
+                sell = new ItemStack(org.bukkit.Material.FILLED_MAP);
+                sellKey = "map_" + String.valueOf(raw.get("explorer-map")).trim().toLowerCase(Locale.ROOT);
             } else {
                 w.warn(where + ": sell か reward がありません");
                 return null;
@@ -953,6 +1003,10 @@ final class TradeManager {
             TradeOffer offer = new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
                     priceValue, extraBuy, null, null, 0, null, 0, 0);
             offer.randomEnchant = Enchants.parseRandom(raw, where, w);
+            if (raw.get("explorer-map") != null) {
+                offer.explorerMap = ExplorerMaps.parse(raw, where, w);
+                if (offer.explorerMap == null) return null;
+            }
             if (offer.randomEnchant != null && priceValue <= 0
                     && (offer.randomEnchant.book() || offer.randomEnchant.levelMin() > 0)) {
                 w.warn(where + ": random-enchant / random-book の値段の上乗せは price で書いた取引だけに効きます");

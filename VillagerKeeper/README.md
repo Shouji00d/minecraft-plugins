@@ -80,6 +80,19 @@ trades:
 - 値段の上乗せは price で書いた取引だけに効く
 - `random-dye: true` で革の防具をバニラの革細工師と同じランダムな色(2 色の染料を混ぜた色)に染める
 
+## 探検家の地図
+
+```yaml
+          - buy: [COMPASS:1]
+            price: 13
+            explorer-map: monument    # monument / mansion / trial_chambers など構造物の ID
+            max-uses: 12
+            price-multiplier: 0.2
+```
+
+- バニラの製図家と同じく、取引が選ばれたときに村人の場所から一番近い未探索の構造物を探し(既定 100 チャンク)、印付きの地図を作る。見つからなければその取引は選ばない
+- 地図は村人の PDC(villagerkeeper:trade_maps)に保存し、取引を引き直すまで同じ地図を売る。地図の描画と印は Bukkit#createExplorerMap に任せる
+
 ## カスタムアイテム
 
 ```yaml

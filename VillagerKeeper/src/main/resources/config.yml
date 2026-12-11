@@ -320,6 +320,9 @@ trades:
   #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
   #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
   #   random-dye:        true で革の防具をバニラの革細工師と同じランダムな色に染める
+  #   explorer-map:      探検家の地図。構造物の ID(monument=海底神殿 / mansion=森の洋館 / trial_chambers=試練の間 など)。
+  #                      選ばれたときに村人の近く(map-radius チャンク、既定 100)の未探索の構造物を探し、印を付けた地図を売る。
+  #                      見つからなければその取引は選ばれない(バニラと同じ)。sell は省略可。map-icon で印を変えられる
   #                      ランダムなエンチャントは村人ごとに 1 回決まり、取引を引き直すまで同じものを売ります
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
