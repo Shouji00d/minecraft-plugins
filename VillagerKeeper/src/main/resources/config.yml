@@ -24,6 +24,233 @@ currency:
       value: 90
 
 # ---------------------------------------------------------------------
+#  カスタムアイテム
+#  RecipeManager の料理のように「バニラのアイテムに名前・カスタムモデルデータ(・説明文)を
+#  付けただけ」のアイテムを、ここで名前を付けて定義します。取引には "custom:名前:個数" で使えます。
+#    material: 元のアイテム(英語の ID)
+#    name:     表示名。RecipeManager の @name と同じ文字列(§f や &f の色コードもそのまま)
+#    model:    カスタムモデルデータ(RecipeManager の @custommodeldata)
+#    lore:     説明文のリスト(RecipeManager の @lore。無ければ省略)
+#  名前・モデル・説明文が RecipeManager の完成品とぴったり同じなら、作業台で作ったものと
+#  村人から買ったものが同じアイテムとして重なります(1 文字でも違うと重なりません)。
+#  下は RecipeManager の recipes/1_Craft_Foods.txt から写したものです。
+# ---------------------------------------------------------------------
+custom-items:
+  玉子サンド:
+    material: PUMPKIN_PIE
+    name: "§f玉子サンド§f"
+    model: 1
+  フルーツサンド:
+    material: PUMPKIN_PIE
+    name: "§fフルーツサンド§f"
+    model: 1
+  ポテトサンド:
+    material: PUMPKIN_PIE
+    name: "§fポテトサンド§f"
+    model: 1
+  チョコサンド:
+    material: PUMPKIN_PIE
+    name: "§fチョコサンド§f"
+    model: 1
+  ドーナッツ:
+    material: PUMPKIN_PIE
+    name: "§fドーナッツ§f"
+    model: 5
+  飴:
+    material: COOKIE
+    name: "§f飴§f"
+    model: 1
+  グミ:
+    material: COOKIE
+    name: "§fグミ§f"
+    model: 2
+  いちごクレープ:
+    material: PUMPKIN_PIE
+    name: "§fいちごクレープ§f"
+    model: 2
+  チョコクレープ:
+    material: PUMPKIN_PIE
+    name: "§fチョコクレープ§f"
+    model: 2
+  りんごクレープ:
+    material: PUMPKIN_PIE
+    name: "§fりんごクレープ§f"
+    model: 2
+  ピザまん:
+    material: PUMPKIN_PIE
+    name: "§fピザまん§f"
+    model: 6
+  チーズまん:
+    material: PUMPKIN_PIE
+    name: "§fチーズまん§f"
+    model: 6
+  チョコまん:
+    material: PUMPKIN_PIE
+    name: "§fチョコまん§f"
+    model: 6
+  アイスクリーム:
+    material: PUMPKIN_PIE
+    name: "§fアイスクリーム§f"
+    model: 3
+  わたあめ:
+    material: COOKIE
+    name: "§fわたあめ"
+    model: 11
+    lore: ["§3夏祭りの売店で売っている和菓子"]
+  チョコバナナ:
+    material: APPLE
+    name: "§fチョコバナナ§f"
+    model: 11
+  山盛り野菜サラダ:
+    material: RABBIT_STEW
+    name: "§f山盛り野菜サラダ§f"
+    model: 6
+  フルーツサラダ:
+    material: RABBIT_STEW
+    name: "§fフルーツサラダ§f"
+    model: 6
+  山菜のポトフ:
+    material: RABBIT_STEW
+    name: "§f山菜のポトフ§f"
+    model: 5
+  甘露煮野菜:
+    material: RABBIT_STEW
+    name: "§f甘露煮野菜§f"
+    model: 5
+  ポテトグラタン:
+    material: RABBIT_STEW
+    name: "§fポテトグラタン§f"
+    model: 11
+  かぼちゃグラタン:
+    material: RABBIT_STEW
+    name: "§fかぼちゃグラタン§f"
+    model: 11
+  かぼちゃオムレツ:
+    material: RABBIT_STEW
+    name: "§fかぼちゃオムレツ§f"
+    model: 3
+  チョココロネ:
+    material: PUMPKIN_PIE
+    name: "§fチョココロネ§f"
+    model: 9
+  野菜カレー:
+    material: RABBIT_STEW
+    name: "§f野菜カレー§f"
+    model: 9
+  キノコピザ:
+    material: RABBIT_STEW
+    name: "§fキノコピザ§f"
+    model: 13
+  ソーセージ:
+    material: COOKED_PORKCHOP
+    name: "§fソーセージ§f"
+    model: 2
+  ペミカン:
+    material: COOKED_MUTTON
+    name: "§fペミカン§f"
+    model: 1
+    lore: ["§3保存と携帯に適した脂肪の塊", "§cゲロの臭いとウンコの味がする"]
+  唐揚げサンド:
+    material: PUMPKIN_PIE
+    name: "§f唐揚げサンド§f"
+    model: 1
+  豚カツサンド:
+    material: PUMPKIN_PIE
+    name: "§f豚カツサンド§f"
+    model: 1
+  フランクフルト:
+    material: PUMPKIN_PIE
+    name: "§fフランクフルト§f"
+    model: 1203
+  携帯食料:
+    material: COOKED_BEEF
+    name: "§f携帯食料§f"
+    model: 1
+    lore: ["§3加工された栄養ペースト"]
+  甘露煮肉:
+    material: RABBIT_STEW
+    name: "§f甘露煮肉§f"
+    model: 5
+  肉まん:
+    material: PUMPKIN_PIE
+    name: "§f肉まん§f"
+    model: 6
+  ブタまん:
+    material: PUMPKIN_PIE
+    name: "§fブタまん§f"
+    model: 6
+  アメリカンドッグ:
+    material: PUMPKIN_PIE
+    name: "§fアメリカンドッグ§f"
+    model: 1204
+  ホットドッグ:
+    material: PUMPKIN_PIE
+    name: "§fホットドッグ§f"
+    model: 1201
+  非常用食品:
+    material: COOKED_BEEF
+    name: "§f非常用食品§f"
+    model: 1
+    lore: ["§3パッケージされた総合栄養食"]
+  ミートオムレツ:
+    material: RABBIT_STEW
+    name: "§fミートオムレツ§f"
+    model: 3
+  鶏ガラ風ラーメン:
+    material: RABBIT_STEW
+    name: "§f鶏ガラ風ラーメン§f"
+    model: 2
+  ハンバーガー:
+    material: PUMPKIN_PIE
+    name: "§fハンバーガー§f"
+    model: 1202
+  高級保存食:
+    material: COOKED_BEEF
+    name: "§f高級保存食§f"
+    model: 1
+    lore: ["§3とっても美味しいレトルト食品"]
+  ビーフカレー:
+    material: RABBIT_STEW
+    name: "§fビーフカレー§f"
+    model: 9
+  チキンカレー:
+    material: RABBIT_STEW
+    name: "§fチキンカレー§f"
+    model: 9
+  豚骨風ラーメン:
+    material: RABBIT_STEW
+    name: "§f豚骨風ラーメン§f"
+    model: 2
+  パストラミビーフサンド:
+    material: PUMPKIN_PIE
+    name: "§fパストラミビーフサンド§f"
+    model: 1
+  チーズバーガー:
+    material: PUMPKIN_PIE
+    name: "§fチーズバーガー§f"
+    model: 1205
+  煮込みハンバーグ:
+    material: RABBIT_STEW
+    name: "§f煮込みハンバーグ§f"
+    model: 12
+  ベーコンピザ:
+    material: RABBIT_STEW
+    name: "§fベーコンピザ§f"
+    model: 13
+  野性味オードブル:
+    material: RABBIT_STEW
+    name: "§f野性味オードブル§f"
+    model: 1
+  フライドポテト:
+    material: BAKED_POTATO
+    name: "§fフライドポテト§f"
+    model: 1
+  チキンナゲット:
+    material: COOKED_CHICKEN
+    name: "§fチキンナゲット§f"
+    model: 2
+
+# ---------------------------------------------------------------------
 #  取引
 #  バニラと同じく、職業レベルごとの「候補」から決まった数(pick)を
 #  ランダムに選んで村人に持たせます。
@@ -35,7 +262,21 @@ trades:
   enabled: true
 
   # pick を書かなかったレベルで選ぶ数(バニラは 2)
-  default-pick: 2
+  # カスタムアイテムの候補が多いので 3 にしています。すでにいる村人も、次に取引画面を開いたときに
+  # 各レベルの取引が 3 つになるまで追加されます(選ばれている取引はそのまま)。
+  default-pick: 3
+
+  # 取引の「系統」(group)と育ち方
+  #   候補に group: 系統名 を書くと、その村人がすでに持っている系統の候補が、
+  #   次のレベルで group-bonus 倍だけ選ばれやすくなります(レベル 1 で引いた方向に育つ)。
+  #     例: レベル 1 で「玉子サンド」(group: パン)を引いた農民は、レベル 2 で
+  #         ポテトサンド・ピザまんなどパンの系統が出やすい
+  #   weight: 2         … この候補自体の選ばれやすさ(省略時 1)
+  #   follow-only: true … その系統をすでに持っている村人にだけ出る(系統の上位品)
+  #   group はリストでも書けます(例 group: [パン, 野菜料理])。どれか 1 つが合えば合っている扱い。
+  #   group・weight・follow-only を変えても、すでに選ばれている取引は変わりません(次に選ぶときから効く)。
+  # group-bonus を 1 にすると、系統は選ばれやすさに影響しません(follow-only だけ効く)。
+  group-bonus: 4
 
   # ここに書いた職業だけ、取引をこの候補から選びます。
   # 書いていない職業はバニラの取引のままです。
@@ -68,9 +309,27 @@ trades:
   #   give-player-xp:    プレイヤーに経験値オーブを出すか 省略時 true
   #   id:                取引の名前(省略可)。省略すると「払う品>もらう品」になり、
   #                      個数を変えても同じ取引として扱われます
+  #   group:             取引の系統(省略可)。上の group-bonus を参照
+  #   weight:            選ばれやすさ                       省略時 1
+  #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
+  #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
+  #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
+  #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
+  #                      price にそのレベルを足す(例 price: 13 + random-enchant: 5-19 → 18〜32)
+  #   random-book:       true でバニラの司書と同じランダムなエンチャントの本を売る。
+  #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
+  #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
+  #   random-dye:        true で革の防具をバニラの革細工師と同じランダムな色に染める
+  #   random-color:      true で白い羊毛・カーペット・ベッド・旗など(WHITE_ で始まるもの)を、
+  #                      バニラの羊飼いと同じく 16 色のどれかにする
+  #   explorer-map:      探検家の地図。構造物の ID(monument=海底神殿 / mansion=森の洋館 / trial_chambers=試練の間 など)。
+  #                      選ばれたときに村人の近く(map-radius チャンク、既定 100)の未探索の構造物を探し、印を付けた地図を売る。
+  #                      見つからなければその取引は選ばれない(バニラと同じ)。sell は省略可。map-icon で印を変えられる
+  #                      ランダムなエンチャントは村人ごとに 1 回決まり、取引を引き直すまで同じものを売ります
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
   # MythicMobs のアイテムは "mm:アイテム名:個数" と書きます(例 "mm:smart_phone_green:1")。
+  # 下の custom-items に書いたアイテムは "custom:名前:個数" と書きます(例 "custom:チョココロネ:3")。
   # Brewery のお酒は "brew:レシピ名:品質" と書きます(品質 1〜10、省略すると 10)。
   #   例 "brew:Wheatbeer"、"brew:Apple Cider:8"
   #   Brewery・BreweryX ではレシピの名前(3 つのどれでも)か ID、
@@ -85,48 +344,109 @@ trades:
   #   評判と需要の効き具合は price-multiplier で決まります(0 にすると評判・需要では動かず、村の英雄だけ効く)。
   #   buy で通貨アイテムを直接書いた取引は、バニラどおり 1 欄目の個数に掛かります。
   professions:
-    # 例: バニラの農民と同じ候補(怪しげなシチューは効果を指定できないため入れていません)
+    # 農民: バニラの作物の買い取り + RecipeManager の料理(custom:)・MythicMobs の食べ物(mm:)・
+    #       Brewery のジュース(sell-brew)を売る。
+    #   系統(group): パン / 甘味 / 野菜料理 / ジュース
+    #   レベル 1 で引いた系統が、レベル 2 以降で出やすくなります(group-bonus)。
+    #   follow-only の取引は、その系統をすでに持っている村人にだけ出る「上位品」です。
     farmer:
       1:
-        pick: 2
         trades:
           - buy: [WHEAT:20]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [POTATO:26]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [CARROT:22]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [BEETROOT:15]
             sell: EMERALD:1
             max-uses: 16
-            xp: 2
           - buy: [EMERALD:1]
             sell: BREAD:6
             max-uses: 16
             xp: 1
+            group: パン
+          - price: 2
+            sell: "custom:玉子サンド:3"
+            max-uses: 12
+            xp: 2
+            group: パン
+          - price: 2
+            sell: "custom:フルーツサンド:3"
+            max-uses: 12
+            xp: 2
+            group: パン
+          - price: 2
+            sell: "custom:ドーナッツ:2"
+            max-uses: 12
+            xp: 2
+            group: 甘味
+          - price: 1
+            sell: "custom:飴:4"
+            max-uses: 16
+            xp: 1
+            group: 甘味
+          - sell-brew: リンゴジュース
+            price: 3
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: ジュース
       2:
-        pick: 2
         trades:
           - buy: [PUMPKIN:6]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
           - buy: [EMERALD:1]
-            sell: PUMPKIN_PIE:4
-            max-uses: 12
-            xp: 5
-          - buy: [EMERALD:1]
             sell: APPLE:4
             max-uses: 16
             xp: 5
+          - buy: [EMERALD:1]
+            sell: PUMPKIN_PIE:4
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 3
+            sell: "custom:ポテトサンド:3"
+            max-uses: 12
+            xp: 5
+            group: パン
+          - price: 4
+            sell: "custom:ピザまん:3"
+            max-uses: 12
+            xp: 5
+            group: パン
+          - price: 4
+            sell: "custom:いちごクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 4
+            sell: "custom:チョコクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 3
+            sell: "mm:food_gumi_apple:4"
+            max-uses: 12
+            xp: 5
+            group: 甘味
+          - price: 2
+            sell: "custom:甘露煮野菜:1"
+            max-uses: 12
+            xp: 5
+            group: 野菜料理
+          - sell-brew: ニンジンジュース
+            price: 4
+            quality: 2-7
+            max-uses: 8
+            xp: 5
+            group: ジュース
       3:
-        pick: 2
         trades:
           - buy: [MELON:4]
             sell: EMERALD:1
@@ -136,24 +456,89 @@ trades:
             sell: COOKIE:18
             max-uses: 12
             xp: 10
-          # Brewery のお酒を足す例(先頭の # を外すと候補に加わります)
-          # - sell-brew: 白ビール              # お酒を売る(品質は村人ごとにランダム)
-          #   price: 5                        # 品質 5 の値段。品質 1 で 0.7 倍、品質 10 で 2 倍
-          #   max-uses: 8
-          #   xp: 10
-          # - buy-brew: 白ビール               # お酒を買い取る(品質は問わない)
-          #   reward: 9                       # 品質 5 でエメラルドブロック 1 個、品質 10 で 2 個
-          #   max-uses: 12
-          #   xp: 15
+            group: 甘味
+          - price: 5
+            sell: "custom:チーズまん:3"
+            max-uses: 12
+            xp: 10
+            group: パン
+          - price: 5
+            sell: "custom:チョコサンド:3"
+            max-uses: 12
+            xp: 10
+            group: パン
+          - price: 6
+            sell: "custom:アイスクリーム:4"
+            max-uses: 12
+            xp: 10
+            group: 甘味
+          - price: 4
+            sell: "custom:わたあめ:4"
+            max-uses: 12
+            xp: 10
+            group: 甘味
+          - price: 4
+            sell: "custom:山盛り野菜サラダ:1"
+            max-uses: 12
+            xp: 10
+            group: 野菜料理
+          - price: 4
+            sell: "custom:山菜のポトフ:1"
+            max-uses: 12
+            xp: 10
+            group: 野菜料理
+          - sell-brew: シードル
+            price: 6
+            quality: 3-8
+            max-uses: 8
+            xp: 10
+            group: ジュース
       4:
-        pick: 2
         trades:
           - buy: [EMERALD:1]
             sell: CAKE:1
             max-uses: 12
             xp: 15
+            group: 甘味
+          - price: 9
+            sell: "custom:チョココロネ:3"
+            max-uses: 8
+            xp: 15
+            group: パン
+            follow-only: true
+          - price: 6
+            sell: "custom:チョコバナナ:4"
+            max-uses: 12
+            xp: 15
+            group: 甘味
+          - price: 6
+            sell: "mm:food_dango:3"
+            max-uses: 12
+            xp: 15
+            group: 甘味
+          - price: 6
+            sell: "custom:ポテトグラタン:1"
+            max-uses: 12
+            xp: 15
+            group: 野菜料理
+          - price: 6
+            sell: "custom:かぼちゃグラタン:1"
+            max-uses: 12
+            xp: 15
+            group: 野菜料理
+          - price: 5
+            sell: "custom:フルーツサラダ:1"
+            max-uses: 12
+            xp: 15
+            group: [野菜料理, 甘味]
+          - sell-brew: ベリークワス
+            price: 9
+            quality: 4-9
+            max-uses: 6
+            xp: 15
+            group: ジュース
+            follow-only: true
       5:
-        pick: 2
         trades:
           - buy: [EMERALD:3]
             sell: GOLDEN_CARROT:3
@@ -163,62 +548,816 @@ trades:
             sell: GLISTERING_MELON_SLICE:3
             max-uses: 12
             xp: 30
+          - price: 9
+            sell: "custom:キノコピザ:1"
+            max-uses: 8
+            xp: 30
+            group: [パン, 野菜料理]
+          - price: 9
+            sell: "custom:野菜カレー:1"
+            max-uses: 8
+            xp: 30
+            group: 野菜料理
+          - price: 27                     # エメラルドブロック 3 個
+            sell: "mm:food_magic_cake:1"
+            max-uses: 4
+            xp: 30
+            group: 甘味
+            follow-only: true
+          - price: 27
+            sell: "mm:food_magic_rabbit_stew_salad:1"
+            max-uses: 4
+            xp: 30
+            group: 野菜料理
+            follow-only: true
+          - sell-brew: リンゴジュース       # 高品質だけを売る上位品
+            id: sellbrew_applejuice_premium
+            price: 3
+            quality: 8-10
+            max-uses: 8
+            xp: 30
+            group: ジュース
+            follow-only: true
 
-    # 例: 肉屋にお酒を売らせる(使うときは先頭の # を外してください)
-    # butcher:
-    #   1:
-    #     trades:
-    #       - buy: [CHICKEN:14]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #       - buy: [PORKCHOP:7]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #       - sell-brew: エール              # 品質 5 でエメラルドブロック 1 個
-    #         price: 9
-    #         quality: 3-10                 # 品質 3〜10 のどれか
-    #         max-uses: 8
-    #       - buy-brew: エール               # 買い取り(品質 5 でエメラルド 4 個分)
-    #         reward: 4                     # 売り値より十分安くする(下の「お酒の販売」の注意)
-    #   2:
-    #     trades:
-    #       - buy: [COAL:15]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #         xp: 10
-    #       - buy: [EMERALD:1]
-    #         sell: COOKED_PORKCHOP:5
-    #         max-uses: 16
-    #         xp: 5
-    #       - buy: [EMERALD:1]
-    #         sell: COOKED_CHICKEN:8
-    #         max-uses: 16
-    #         xp: 5
-    #   3:
-    #     pick: 1
-    #     trades:
-    #       - price: 27                     # エメラルドブロック 3 個
-    #         sell: "brew:生ビール:8"       # 品質 8 ちょうどを売る(値段は固定)
-    #         max-uses: 6
-    #         xp: 20
-    #       - buy-brew: 蜂蜜酒
-    #         reward: 18                    # 品質 10 なら 36(エメラルドブロック 4 個)
-    #         max-uses: 8
-    #         xp: 20
-    #   4:
-    #     trades:
-    #       - buy: [DRIED_KELP_BLOCK:10]
-    #         sell: EMERALD:1
-    #         max-uses: 12
-    #         xp: 30
-    #   5:
-    #     pick: 1
-    #     trades:
-    #       - price: 90                     # エメラルドペーパー 1 枚
-    #         sell: "brew:金の蜂蜜酒"
-    #         max-uses: 3
-    #         xp: 30
-    #         price-multiplier: 0
+    # 肉屋: バニラの肉の買い取り + RecipeManager の肉料理(custom:)・MythicMobs の食べ物(mm:)・
+    #       Brewery のお酒(sell-brew / buy-brew)。
+    #   系統(group): 加工肉 / 保存食 / 肉料理 / 酒
+    butcher:
+      1:
+        trades:
+          - buy: [CHICKEN:14]
+            sell: EMERALD:1
+            max-uses: 16
+          - buy: [PORKCHOP:7]
+            sell: EMERALD:1
+            max-uses: 16
+          - buy: [RABBIT:4]
+            sell: EMERALD:1
+            max-uses: 16
+          - buy: [EMERALD:1]
+            sell: RABBIT_STEW:1
+            max-uses: 12
+            xp: 1
+            group: 肉料理
+          - price: 2
+            sell: "custom:ソーセージ:4"
+            max-uses: 12
+            xp: 2
+            group: 加工肉
+          - price: 2
+            sell: "custom:ペミカン:3"
+            max-uses: 12
+            xp: 2
+            group: 保存食
+          - price: 3
+            sell: "custom:唐揚げサンド:3"
+            max-uses: 12
+            xp: 2
+            group: 肉料理
+          - sell-brew: 狩人ビール
+            price: 5
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 酒
+      2:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: COOKED_PORKCHOP:5
+            max-uses: 16
+            xp: 5
+            group: 加工肉
+          - buy: [EMERALD:1]
+            sell: COOKED_CHICKEN:8
+            max-uses: 16
+            xp: 5
+            group: 肉料理
+          - price: 3
+            sell: "custom:フランクフルト:2"
+            max-uses: 12
+            xp: 5
+            group: 加工肉
+          - price: 4
+            sell: "custom:肉まん:3"
+            max-uses: 12
+            xp: 5
+            group: 加工肉
+          - price: 4
+            sell: "custom:携帯食料:2"
+            max-uses: 12
+            xp: 5
+            group: 保存食
+          - price: 3
+            sell: "custom:甘露煮肉:1"
+            max-uses: 12
+            xp: 5
+            group: 肉料理
+          - sell-brew: エール
+            price: 9
+            quality: 2-7
+            max-uses: 8
+            xp: 5
+            group: 酒
+          - buy-brew: エール               # 買い取り(売り値の半分以下)
+            reward: 4
+            max-uses: 12
+            xp: 5
+            group: 酒
+      3:
+        trades:
+          - buy: [MUTTON:7]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [BEEF:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - price: 5
+            sell: "custom:アメリカンドッグ:2"
+            max-uses: 12
+            xp: 10
+            group: 加工肉
+          - price: 6
+            sell: "custom:ホットドッグ:3"
+            max-uses: 12
+            xp: 10
+            group: 加工肉
+          - price: 9
+            sell: "custom:非常用食品:4"
+            max-uses: 8
+            xp: 10
+            group: 保存食
+          - price: 9
+            sell: "mm:food_war_beef:2"
+            max-uses: 8
+            xp: 10
+            group: 保存食
+          - price: 5
+            sell: "custom:ミートオムレツ:1"
+            max-uses: 12
+            xp: 10
+            group: 肉料理
+          - price: 5
+            sell: "custom:鶏ガラ風ラーメン:1"
+            max-uses: 12
+            xp: 10
+            group: 肉料理
+          - sell-brew: 生ビール
+            price: 9
+            quality: 3-8
+            max-uses: 8
+            xp: 10
+            group: 酒
+      4:
+        trades:
+          - buy: [DRIED_KELP_BLOCK:10]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 12
+            sell: "custom:ハンバーガー:4"
+            max-uses: 8
+            xp: 15
+            group: 加工肉
+          - price: 18
+            sell: "custom:高級保存食:3"
+            max-uses: 6
+            xp: 15
+            group: 保存食
+            follow-only: true
+          - price: 8
+            sell: "custom:ビーフカレー:1"
+            max-uses: 12
+            xp: 15
+            group: 肉料理
+          - price: 8
+            sell: "custom:チキンカレー:1"
+            max-uses: 12
+            xp: 15
+            group: 肉料理
+          - price: 7
+            sell: "custom:豚骨風ラーメン:1"
+            max-uses: 12
+            xp: 15
+            group: 肉料理
+          - price: 18
+            sell: "mm:food_magic_nikuman:3"
+            max-uses: 6
+            xp: 15
+            group: 加工肉
+            follow-only: true
+          - sell-brew: ハイボール
+            price: 12
+            quality: 4-9
+            max-uses: 6
+            xp: 15
+            group: 酒
+      5:
+        trades:
+          - buy: [SWEET_BERRIES:10]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 18
+            sell: "custom:チーズバーガー:4"
+            max-uses: 6
+            xp: 30
+            group: 加工肉
+            follow-only: true
+          - price: 12
+            sell: "custom:煮込みハンバーグ:1"
+            max-uses: 8
+            xp: 30
+            group: 肉料理
+          - price: 12
+            sell: "custom:野性味オードブル:1"
+            max-uses: 8
+            xp: 30
+            group: 肉料理
+          - price: 36                     # エメラルドブロック 4 個
+            sell: "mm:food_magic_ration:2"
+            max-uses: 4
+            xp: 30
+            group: 保存食
+            follow-only: true
+          - price: 36
+            sell: "mm:food_magic_rabbit_stew_hamburg:1"
+            max-uses: 4
+            xp: 30
+            group: 肉料理
+            follow-only: true
+          - sell-brew: 金の蜂蜜酒
+            price: 45
+            quality: 5-10
+            max-uses: 3
+            xp: 30
+            group: 酒
+            follow-only: true
+
+    # 武器鍛冶: MythicMobs の武器(系統なし。レベルが上がるほど上位の素材)
+    weaponsmith:
+      1:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [STICK:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - price: 3                      # 木のレイピア
+            sell: "mm:Craft_Wooden_Sword2:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木の刀
+            sell: "mm:Craft_Wooden_Sword4:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # 大樹の剣
+            sell: "mm:Craft_Bigtree_Sword1:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # 骨の剣
+            sell: "mm:Craft_Bone_Sword:1"
+            max-uses: 3
+            xp: 2
+          - price: 5                      # 石のレイピア
+            sell: "mm:Craft_Stone_Sword2:1"
+            max-uses: 3
+            xp: 2
+          - price: 5                      # 石の大剣
+            sell: "mm:Craft_Stone_Sword3:1"
+            max-uses: 3
+            xp: 2
+          - price: 5                      # 石の鎚
+            sell: "mm:Craft_Stone_Axe2:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 石のナイフ
+            sell: "mm:Craft_Stone_Offhand5:1"
+            max-uses: 3
+            xp: 2
+          - price: 2                     # バニラ: エンチャント付きの鉄の剣(2+5〜19)
+            sell: IRON_SWORD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [IRON_INGOT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - price: 12                     # 鉄のレイピア
+            sell: "mm:Craft_Iron_Sword2:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の大剣
+            sell: "mm:Craft_Iron_Sword3:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の刀
+            sell: "mm:Craft_Iron_Sword4:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の鎚
+            sell: "mm:Craft_Iron_Axe2:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 鉄のナイフ
+            sell: "mm:Craft_Iron_Offhand5:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 骨の大剣
+            sell: "mm:Craft_Bone_Sword3:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 金のレイピア
+            sell: "mm:Craft_Golden_Sword2:1"
+            max-uses: 3
+            xp: 10
+          - price: 15                     # 蝦夷刀
+            sell: "mm:craft_sword1:1"
+            max-uses: 3
+            xp: 10
+      3:
+        trades:
+          - buy: [FLINT:24]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - price: 27                     # ハイメタルソード
+            sell: "mm:Craft_Highiron_Sword:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルレイピア
+            sell: "mm:Craft_Highiron_Sword2:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルクレイモア
+            sell: "mm:Craft_Highiron_Sword3:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルシミター
+            sell: "mm:Craft_Highiron_Sword4:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルハンマー
+            sell: "mm:Craft_Highiron_Axe2:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 打刀
+            sell: "mm:craft_sword4:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ブロードソード
+            sell: "mm:craft_sword44:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 珊瑚の剣
+            sell: "mm:Craft_Coral_Sword:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 水晶の剣
+            sell: "mm:Craft_Quartz_Sword:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 青氷の剣
+            sell: "mm:Craft_Ice_Sword:1"
+            max-uses: 2
+            xp: 20
+      4:
+        trades:
+          - buy: [DIAMOND:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 63                     # ハイダイヤモンドソード
+            sell: "mm:Craft_Highdiamond_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドクレイモア
+            sell: "mm:Craft_Highdiamond_Sword3:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドシミター
+            sell: "mm:Craft_Highdiamond_Sword4:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ダイヤモンドの刀
+            sell: "mm:Craft_Diamond_Sword4:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # ルーンソード
+            sell: "mm:Craft_Rune_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動の剣
+            sell: "mm:Craft_Electric_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # オブシダンソード
+            sell: "mm:Craft_Obsidian_Sword:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 太刀
+            sell: "mm:craft_sword5:1"
+            max-uses: 2
+            xp: 30
+          - price: 81                     # 風切
+            sell: "mm:craft_sword7:1"
+            max-uses: 2
+            xp: 30
+          - price: 81                     # 火切
+            sell: "mm:craft_sword8:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # ナイトソード
+            sell: "mm:craft_sword45:1"
+            max-uses: 2
+            xp: 30
+          - price: 12                    # バニラ: エンチャント付きのダイヤの斧(12+5〜19)
+            sell: DIAMOND_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - price: 180                    # ハイネザライトソード
+            sell: "mm:Craft_Highnetherite_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトクレイモア
+            sell: "mm:Craft_Highnetherite_Sword3:1"
+            max-uses: 1
+            xp: 30
+          - price: 135                    # ネザライトの刀
+            sell: "mm:Craft_Netherite_Sword4:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の剣
+            sell: "mm:Craft_Hermit_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の剣
+            sell: "mm:Craft_Backdoor_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 純潔の剣
+            sell: "mm:Craft_Purity_Sword:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 竜爪
+            sell: "mm:craft_sword15:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 龍牙
+            sell: "mm:craft_sword16:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 精霊剣
+            sell: "mm:craft_sword47:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # カリバーン
+            sell: "mm:craft_sword51:1"
+            max-uses: 1
+            xp: 30
+          - price: 8                     # バニラ: エンチャント付きのダイヤの剣(8+5〜19)
+            sell: DIAMOND_SWORD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+
+    # 防具鍛冶: MythicMobs の防具・盾・アクセサリー(系統なし)
+    armorer:
+      1:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [LEATHER:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - price: 3                      # 木のリボン
+            sell: "mm:Craft_Wooden_Helmet:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木のチュニック
+            sell: "mm:Craft_Wooden_Chestplate:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木のスカート
+            sell: "mm:Craft_Wooden_Leggings:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木の靴
+            sell: "mm:Craft_Wooden_Boots:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールリボン
+            sell: "mm:Craft_Wool_Helmet:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールドレス
+            sell: "mm:Craft_Wool_Chestplate:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールスカート
+            sell: "mm:Craft_Wool_Leggings:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # ウールブーツ
+            sell: "mm:Craft_Wool_Boots:1"
+            max-uses: 3
+            xp: 2
+          - price: 4                      # 石の盾
+            sell: "mm:Craft_Stone_Offhand6:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 皮の手袋
+            sell: "mm:Craft_Wooden_Offhand1:1"
+            max-uses: 3
+            xp: 2
+          - price: 3                      # 木の腕輪
+            sell: "mm:Craft_Wooden_Offhand3:1"
+            max-uses: 3
+            xp: 2
+      2:
+        trades:
+          - buy: [IRON_INGOT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - price: 9                      # 厚手のリボン
+            sell: "mm:Craft_Thick_Helmet:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 厚手のドレス
+            sell: "mm:Craft_Thick_Chestplate:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 厚手のスカート
+            sell: "mm:Craft_Thick_Leggings:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 厚手の靴
+            sell: "mm:Craft_Thick_Boots:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーグラス
+            sell: "mm:Craft_Fiberglass_Helmet:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーベスト
+            sell: "mm:Craft_Fiberglass_Chestplate:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーレッグ
+            sell: "mm:Craft_Fiberglass_Leggings:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # ファイバーブーツ
+            sell: "mm:Craft_Fiberglass_Boots:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の盾
+            sell: "mm:Craft_Iron_Offhand6:1"
+            max-uses: 3
+            xp: 10
+          - price: 9                      # 骨の盾
+            sell: "mm:Craft_Bone_Offhand6:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の篭手
+            sell: "mm:Craft_Iron_Offhand2:1"
+            max-uses: 3
+            xp: 10
+          - price: 12                     # 鉄の指輪
+            sell: "mm:Craft_Iron_Offhand4:1"
+            max-uses: 3
+            xp: 10
+      3:
+        trades:
+          - buy: [LAVA_BUCKET:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - price: 27                     # ハイメタルヘルム
+            sell: "mm:Craft_Highiron_Helmet:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルプレート
+            sell: "mm:Craft_Highiron_Chestplate:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルレギンス
+            sell: "mm:Craft_Highiron_Leggings:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ハイメタルブーツ
+            sell: "mm:Craft_Highiron_Boots:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンヘルメット
+            sell: "mm:Craft_Rune_Helmet:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンベスト
+            sell: "mm:Craft_Rune_Chestplate:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンレギンス
+            sell: "mm:Craft_Rune_Leggings:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # ルーンブーツ
+            sell: "mm:Craft_Rune_Boots:1"
+            max-uses: 2
+            xp: 20
+          - price: 18                     # 金の盾
+            sell: "mm:Craft_Golden_Offhand6:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 珊瑚の盾
+            sell: "mm:Craft_Coral_Offhand6:1"
+            max-uses: 2
+            xp: 20
+          - price: 27                     # 水晶の盾
+            sell: "mm:Craft_Quartz_Offhand6:1"
+            max-uses: 2
+            xp: 20
+      4:
+        trades:
+          - buy: [DIAMOND:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 63                     # ハイダイヤモンドヘルム
+            sell: "mm:Craft_Highdiamond_Helmet:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドプレート
+            sell: "mm:Craft_Highdiamond_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドレギンス
+            sell: "mm:Craft_Highdiamond_Leggings:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ハイダイヤモンドブーツ
+            sell: "mm:Craft_Highdiamond_Boots:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーヘルム
+            sell: "mm:Craft_Kevlar_Helmet:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーアーマー
+            sell: "mm:Craft_Kevlar_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーレギンス
+            sell: "mm:Craft_Kevlar_Leggings:1"
+            max-uses: 2
+            xp: 30
+          - price: 54                     # ケブラーブーツ
+            sell: "mm:Craft_Kevlar_Boots:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のヘルメット
+            sell: "mm:Craft_Electric_Helmet:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のチェストプレート
+            sell: "mm:Craft_Electric_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のレギンス
+            sell: "mm:Craft_Electric_Leggings:1"
+            max-uses: 2
+            xp: 30
+          - price: 72                     # 電動のブーツ
+            sell: "mm:Craft_Electric_Boots:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # ダイヤモンドの盾
+            sell: "mm:Craft_Diamond_Offhand6:1"
+            max-uses: 2
+            xp: 30
+          - price: 63                     # オブシダンシールド
+            sell: "mm:Craft_Obsidian_Offhand6:1"
+            max-uses: 2
+            xp: 30
+          - price: 14                    # バニラ: エンチャント付きのダイヤのレギンス(14+5〜19)
+            sell: DIAMOND_LEGGINGS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          - price: 8                     # バニラ: エンチャント付きのダイヤのブーツ(8+5〜19)
+            sell: DIAMOND_BOOTS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - price: 180                    # ハイネザライトヘルム
+            sell: "mm:Craft_Highnetherite_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトプレート
+            sell: "mm:Craft_Highnetherite_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトレギンス
+            sell: "mm:Craft_Highnetherite_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ハイネザライトブーツ
+            sell: "mm:Craft_Highnetherite_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の兜
+            sell: "mm:Craft_Hermit_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の鎧
+            sell: "mm:Craft_Hermit_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の腰当て
+            sell: "mm:Craft_Hermit_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 隠者の靴
+            sell: "mm:Craft_Hermit_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の兜
+            sell: "mm:Craft_Backdoor_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の鎧
+            sell: "mm:Craft_Backdoor_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の腰当て
+            sell: "mm:Craft_Backdoor_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # 後戸の靴
+            sell: "mm:Craft_Backdoor_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の兜
+            sell: "mm:Craft_Purity_Helmet:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の鎧
+            sell: "mm:Craft_Purity_Chestplate:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の腰当て
+            sell: "mm:Craft_Purity_Leggings:1"
+            max-uses: 1
+            xp: 30
+          - price: 270                    # 純潔の靴
+            sell: "mm:Craft_Purity_Boots:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ネザライトの盾
+            sell: "mm:Craft_Netherite_Offhand6:1"
+            max-uses: 1
+            xp: 30
+          - price: 180                    # ネザライトの指輪
+            sell: "mm:Craft_Netherite_Offhand4:1"
+            max-uses: 1
+            xp: 30
+          - price: 8                     # バニラ: エンチャント付きのダイヤのヘルメット(8+5〜19)
+            sell: DIAMOND_HELMET:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+          - price: 16                    # バニラ: エンチャント付きのダイヤのチェストプレート(16+5〜19)
+            sell: DIAMOND_CHESTPLATE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
 
     # 例: 司書に MythicMobs のスマホを通貨で売らせ、本を買い取らせる
     #     (使うときは先頭の # を外してください)
@@ -242,21 +1381,693 @@ trades:
     #         xp: 30
     #         price-multiplier: 0
 
-    # 例: 道具鍛冶にダイヤのツルハシを売らせる(使うときは先頭の # を外してください)
-    # toolsmith:
-    #   1:
-    #     trades:
-    #       - buy: [COAL:15]
-    #         sell: EMERALD:1
-    #       - buy: [EMERALD:1]
-    #         sell: STONE_PICKAXE:1
-    #   3:
-    #     pick: 1
-    #     trades:
-    #       - buy: [EMERALD:12, DIAMOND:1]
-    #         sell: DIAMOND_PICKAXE:1
-    #         max-uses: 3
-    #         xp: 15
+    # 道具鍛冶: バニラと同じ取引
+    toolsmith:
+      1:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: STONE_AXE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: STONE_SHOVEL:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: STONE_PICKAXE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: STONE_HOE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [IRON_INGOT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:36]
+            sell: BELL:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [FLINT:30]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - price: 1
+            sell: IRON_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          - price: 2
+            sell: IRON_SHOVEL:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          - price: 3
+            sell: IRON_PICKAXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          - buy: [EMERALD:4]
+            sell: DIAMOND_HOE:1
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [DIAMOND:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 12
+            sell: DIAMOND_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          - price: 5
+            sell: DIAMOND_SHOVEL:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - price: 13
+            sell: DIAMOND_PICKAXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+
+    # 司書: バニラと同じ取引。エンチャントの本はバニラと同じランダム(random-book)
+    librarian:
+      1:
+        trades:
+          - buy: [PAPER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:9]
+            sell: BOOKSHELF:1
+            max-uses: 12
+            xp: 1
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [BOOK:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: LANTERN:1
+            max-uses: 12
+            xp: 5
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [INK_SAC:5]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:1]
+            sell: GLASS:4
+            max-uses: 12
+            xp: 10
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [WRITABLE_BOOK:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:5]
+            sell: CLOCK:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:4]
+            sell: COMPASS:1
+            max-uses: 12
+            xp: 15
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [EMERALD:20]
+            sell: NAME_TAG:1
+            max-uses: 12
+            xp: 30
+
+    # 製図家: バニラと同じ取引。探検家の地図は近くに未探索の構造物が無いと出ません
+    cartographer:
+      1:
+        trades:
+          - buy: [PAPER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:7]
+            sell: MAP:1
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [GLASS_PANE:11]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:13, COMPASS:1]
+            explorer-map: monument
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [COMPASS:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:14, COMPASS:1]
+            explorer-map: mansion
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+          - buy: [EMERALD:12, COMPASS:1]
+            explorer-map: trial_chambers
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [EMERALD:7]
+            sell: ITEM_FRAME:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:3]
+            sell: WHITE_BANNER:1
+            random-color: true
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [EMERALD:8]
+            sell: GLOBE_BANNER_PATTERN:1
+            max-uses: 12
+            xp: 30
+
+    # 漁師: バニラと同じ取引
+    fisherman:
+      1:
+        trades:
+          - buy: [STRING:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [COAL:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1, COD:6]
+            sell: COOKED_COD:6
+            max-uses: 16
+            xp: 1
+          - buy: [EMERALD:3]
+            sell: COD_BUCKET:1
+            max-uses: 16
+            xp: 1
+      2:
+        trades:
+          - buy: [COD:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1, SALMON:6]
+            sell: COOKED_SALMON:6
+            max-uses: 16
+            xp: 5
+          - buy: [EMERALD:2]
+            sell: CAMPFIRE:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [SALMON:13]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - price: 3
+            sell: FISHING_ROD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [TROPICAL_FISH:6]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+      5:
+        trades:
+          - buy: [PUFFERFISH:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [OAK_BOAT:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+
+    # 矢師: バニラと同じ取引。バニラの効果付きの矢(Lv5)は入れていません
+    fletcher:
+      1:
+        trades:
+          - buy: [STICK:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: ARROW:16
+            max-uses: 12
+            xp: 1
+          - buy: [EMERALD:1, GRAVEL:10]
+            sell: FLINT:10
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [FLINT:26]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:2]
+            sell: BOW:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [STRING:14]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [EMERALD:3]
+            sell: CROSSBOW:1
+            max-uses: 12
+            xp: 10
+      4:
+        trades:
+          - buy: [FEATHER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - price: 2
+            sell: BOW:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [TRIPWIRE_HOOK:8]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 3
+            sell: CROSSBOW:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+
+    # 聖職者: バニラと同じ取引
+    cleric:
+      1:
+        trades:
+          - buy: [ROTTEN_FLESH:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: REDSTONE:2
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [GOLD_INGOT:3]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: LAPIS_LAZULI:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [RABBIT_FOOT:2]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:4]
+            sell: GLOWSTONE:1
+            max-uses: 12
+            xp: 10
+      4:
+        trades:
+          - buy: [TURTLE_SCUTE:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [GLASS_BOTTLE:9]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:5]
+            sell: ENDER_PEARL:1
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [NETHER_WART:22]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:3]
+            sell: EXPERIENCE_BOTTLE:1
+            max-uses: 12
+            xp: 30
+
+    # 羊飼い: バニラと同じ取引。羊毛・カーペット・ベッド・旗の色はバニラと同じく村人ごとにランダム(random-color)
+    shepherd:
+      1:
+        trades:
+          - buy: [WHITE_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [BROWN_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [BLACK_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [GRAY_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:2]
+            sell: SHEARS:1
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [WHITE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [GRAY_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [BLACK_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [LIGHT_BLUE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [LIME_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: WHITE_WOOL:1
+            random-color: true
+            max-uses: 16
+            xp: 5
+          - buy: [EMERALD:1]
+            sell: WHITE_CARPET:4
+            random-color: true
+            max-uses: 16
+            xp: 5
+      3:
+        trades:
+          - buy: [RED_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [LIGHT_GRAY_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [PINK_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [YELLOW_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [ORANGE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [EMERALD:3]
+            sell: WHITE_BED:1
+            random-color: true
+            max-uses: 12
+            xp: 10
+      4:
+        trades:
+          - buy: [BROWN_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [PURPLE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [BLUE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [GREEN_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [MAGENTA_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [CYAN_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [EMERALD:3]
+            sell: WHITE_BANNER:1
+            random-color: true
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [EMERALD:2]
+            sell: PAINTING:3
+            max-uses: 12
+            xp: 30
+
+    # 革細工師: バニラと同じ取引。革の防具はバニラと同じランダムな色(random-dye)
+    leatherworker:
+      1:
+        trades:
+          - buy: [LEATHER:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:3]
+            sell: LEATHER_LEGGINGS:1
+            random-dye: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:7]
+            sell: LEATHER_CHESTPLATE:1
+            random-dye: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [FLINT:26]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:5]
+            sell: LEATHER_HELMET:1
+            random-dye: true
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+          - buy: [EMERALD:4]
+            sell: LEATHER_BOOTS:1
+            random-dye: true
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [RABBIT_HIDE:9]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:7]
+            sell: LEATHER_CHESTPLATE:1
+            random-dye: true
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [TURTLE_SCUTE:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:6]
+            sell: LEATHER_HORSE_ARMOR:1
+            random-dye: true
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [EMERALD:5]
+            sell: LEATHER_HELMET:1
+            random-dye: true
+            max-uses: 12
+            xp: 30
+            price-multiplier: 0.2
+          - buy: [EMERALD:6]
+            sell: SADDLE:1
+            max-uses: 12
+            xp: 30
+            price-multiplier: 0.2
+
+    # 石工: バニラと同じ取引
+    mason:
+      1:
+        trades:
+          - buy: [CLAY_BALL:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: BRICK:10
+            max-uses: 16
+            xp: 1
+      2:
+        trades:
+          - buy: [STONE:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: CHISELED_STONE_BRICKS:4
+            max-uses: 16
+            xp: 5
+      3:
+        trades:
+          - buy: [GRANITE:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [ANDESITE:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [DIORITE:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [EMERALD:1]
+            sell: POLISHED_ANDESITE:4
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: POLISHED_DIORITE:4
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: POLISHED_GRANITE:4
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: DRIPSTONE_BLOCK:4
+            max-uses: 16
+            xp: 10
+      4:
+        trades:
+          - buy: [QUARTZ:12]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:1]
+            sell: WHITE_TERRACOTTA:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:1]
+            sell: WHITE_GLAZED_TERRACOTTA:1
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [EMERALD:1]
+            sell: QUARTZ_PILLAR:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:1]
+            sell: QUARTZ_BLOCK:1
+            max-uses: 12
+            xp: 30
 
 # ---------------------------------------------------------------------
 #  お酒の買い取り(Brewery・BreweryX・TheBrewingProject が必要)

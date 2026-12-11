@@ -1,5 +1,5 @@
 name: VillagerKeeper
-version: 1.8.0
+version: 1.9.0
 main: com.example.villagerkeeper.VillagerKeeperPlugin
 api-version: '1.21'
 description: 村人の取引を設定で差し替え、プレイヤー以外の原因で死んだ村人を復活させます
