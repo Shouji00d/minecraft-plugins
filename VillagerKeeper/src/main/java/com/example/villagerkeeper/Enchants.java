@@ -26,6 +26,7 @@ import java.util.Random;
  *   random-book: true                      … バニラの司書と同じ、ランダムなエンチャントの本。
  *                                            値段 = price + ランダム(0〜5+レベル×10) + レベル×3、宝のエンチャントは 2 倍、64 まで
  *   book-pool: "mending, efficiency"       … random-book で選ぶエンチャントを絞る(省略時は村人が売れるもの全部)
+ *   random-dye: true                       … 革の防具をバニラの革細工師と同じランダムな色に染める
  *
  * ランダムな結果は村人ごとに保存した種(seed)から作るので、同じ村人はずっと同じエンチャントを売る。
  */
@@ -34,12 +35,14 @@ final class Enchants {
     private Enchants() { }
 
     /** ランダムに付けるエンチャントの設定 */
-    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool) {
+    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool, boolean dye) {
 
         /** 種から、エンチャント済みのアイテムと、値段に足す額を作る */
         Rolled roll(ItemStack base, int basePrice, long seed) {
             Random rnd = new Random(seed);
             ItemStack item = base.clone();
+            if (dye) item = dyed(item, rnd);
+            if (levelMin <= 0 && !book) return new Rolled(item, basePrice);
             if (book) {
                 List<Enchantment> candidates = pool.isEmpty() ? tradeableEnchantments() : pool;
                 if (candidates.isEmpty()) return new Rolled(item, basePrice);
@@ -67,12 +70,35 @@ final class Enchants {
         @Override
         public String toString() {
             StringBuilder sb = new StringBuilder(book ? "book" : levelMin + "-" + levelMax);
+            if (dye) sb.append("/dye");
             for (Enchantment e : pool) sb.append(',').append(e.getKey().getKey());
             return sb.toString();
         }
     }
 
     record Rolled(ItemStack item, int price) { }
+
+    /** バニラの革細工師と同じく、ランダムな 2 色の染料を混ぜた色に染める(同じ色 2 回もある) */
+    static ItemStack dyed(ItemStack item, Random rnd) {
+        if (!(item.getItemMeta() instanceof org.bukkit.inventory.meta.LeatherArmorMeta meta)) return item;
+        org.bukkit.DyeColor[] colors = org.bukkit.DyeColor.values();
+        org.bukkit.Color a = colors[rnd.nextInt(colors.length)].getColor();
+        org.bukkit.Color b = colors[rnd.nextInt(colors.length)].getColor();
+        // バニラの染色と同じ混ぜ方: 各色の平均に、明るさの最大値を合わせる
+        int r = (a.getRed() + b.getRed()) / 2, g = (a.getGreen() + b.getGreen()) / 2, bl = (a.getBlue() + b.getBlue()) / 2;
+        int maxAvg = (Math.max(a.getRed(), Math.max(a.getGreen(), a.getBlue()))
+                + Math.max(b.getRed(), Math.max(b.getGreen(), b.getBlue()))) / 2;
+        int maxNow = Math.max(r, Math.max(g, bl));
+        if (maxNow > 0) {
+            r = r * maxAvg / maxNow;
+            g = g * maxAvg / maxNow;
+            bl = bl * maxAvg / maxNow;
+        }
+        meta.setColor(org.bukkit.Color.fromRGB(Math.min(255, r), Math.min(255, g), Math.min(255, bl)));
+        ItemStack out = item.clone();
+        out.setItemMeta(meta);
+        return out;
+    }
 
     /** 村人が売れるエンチャント(名前順。種から同じ結果を出すため並びを固定する) */
     @SuppressWarnings("deprecation")
@@ -148,9 +174,13 @@ final class Enchants {
         Object rb = raw.get("random-book");
         boolean book = rb != null && (rb instanceof Boolean b ? b : Boolean.parseBoolean(rb.toString().trim())
                 || rb.toString().trim().equals("○"));
-        if (re == null && !book) return null;
+        Object rd = raw.get("random-dye");
+        boolean dye = rd != null && (rd instanceof Boolean b2 ? b2 : Boolean.parseBoolean(rd.toString().trim())
+                || rd.toString().trim().equals("○"));
+        if (re == null && !book && !dye) return null;
         List<Enchantment> pool = new ArrayList<>(parseFixed(raw.get("book-pool"), where, w).keySet());
-        if (book) return new RandomSpec(0, 0, true, pool);
+        if (book) return new RandomSpec(0, 0, true, pool, dye);
+        if (re == null) return new RandomSpec(0, 0, false, List.of(), true);
         int lo = 5, hi = 19;
         String s = re.toString().trim();
         try {
@@ -167,6 +197,6 @@ final class Enchants {
         }
         lo = Math.max(1, Math.min(30, lo));
         hi = Math.max(lo, Math.min(30, hi));
-        return new RandomSpec(lo, hi, false, List.of());
+        return new RandomSpec(lo, hi, false, List.of(), dye);
     }
 }

@@ -78,6 +78,7 @@ trades:
 - ランダムなエンチャントは、その取引が選ばれたときに村人ごとの種を決めて PDC(villagerkeeper:trade_quality)に保存し、取引を引き直すまで同じものを売る
 - random-enchant は Paper の ItemFactory#enchantWithLevels(エンチャント台と同じ抽選)。random-book の値段はバニラと同じ式(2 + 3×レベル + 0〜4+10×レベル、宝は 2 倍、64 まで。price に書いた値が 2 の部分)
 - 値段の上乗せは price で書いた取引だけに効く
+- `random-dye: true` で革の防具をバニラの革細工師と同じランダムな色(2 色の染料を混ぜた色)に染める
 
 ## カスタムアイテム
 

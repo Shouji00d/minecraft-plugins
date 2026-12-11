@@ -319,6 +319,7 @@ trades:
   #   random-book:       true でバニラの司書と同じランダムなエンチャントの本を売る。
   #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
   #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
+  #   random-dye:        true で革の防具をバニラの革細工師と同じランダムな色に染める
   #                      ランダムなエンチャントは村人ごとに 1 回決まり、取引を引き直すまで同じものを売ります
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。

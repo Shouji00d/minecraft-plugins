@@ -953,7 +953,8 @@ final class TradeManager {
             TradeOffer offer = new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
                     priceValue, extraBuy, null, null, 0, null, 0, 0);
             offer.randomEnchant = Enchants.parseRandom(raw, where, w);
-            if (offer.randomEnchant != null && priceValue <= 0) {
+            if (offer.randomEnchant != null && priceValue <= 0
+                    && (offer.randomEnchant.book() || offer.randomEnchant.levelMin() > 0)) {
                 w.warn(where + ": random-enchant / random-book の値段の上乗せは price で書いた取引だけに効きます");
             }
             return offer;
