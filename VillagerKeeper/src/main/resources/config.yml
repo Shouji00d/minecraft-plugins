@@ -320,6 +320,8 @@ trades:
   #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
   #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
   #   random-dye:        true で革の防具をバニラの革細工師と同じランダムな色に染める
+  #   random-color:      true で白い羊毛・カーペット・ベッド・旗など(WHITE_ で始まるもの)を、
+  #                      バニラの羊飼いと同じく 16 色のどれかにする
   #   explorer-map:      探検家の地図。構造物の ID(monument=海底神殿 / mansion=森の洋館 / trial_chambers=試練の間 など)。
   #                      選ばれたときに村人の近く(map-radius チャンク、既定 100)の未探索の構造物を探し、印を付けた地図を売る。
   #                      見つからなければその取引は選ばれない(バニラと同じ)。sell は省略可。map-icon で印を変えられる
@@ -841,6 +843,12 @@ trades:
             sell: "mm:Craft_Stone_Offhand5:1"
             max-uses: 3
             xp: 2
+          - price: 2                     # バニラ: エンチャント付きの鉄の剣(2+5〜19)
+            sell: IRON_SWORD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 1
+            price-multiplier: 0.2
       2:
         trades:
           - buy: [IRON_INGOT:4]
@@ -975,6 +983,12 @@ trades:
             sell: "mm:craft_sword45:1"
             max-uses: 2
             xp: 30
+          - price: 12                    # バニラ: エンチャント付きのダイヤの斧(12+5〜19)
+            sell: DIAMOND_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
       5:
         trades:
           - price: 180                    # ハイネザライトソード
@@ -1017,6 +1031,12 @@ trades:
             sell: "mm:craft_sword51:1"
             max-uses: 1
             xp: 30
+          - price: 8                     # バニラ: エンチャント付きのダイヤの剣(8+5〜19)
+            sell: DIAMOND_SWORD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
 
     # 防具鍛冶: MythicMobs の防具・盾・アクセサリー(系統なし)
     armorer:
@@ -1240,6 +1260,18 @@ trades:
             sell: "mm:Craft_Obsidian_Offhand6:1"
             max-uses: 2
             xp: 30
+          - price: 14                    # バニラ: エンチャント付きのダイヤのレギンス(14+5〜19)
+            sell: DIAMOND_LEGGINGS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          - price: 8                     # バニラ: エンチャント付きのダイヤのブーツ(8+5〜19)
+            sell: DIAMOND_BOOTS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
       5:
         trades:
           - price: 180                    # ハイネザライトヘルム
@@ -1314,6 +1346,18 @@ trades:
             sell: "mm:Craft_Netherite_Offhand4:1"
             max-uses: 1
             xp: 30
+          - price: 8                     # バニラ: エンチャント付きのダイヤのヘルメット(8+5〜19)
+            sell: DIAMOND_HELMET:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+          - price: 16                    # バニラ: エンチャント付きのダイヤのチェストプレート(16+5〜19)
+            sell: DIAMOND_CHESTPLATE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
 
     # 例: 司書に MythicMobs のスマホを通貨で売らせ、本を買い取らせる
     #     (使うときは先頭の # を外してください)
@@ -1337,49 +1381,693 @@ trades:
     #         xp: 30
     #         price-multiplier: 0
 
-    # 例: 司書にエンチャントの本を売らせる(使うときは先頭の # を外してください)
-    # librarian:
-    #   1:
-    #     trades:
-    #       - buy: [PAPER:24]
-    #         sell: EMERALD:1
-    #         max-uses: 16
-    #       - buy: [BOOK:1]                 # バニラと同じランダムなエンチャントの本
-    #         price: 2
-    #         sell: ENCHANTED_BOOK:1
-    #         random-book: true
-    #         price-multiplier: 0.2
-    #   5:
-    #     trades:
-    #       - buy: [BOOK:1]                 # 修繕の本(決まったエンチャント)
-    #         price: 45
-    #         sell: BOOK:1
-    #         enchant: "mending:1"
-    #         max-uses: 3
+    # 道具鍛冶: バニラと同じ取引
+    toolsmith:
+      1:
+        trades:
+          - buy: [COAL:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: STONE_AXE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: STONE_SHOVEL:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: STONE_PICKAXE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: STONE_HOE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [IRON_INGOT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:36]
+            sell: BELL:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [FLINT:30]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - price: 1
+            sell: IRON_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          - price: 2
+            sell: IRON_SHOVEL:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          - price: 3
+            sell: IRON_PICKAXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          - buy: [EMERALD:4]
+            sell: DIAMOND_HOE:1
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [DIAMOND:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 12
+            sell: DIAMOND_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          - price: 5
+            sell: DIAMOND_SHOVEL:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - price: 13
+            sell: DIAMOND_PICKAXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
 
-    # 例: 道具鍛冶にダイヤのツルハシを売らせる(使うときは先頭の # を外してください)
-    # toolsmith:
-    #   1:
-    #     trades:
-    #       - buy: [COAL:15]
-    #         sell: EMERALD:1
-    #       - buy: [EMERALD:1]
-    #         sell: STONE_PICKAXE:1
-    #   3:
-    #     pick: 1
-    #     trades:
-    #       - buy: [EMERALD:12, DIAMOND:1]
-    #         sell: DIAMOND_PICKAXE:1
-    #         max-uses: 3
-    #         xp: 15
-    #   5:
-    #     trades:
-    #       - price: 13                     # バニラと同じエンチャント付きダイヤのツルハシ(18〜32)
-    #         sell: DIAMOND_PICKAXE:1
-    #         random-enchant: 5-19
-    #         max-uses: 3
-    #         xp: 30
-    #         price-multiplier: 0.2
+    # 司書: バニラと同じ取引。エンチャントの本はバニラと同じランダム(random-book)
+    librarian:
+      1:
+        trades:
+          - buy: [PAPER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:9]
+            sell: BOOKSHELF:1
+            max-uses: 12
+            xp: 1
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [BOOK:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: LANTERN:1
+            max-uses: 12
+            xp: 5
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [INK_SAC:5]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:1]
+            sell: GLASS:4
+            max-uses: 12
+            xp: 10
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [WRITABLE_BOOK:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:5]
+            sell: CLOCK:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:4]
+            sell: COMPASS:1
+            max-uses: 12
+            xp: 15
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [EMERALD:20]
+            sell: NAME_TAG:1
+            max-uses: 12
+            xp: 30
+
+    # 製図家: バニラと同じ取引。探検家の地図は近くに未探索の構造物が無いと出ません
+    cartographer:
+      1:
+        trades:
+          - buy: [PAPER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:7]
+            sell: MAP:1
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [GLASS_PANE:11]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:13, COMPASS:1]
+            explorer-map: monument
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [COMPASS:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:14, COMPASS:1]
+            explorer-map: mansion
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+          - buy: [EMERALD:12, COMPASS:1]
+            explorer-map: trial_chambers
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [EMERALD:7]
+            sell: ITEM_FRAME:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:3]
+            sell: WHITE_BANNER:1
+            random-color: true
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [EMERALD:8]
+            sell: GLOBE_BANNER_PATTERN:1
+            max-uses: 12
+            xp: 30
+
+    # 漁師: バニラと同じ取引
+    fisherman:
+      1:
+        trades:
+          - buy: [STRING:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [COAL:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1, COD:6]
+            sell: COOKED_COD:6
+            max-uses: 16
+            xp: 1
+          - buy: [EMERALD:3]
+            sell: COD_BUCKET:1
+            max-uses: 16
+            xp: 1
+      2:
+        trades:
+          - buy: [COD:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1, SALMON:6]
+            sell: COOKED_SALMON:6
+            max-uses: 16
+            xp: 5
+          - buy: [EMERALD:2]
+            sell: CAMPFIRE:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [SALMON:13]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - price: 3
+            sell: FISHING_ROD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [TROPICAL_FISH:6]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+      5:
+        trades:
+          - buy: [PUFFERFISH:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [OAK_BOAT:1]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+
+    # 矢師: バニラと同じ取引。バニラの効果付きの矢(Lv5)は入れていません
+    fletcher:
+      1:
+        trades:
+          - buy: [STICK:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: ARROW:16
+            max-uses: 12
+            xp: 1
+          - buy: [EMERALD:1, GRAVEL:10]
+            sell: FLINT:10
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [FLINT:26]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:2]
+            sell: BOW:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [STRING:14]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [EMERALD:3]
+            sell: CROSSBOW:1
+            max-uses: 12
+            xp: 10
+      4:
+        trades:
+          - buy: [FEATHER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - price: 2
+            sell: BOW:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [TRIPWIRE_HOOK:8]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 3
+            sell: CROSSBOW:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+
+    # 聖職者: バニラと同じ取引
+    cleric:
+      1:
+        trades:
+          - buy: [ROTTEN_FLESH:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: REDSTONE:2
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [GOLD_INGOT:3]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: LAPIS_LAZULI:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [RABBIT_FOOT:2]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:4]
+            sell: GLOWSTONE:1
+            max-uses: 12
+            xp: 10
+      4:
+        trades:
+          - buy: [TURTLE_SCUTE:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [GLASS_BOTTLE:9]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:5]
+            sell: ENDER_PEARL:1
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [NETHER_WART:22]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:3]
+            sell: EXPERIENCE_BOTTLE:1
+            max-uses: 12
+            xp: 30
+
+    # 羊飼い: バニラと同じ取引。羊毛・カーペット・ベッド・旗の色はバニラと同じく村人ごとにランダム(random-color)
+    shepherd:
+      1:
+        trades:
+          - buy: [WHITE_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [BROWN_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [BLACK_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [GRAY_WOOL:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:2]
+            sell: SHEARS:1
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [WHITE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [GRAY_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [BLACK_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [LIGHT_BLUE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [LIME_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: WHITE_WOOL:1
+            random-color: true
+            max-uses: 16
+            xp: 5
+          - buy: [EMERALD:1]
+            sell: WHITE_CARPET:4
+            random-color: true
+            max-uses: 16
+            xp: 5
+      3:
+        trades:
+          - buy: [RED_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [LIGHT_GRAY_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [PINK_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [YELLOW_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [ORANGE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [EMERALD:3]
+            sell: WHITE_BED:1
+            random-color: true
+            max-uses: 12
+            xp: 10
+      4:
+        trades:
+          - buy: [BROWN_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [PURPLE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [BLUE_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [GREEN_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [MAGENTA_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [CYAN_DYE:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - buy: [EMERALD:3]
+            sell: WHITE_BANNER:1
+            random-color: true
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [EMERALD:2]
+            sell: PAINTING:3
+            max-uses: 12
+            xp: 30
+
+    # 革細工師: バニラと同じ取引。革の防具はバニラと同じランダムな色(random-dye)
+    leatherworker:
+      1:
+        trades:
+          - buy: [LEATHER:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:3]
+            sell: LEATHER_LEGGINGS:1
+            random-dye: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:7]
+            sell: LEATHER_CHESTPLATE:1
+            random-dye: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+      2:
+        trades:
+          - buy: [FLINT:26]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:5]
+            sell: LEATHER_HELMET:1
+            random-dye: true
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+          - buy: [EMERALD:4]
+            sell: LEATHER_BOOTS:1
+            random-dye: true
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+      3:
+        trades:
+          - buy: [RABBIT_HIDE:9]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:7]
+            sell: LEATHER_CHESTPLATE:1
+            random-dye: true
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
+      4:
+        trades:
+          - buy: [TURTLE_SCUTE:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:6]
+            sell: LEATHER_HORSE_ARMOR:1
+            random-dye: true
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [EMERALD:5]
+            sell: LEATHER_HELMET:1
+            random-dye: true
+            max-uses: 12
+            xp: 30
+            price-multiplier: 0.2
+          - buy: [EMERALD:6]
+            sell: SADDLE:1
+            max-uses: 12
+            xp: 30
+            price-multiplier: 0.2
+
+    # 石工: バニラと同じ取引
+    mason:
+      1:
+        trades:
+          - buy: [CLAY_BALL:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: BRICK:10
+            max-uses: 16
+            xp: 1
+      2:
+        trades:
+          - buy: [STONE:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: CHISELED_STONE_BRICKS:4
+            max-uses: 16
+            xp: 5
+      3:
+        trades:
+          - buy: [GRANITE:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [ANDESITE:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [DIORITE:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+          - buy: [EMERALD:1]
+            sell: POLISHED_ANDESITE:4
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: POLISHED_DIORITE:4
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: POLISHED_GRANITE:4
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: DRIPSTONE_BLOCK:4
+            max-uses: 16
+            xp: 10
+      4:
+        trades:
+          - buy: [QUARTZ:12]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:1]
+            sell: WHITE_TERRACOTTA:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:1]
+            sell: WHITE_GLAZED_TERRACOTTA:1
+            max-uses: 12
+            xp: 15
+      5:
+        trades:
+          - buy: [EMERALD:1]
+            sell: QUARTZ_PILLAR:1
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:1]
+            sell: QUARTZ_BLOCK:1
+            max-uses: 12
+            xp: 30
 
 # ---------------------------------------------------------------------
 #  お酒の買い取り(Brewery・BreweryX・TheBrewingProject が必要)

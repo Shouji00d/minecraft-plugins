@@ -34,7 +34,7 @@ V={
 "mason":{1:[B("CLAY_BALL:10",16,2),S(1,"BRICK:10",16,1)],2:[B("STONE:20",16,10),S(1,"CHISELED_STONE_BRICKS:4",16,5)],3:[B("GRANITE:16",16,20),B("ANDESITE:16",16,20),B("DIORITE:16",16,20),S(1,"POLISHED_ANDESITE:4",16,10),S(1,"POLISHED_DIORITE:4",16,10),S(1,"POLISHED_GRANITE:4",16,10),S(1,"DRIPSTONE_BLOCK:4",16,10)],4:[B("QUARTZ:12",12,30),S(1,"WHITE_TERRACOTTA:1",12,15),S(1,"WHITE_GLAZED_TERRACOTTA:1",12,15)],5:[S(1,"QUARTZ_PILLAR:1",12,30),S(1,"QUARTZ_BLOCK:1",12,30)]},
 }
 VNOTE={"fisherman":"","fletcher":"バニラの効果付きの矢(Lv5)は入れていません","librarian":"","cartographer":"","toolsmith":"","leatherworker":"","cleric":"","shepherd":"バニラでは色がランダム(羊毛・ベッド・旗など)。ここでは白で代表させています","mason":""}
-COLS=[("レベル","level",7),("選ぶ数","pick",7),("払う1","buy[0]",24),("払う2","buy[1]",18),("値段","price",7),("もらう","sell",30),("報酬","reward",7),("お酒を売る","sell-brew",14),("お酒を買い取る","buy-brew",14),("品質","quality",7),("エンチャント","enchant",20),("ランダムエンチャント","random-enchant",10),("ランダム本","random-book",8),("本の候補","book-pool",16),("ランダム染色","random-dye",8),("探検家の地図","explorer-map",14),("在庫","max-uses",7),("経験値","xp",7),("値上がり係数","price-multiplier",9),("系統","group",14),("重み","weight",6),("上位品のみ","follow-only",9),("ID","id",14),("名前・メモ","(メモ・config には書かない)",30)]
+COLS=[("レベル","level",7),("選ぶ数","pick",7),("払う1","buy[0]",24),("払う2","buy[1]",18),("値段","price",7),("もらう","sell",30),("報酬","reward",7),("お酒を売る","sell-brew",14),("お酒を買い取る","buy-brew",14),("品質","quality",7),("エンチャント","enchant",20),("ランダムエンチャント","random-enchant",10),("ランダム本","random-book",8),("本の候補","book-pool",16),("ランダム染色","random-dye",8),("ランダム色","random-color",8),("探検家の地図","explorer-map",14),("在庫","max-uses",7),("経験値","xp",7),("値上がり係数","price-multiplier",9),("系統","group",14),("重み","weight",6),("上位品のみ","follow-only",9),("ID","id",14),("名前・メモ","(メモ・config には書かない)",30)]
 hdr_fill=PatternFill("solid",fgColor="305496"); key_fill=PatternFill("solid",fgColor="D9E1F2")
 lvfill={1:"FFFFFF",0:"EDF2F9"}
 thin=Side(style="thin",color="BFBFBF")
@@ -67,6 +67,7 @@ lines=["VillagerKeeper 取引設定(Excel 管理用)","",
 "  ランダムエンチャント: 5-19 のように書くと、バニラと同じレベルのランダムなエンチャントを付け、値段にそのレベルを足す",
 "  ランダム本: ○ でバニラの司書と同じランダムなエンチャントの本(値段は 2 を書くとバニラと同じ)。本の候補でエンチャントを絞れる(例 mending, efficiency)",
 "  ランダム染色: ○ で革の防具をバニラの革細工師と同じランダムな色に染める",
+"  ランダム色: ○ で白い羊毛・カーペット・ベッド・旗など(WHITE_ で始まるもの)を、バニラの羊飼いと同じく 16 色のどれかにする",
 "  探検家の地図: 構造物の ID(monument=海底神殿、mansion=森の洋館、trial_chambers=試練の間 など)。村人の近くの未探索の構造物に印を付けた地図を売る。もらうは空でよい",
 "  ランダムなエンチャント・色は村人ごとに 1 回決まり、取引を引き直すまで同じ",
 "  在庫・経験値・値上がり係数: 空なら 12・2・0.05",
@@ -110,7 +111,13 @@ def row_from(lv,pick,t):
     g=t.get('group'); g=", ".join(g) if isinstance(g,list) else g
     item=t.get('sell') or (buy[-1] if buy and not t.get('price') and t.get('sell') is None else None)
     memo=" / ".join(x for x in [name_of(t.get('sell')),name_of(buy[0] if buy else None)] if x)
-    return [lv,pick,buy[0] if len(buy)>0 else None,buy[1] if len(buy)>1 else None,t.get('price'),t.get('sell'),t.get('reward'),t.get('sell-brew'),t.get('buy-brew'),t.get('quality'),t.get('enchant'),t.get('random-enchant'),"○" if t.get('random-book') else None,t.get('book-pool'),"○" if t.get('random-dye') else None,t.get('explorer-map'),t.get('max-uses'),t.get('xp'),t.get('price-multiplier'),g,t.get('weight'),"○" if t.get('follow-only') else None,t.get('id'),memo or None]
+    if not memo:
+        if t.get('random-enchant'): memo=f"ランダムなエンチャント(値段 {t.get('price')} + レベル)"
+        elif t.get('random-book'): memo="ランダムなエンチャントの本"
+        elif t.get('random-dye'): memo="ランダムな色に染めた革装備"
+        elif t.get('random-color'): memo="色は村人ごとにランダム"
+        elif t.get('explorer-map'): memo="探検家の地図(近くに未探索の構造物が無ければ出ない)"
+    return [lv,pick,buy[0] if len(buy)>0 else None,buy[1] if len(buy)>1 else None,t.get('price'),t.get('sell'),t.get('reward'),t.get('sell-brew'),t.get('buy-brew'),t.get('quality'),t.get('enchant'),t.get('random-enchant'),"○" if t.get('random-book') else None,t.get('book-pool'),"○" if t.get('random-dye') else None,"○" if t.get('random-color') else None,t.get('explorer-map'),t.get('max-uses'),t.get('xp'),t.get('price-multiplier'),g,t.get('weight'),"○" if t.get('follow-only') else None,t.get('id'),memo or None]
 for k,jp in PROFS:
     ws=wb.create_sheet(jp); setup(ws,COLS)
     rows=[]
@@ -123,12 +130,12 @@ for k,jp in PROFS:
         for lv,lst in V[k].items():
             for buy,sell,uses,xp,ex in lst:
                 mult=ex.get("mult",0.05)
-                rows.append([lv,None,buy[0] if buy else None,buy[1] if len(buy)>1 else None,ex.get("price"),sell,None,None,None,None,None,ex.get("random-enchant"),ex.get("random-book"),None,ex.get("random-dye"),ex.get("explorer-map"),uses,xp,mult,None,None,None,None,ex.get("memo","バニラ")])
+                rows.append([lv,None,buy[0] if buy else None,buy[1] if len(buy)>1 else None,ex.get("price"),sell,None,None,None,None,None,ex.get("random-enchant"),ex.get("random-book"),None,ex.get("random-dye"),None,ex.get("explorer-map"),uses,xp,mult,None,None,None,None,ex.get("memo","バニラ")])
     for r in rows: ws.append(r)
     for row in ws.iter_rows(min_row=3):
         lv=row[0].value or 1
         for c in row:
             c.fill=PatternFill("solid",fgColor=lvfill[lv%2]); c.border=Border(bottom=thin)
     dv=DataValidation(type="whole",operator="between",formula1="1",formula2="5",allow_blank=True); ws.add_data_validation(dv); dv.add("A3:A500")
-    dv2=DataValidation(type="list",formula1='"○"',allow_blank=True); ws.add_data_validation(dv2); dv2.add("V3:V500"); dv2.add("M3:M500"); dv2.add("O3:O500")
+    dv2=DataValidation(type="list",formula1='"○"',allow_blank=True); ws.add_data_validation(dv2); dv2.add("W3:W500"); dv2.add("M3:M500"); dv2.add("O3:O500"); dv2.add("P3:P500")
 wb.save(out); print("ok",out)

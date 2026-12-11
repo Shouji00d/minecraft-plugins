@@ -27,6 +27,8 @@ import java.util.Random;
  *                                            値段 = price + ランダム(0〜5+レベル×10) + レベル×3、宝のエンチャントは 2 倍、64 まで
  *   book-pool: "mending, efficiency"       … random-book で選ぶエンチャントを絞る(省略時は村人が売れるもの全部)
  *   random-dye: true                       … 革の防具をバニラの革細工師と同じランダムな色に染める
+ *   random-color: true                     … 白い羊毛・カーペット・ベッド・旗などを、バニラの羊飼いと同じく
+ *                                            16 色のどれかにする(WHITE_ で始まるアイテムの色を差し替える)
  *
  * ランダムな結果は村人ごとに保存した種(seed)から作るので、同じ村人はずっと同じエンチャントを売る。
  */
@@ -35,13 +37,14 @@ final class Enchants {
     private Enchants() { }
 
     /** ランダムに付けるエンチャントの設定 */
-    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool, boolean dye) {
+    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool, boolean dye, boolean color) {
 
         /** 種から、エンチャント済みのアイテムと、値段に足す額を作る */
         Rolled roll(ItemStack base, int basePrice, long seed) {
             Random rnd = new Random(seed);
             ItemStack item = base.clone();
             if (dye) item = dyed(item, rnd);
+            if (color) item = recolored(item, rnd);
             if (levelMin <= 0 && !book) return new Rolled(item, basePrice);
             if (book) {
                 List<Enchantment> candidates = pool.isEmpty() ? tradeableEnchantments() : pool;
@@ -71,6 +74,7 @@ final class Enchants {
         public String toString() {
             StringBuilder sb = new StringBuilder(book ? "book" : levelMin + "-" + levelMax);
             if (dye) sb.append("/dye");
+            if (color) sb.append("/color");
             for (Enchantment e : pool) sb.append(',').append(e.getKey().getKey());
             return sb.toString();
         }
@@ -97,6 +101,22 @@ final class Enchants {
         meta.setColor(org.bukkit.Color.fromRGB(Math.min(255, r), Math.min(255, g), Math.min(255, bl)));
         ItemStack out = item.clone();
         out.setItemMeta(meta);
+        return out;
+    }
+
+    /** WHITE_ で始まるアイテム(羊毛・カーペット・ベッド・旗・色付きガラスなど)を、ランダムな 16 色のどれかにする */
+    static ItemStack recolored(ItemStack item, Random rnd) {
+        String name = item.getType().name();
+        if (!name.startsWith("WHITE_")) return item;
+        org.bukkit.DyeColor[] colors = org.bukkit.DyeColor.values();
+        org.bukkit.DyeColor c = colors[rnd.nextInt(colors.length)];
+        Material m = Material.matchMaterial(c.name() + name.substring("WHITE".length()));
+        if (m == null || m == item.getType()) return item;
+        ItemStack out = new ItemStack(m, item.getAmount());
+        if (item.hasItemMeta()) {
+            ItemMeta meta = Bukkit.getItemFactory().asMetaFor(item.getItemMeta(), m);
+            if (meta != null) out.setItemMeta(meta);
+        }
         return out;
     }
 
@@ -168,7 +188,7 @@ final class Enchants {
         return out;
     }
 
-    /** random-enchant / random-book / book-pool を読む。どれも無ければ null */
+    /** random-enchant / random-book / book-pool / random-dye / random-color を読む。どれも無ければ null */
     static RandomSpec parseRandom(Map<?, ?> raw, String where, TradeManager.Warner w) {
         Object re = raw.get("random-enchant");
         Object rb = raw.get("random-book");
@@ -177,10 +197,13 @@ final class Enchants {
         Object rd = raw.get("random-dye");
         boolean dye = rd != null && (rd instanceof Boolean b2 ? b2 : Boolean.parseBoolean(rd.toString().trim())
                 || rd.toString().trim().equals("○"));
-        if (re == null && !book && !dye) return null;
+        Object rc = raw.get("random-color");
+        boolean color = rc != null && (rc instanceof Boolean b3 ? b3 : Boolean.parseBoolean(rc.toString().trim())
+                || rc.toString().trim().equals("○"));
+        if (re == null && !book && !dye && !color) return null;
         List<Enchantment> pool = new ArrayList<>(parseFixed(raw.get("book-pool"), where, w).keySet());
-        if (book) return new RandomSpec(0, 0, true, pool, dye);
-        if (re == null) return new RandomSpec(0, 0, false, List.of(), true);
+        if (book) return new RandomSpec(0, 0, true, pool, dye, color);
+        if (re == null) return new RandomSpec(0, 0, false, List.of(), dye, color);
         int lo = 5, hi = 19;
         String s = re.toString().trim();
         try {
@@ -197,6 +220,6 @@ final class Enchants {
         }
         lo = Math.max(1, Math.min(30, lo));
         hi = Math.max(lo, Math.min(30, hi));
-        return new RandomSpec(lo, hi, false, List.of(), dye);
+        return new RandomSpec(lo, hi, false, List.of(), dye, color);
     }
 }

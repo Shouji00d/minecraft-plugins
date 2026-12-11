@@ -56,7 +56,8 @@ trades:
 - `group` はリストでも書ける(`group: [パン, 野菜料理]`)。どれか 1 つが合えば合っている扱い
 - group・weight・follow-only を変えても、すでに選ばれている取引はそのまま(次に選ぶときから効く)
 - 同梱の config.yml の農民(パン / 甘味 / 野菜料理 / ジュース)と肉屋(加工肉 / 保存食 / 肉料理 / 酒)が例
-- 武器鍛冶(weaponsmith)と防具鍛冶(armorer)の例は系統なし。MythicMobs の装備(3_CraftWeapon / 3_Craft_Equipment)を、レベルが上がるほど上位の素材になるよう並べてある
+- 武器鍛冶(weaponsmith)と防具鍛冶(armorer)の例は系統なし。MythicMobs の装備(3_CraftWeapon / 3_Craft_Equipment)を、レベルが上がるほど上位の素材になるよう並べてある。バニラのエンチャント付き装備(鉄の剣・ダイヤの斧/剣、ダイヤの防具)も候補に入れてある
+- ほかの 9 職業(道具鍛冶・司書・製図家・漁師・矢師・聖職者・羊飼い・革細工師・石工)はバニラと同じ取引を書いてある
 
 ## エンチャント
 
@@ -79,6 +80,7 @@ trades:
 - random-enchant は Paper の ItemFactory#enchantWithLevels(エンチャント台と同じ抽選)。random-book の値段はバニラと同じ式(2 + 3×レベル + 0〜4+10×レベル、宝は 2 倍、64 まで。price に書いた値が 2 の部分)
 - 値段の上乗せは price で書いた取引だけに効く
 - `random-dye: true` で革の防具をバニラの革細工師と同じランダムな色(2 色の染料を混ぜた色)に染める
+- `random-color: true` で白い羊毛・カーペット・ベッド・旗など(`WHITE_` で始まるもの)を、バニラの羊飼いと同じく 16 色のどれかにする
 
 ## 探検家の地図
 
@@ -152,7 +154,7 @@ trades:
 
 ## Excel での管理
 
-`docs/VillagerKeeper_取引設定.xlsx` に、13 職業の取引候補・カスタムアイテム・全体設定をシートごとにまとめてある。Excel を編集し、AI に config.yml へ反映してもらう運用(プラグインは Excel を読まない。config.yml が正本)。各取引シートの 2 行目が config.yml のキー名。未設定の職業のシートはバニラ相当の下書き。`docs/gen_trades_xlsx.py` は config.yml から Excel を作り直すスクリプト。
+`docs/VillagerKeeper_取引設定.xlsx` に、13 職業の取引候補・カスタムアイテム・全体設定をシートごとにまとめてある。Excel を編集し、AI に config.yml へ反映してもらう運用(プラグインは Excel を読まない。config.yml が正本)。各取引シートの 2 行目が config.yml のキー名。13 職業すべて config.yml に入っている。`docs/gen_trades_xlsx.py` は config.yml から Excel を作り直すスクリプト。
 
 ## コマンド
 
