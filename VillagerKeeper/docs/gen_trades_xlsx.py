@@ -25,11 +25,11 @@ V={
 "librarian":{1:[B("PAPER:24",16,2),S(9,"BOOKSHELF:1",12,1)],2:[B("BOOK:4",12,10),S(1,"LANTERN:1",12,5)],3:[B("INK_SAC:5",12,20),S(1,"GLASS:4",12,10)],4:[B("WRITABLE_BOOK:2",12,30),S(5,"CLOCK:1",12,15),S(4,"COMPASS:1",12,15)],5:[S(20,"NAME_TAG:1",12,30)]},
 "cartographer":{1:[B("PAPER:24",16,2),S(7,"MAP:1",12,1)],2:[B("GLASS_PANE:11",16,10)],3:[B("COMPASS:1",12,20)],4:[S(7,"ITEM_FRAME:1",12,15),S(3,"WHITE_BANNER:1",12,15)],5:[S(8,"GLOBE_BANNER_PATTERN:1",12,30)]},
 "cleric":{1:[B("ROTTEN_FLESH:32",16,2),S(1,"REDSTONE:2",12,1)],2:[B("GOLD_INGOT:3",12,10),S(1,"LAPIS_LAZULI:1",12,5)],3:[B("RABBIT_FOOT:2",12,20),S(4,"GLOWSTONE:1",12,10)],4:[B("TURTLE_SCUTE:4",12,30),B("GLASS_BOTTLE:9",12,30),S(5,"ENDER_PEARL:1",12,15)],5:[B("NETHER_WART:22",12,30),S(3,"EXPERIENCE_BOTTLE:1",12,30)]},
-"toolsmith":{1:[B("COAL:15",16,2),S(1,"STONE_AXE:1",12,1),S(1,"STONE_SHOVEL:1",12,1),S(1,"STONE_PICKAXE:1",12,1),S(1,"STONE_HOE:1",12,1)],2:[B("IRON_INGOT:4",12,10),S(36,"BELL:1",12,5)],3:[B("FLINT:30",12,20)],4:[B("DIAMOND:1",12,30)],5:[]},
+"toolsmith":{1:[B("COAL:15",16,2),S(1,"STONE_AXE:1",12,1),S(1,"STONE_SHOVEL:1",12,1),S(1,"STONE_PICKAXE:1",12,1),S(1,"STONE_HOE:1",12,1)],2:[B("IRON_INGOT:4",12,10),S(36,"BELL:1",12,5)],3:[B("FLINT:30",12,20),S(6,"IRON_AXE:1",3,10),S(7,"IRON_SHOVEL:1",3,10),S(8,"IRON_PICKAXE:1",3,10),S(4,"DIAMOND_HOE:1",3,10)],4:[B("DIAMOND:1",12,30),S(17,"DIAMOND_AXE:1",3,15),S(10,"DIAMOND_SHOVEL:1",3,15)],5:[S(18,"DIAMOND_PICKAXE:1",3,30)]},
 "leatherworker":{1:[B("LEATHER:6",16,2),S(3,"LEATHER_LEGGINGS:1",12,1),S(7,"LEATHER_CHESTPLATE:1",12,1)],2:[B("FLINT:26",12,10),S(5,"LEATHER_HELMET:1",12,5),S(4,"LEATHER_BOOTS:1",12,5)],3:[B("RABBIT_HIDE:9",12,20)],4:[B("TURTLE_SCUTE:4",12,30),S(6,"LEATHER_HORSE_ARMOR:1",12,15)],5:[S(6,"SADDLE:1",12,30)]},
 "mason":{1:[B("CLAY_BALL:10",16,2),S(1,"BRICK:10",16,1)],2:[B("STONE:20",16,10),S(1,"CHISELED_STONE_BRICKS:4",16,5)],3:[B("GRANITE:16",16,20),B("ANDESITE:16",16,20),B("DIORITE:16",16,20),S(1,"POLISHED_ANDESITE:4",16,10),S(1,"POLISHED_DIORITE:4",16,10),S(1,"POLISHED_GRANITE:4",16,10),S(1,"DRIPSTONE_BLOCK:4",16,10)],4:[B("QUARTZ:12",12,30),S(1,"WHITE_TERRACOTTA:1",12,15),S(1,"WHITE_GLAZED_TERRACOTTA:1",12,15)],5:[S(1,"QUARTZ_PILLAR:1",12,30),S(1,"QUARTZ_BLOCK:1",12,30)]},
 }
-VNOTE={"fisherman":"バニラのエンチャント付き釣り竿は入れていません","fletcher":"バニラのエンチャント付き弓・クロスボウ、効果付きの矢は入れていません","librarian":"バニラのエンチャントの本は入れていません","cartographer":"バニラの探検家の地図は入れていません","toolsmith":"バニラのエンチャント付き道具は入れていません(Lv5 は空)","leatherworker":"バニラの染色済み革装備は染めていない物で代用しています","cleric":"","shepherd":"","mason":""}
+VNOTE={"fisherman":"バニラのエンチャント付き釣り竿は入れていません","fletcher":"バニラのエンチャント付き弓・クロスボウ、効果付きの矢は入れていません","librarian":"バニラのエンチャントの本は入れていません","cartographer":"バニラの探検家の地図は入れていません","toolsmith":"バニラではエンチャント付きの鉄・ダイヤ道具(値段はエンチャントで +5〜19)。エンチャントは指定できないので、エンチャントなし・最低価格で入れています","leatherworker":"バニラの染色済み革装備は染めていない物で代用しています","cleric":"","shepherd":"","mason":""}
 COLS=[("レベル","level",7),("選ぶ数","pick",7),("払う1","buy[0]",24),("払う2","buy[1]",18),("値段","price",7),("もらう","sell",30),("報酬","reward",7),("お酒を売る","sell-brew",14),("お酒を買い取る","buy-brew",14),("品質","quality",7),("在庫","max-uses",7),("経験値","xp",7),("値上がり係数","price-multiplier",9),("系統","group",14),("重み","weight",6),("上位品のみ","follow-only",9),("ID","id",14),("名前・メモ","(メモ・config には書かない)",30)]
 hdr_fill=PatternFill("solid",fgColor="305496"); key_fill=PatternFill("solid",fgColor="D9E1F2")
 lvfill={1:"FFFFFF",0:"EDF2F9"}
@@ -112,7 +112,8 @@ for k,jp in PROFS:
     else:
         for lv,lst in V[k].items():
             for buy,sell,uses,xp in lst:
-                rows.append([lv,None,buy[0],buy[1] if len(buy)>1 else None,None,sell,None,None,None,None,uses,xp,None,None,None,None,None,"バニラ"])
+                ench = k=="toolsmith" and lv>=3 and sell!="EMERALD:1" and not sell.startswith("DIAMOND_HOE")
+                rows.append([lv,None,buy[0],buy[1] if len(buy)>1 else None,None,sell,None,None,None,None,uses,xp,0.05 if sell=="EMERALD:1" else 0.2,None,None,None,None,"バニラ(本来はエンチャント付き)" if ench else "バニラ"])
     for r in rows: ws.append(r)
     for row in ws.iter_rows(min_row=3):
         lv=row[0].value or 1
