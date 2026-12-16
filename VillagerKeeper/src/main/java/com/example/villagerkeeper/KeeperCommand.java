@@ -1,8 +1,14 @@
 package com.example.villagerkeeper;
 
+import com.destroystokyo.paper.entity.villager.ReputationType;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+
+import java.util.Locale;
 
 final class KeeperCommand implements CommandExecutor {
 
@@ -17,6 +23,7 @@ final class KeeperCommand implements CommandExecutor {
         if (args.length == 0) {
             sender.sendMessage("/" + label + " reload  … config.yml を再読み込み");
             sender.sendMessage("/" + label + " status  … 現在の状態を表示");
+            sender.sendMessage("/" + label + " info    … 見ている村人の評判・経験値の倍率・レベルの進み具合");
             sender.sendMessage("/" + label + " save    … villagers.yml を今すぐ保存");
             return true;
         }
@@ -39,7 +46,10 @@ final class KeeperCommand implements CommandExecutor {
                         + " / 復活待ち " + plugin.store().pendingCount() + " 体"
                         + " / ゾンビ化中 " + plugin.store().zombieCount() + " 体");
                 sender.sendMessage("[VillagerKeeper] 対象外にする NPC のメタデータ: " + plugin.npcs().describe());
+                sender.sendMessage("[VillagerKeeper] レベルアップの経験値: " + plugin.levels().describe());
+                sender.sendMessage("[VillagerKeeper] 評判: " + plugin.gossip().describe());
             }
+            case "info" -> info(sender);
             case "save" -> {
                 plugin.store().saveAsync();
                 sender.sendMessage("[VillagerKeeper] villagers.yml を保存しました。");
@@ -47,5 +57,36 @@ final class KeeperCommand implements CommandExecutor {
             default -> sender.sendMessage("[VillagerKeeper] 不明なサブコマンドです: " + args[0]);
         }
         return true;
+    }
+
+    /** 見ている村人の、自分への評判・取引の経験値の倍率・レベルの進み具合 */
+    private void info(CommandSender sender) {
+        if (!(sender instanceof Player p)) {
+            sender.sendMessage("[VillagerKeeper] ゲーム内で村人を見ながら使ってください");
+            return;
+        }
+        Entity target = p.getTargetEntity(6);
+        if (!(target instanceof Villager v)) {
+            p.sendMessage("[VillagerKeeper] 村人を見ながら使ってください");
+            return;
+        }
+        GossipSettings g = plugin.gossip();
+        int[] a = Rep.read(v, p.getUniqueId());
+        int score = Rep.score(a);
+        p.sendMessage("[VillagerKeeper] この村人からの評判: " + score + "(良い>=" + g.goodScore + " / 悪い<=" + g.badScore + ")");
+        p.sendMessage(String.format(Locale.ROOT,
+                "  大きな好評 %d / 小さな好評 %d / 取引 %d / 小さな悪評 %d / 大きな悪評 %d",
+                a[ReputationType.MAJOR_POSITIVE.ordinal()], a[ReputationType.MINOR_POSITIVE.ordinal()],
+                a[ReputationType.TRADING.ordinal()], a[ReputationType.MINOR_NEGATIVE.ordinal()],
+                a[ReputationType.MAJOR_NEGATIVE.ordinal()]));
+        p.sendMessage(String.format(Locale.ROOT, "  取引の経験値: 村人 %.0f%% / プレイヤー %.0f%%",
+                g.villagerXpMultiplier(score) * 100, g.playerXpMultiplier(score) * 100));
+        int level = v.getVillagerLevel();
+        if (level >= 5) {
+            p.sendMessage("  レベル 5(達人)");
+        } else {
+            int[] t = plugin.levels().thresholds(v);
+            p.sendMessage("  レベル " + level + " / 経験値 " + plugin.levels().ownXp(v) + " / 次のレベルまで " + t[level]);
+        }
     }
 }

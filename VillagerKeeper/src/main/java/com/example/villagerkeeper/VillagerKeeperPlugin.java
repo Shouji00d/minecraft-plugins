@@ -13,6 +13,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     private BrewSupport brewSupport;
     private BrewBuyManager brewBuyManager;
     private LevelManager levelManager;
+    private GossipSettings gossip;
 
     @Override
     public void onEnable() {
@@ -30,7 +31,11 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         tradeManager = new TradeManager(this);
         tradeManager.load();
 
-        levelManager = new LevelManager(this);
+        // 評判の伝播・評判による経験値の倍率(もとは VillagerGossip)と、レベルアップに必要な経験値
+        gossip = new GossipSettings(this);
+        gossip.load();
+        GossipSpreader spreader = new GossipSpreader(this, gossip);
+        levelManager = new LevelManager(this, gossip, spreader);
         levelManager.load();
 
         store = new VillagerStore(this);
@@ -43,6 +48,12 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
         getServer().getPluginManager().registerEvents(respawnManager, this);
         getServer().getPluginManager().registerEvents(levelManager, this);
+        getServer().getPluginManager().registerEvents(spreader, this);
+        levelManager.start();
+        if (getServer().getPluginManager().getPlugin("VillagerGossip") != null) {
+            getLogger().warning("VillagerGossip が入っています。評判の伝播と経験値の倍率は VillagerKeeper に統合したので、"
+                    + "二重にかからないよう plugins フォルダから VillagerGossip を外してください");
+        }
 
         PluginCommand cmd = getCommand("villagerkeeper");
         if (cmd != null) {
@@ -74,6 +85,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         npcFilter.load();
         brewBuyManager.load();
         tradeManager.load();
+        gossip.load();
         levelManager.load();
         respawnManager.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
@@ -83,6 +95,14 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     void saveState(Villager villager) {
         if (villager.isTrading()) return;
         store.put(villager, VillagerState.capture(villager, tradeManager.pdcKeys()));
+    }
+
+    LevelManager levels() {
+        return levelManager;
+    }
+
+    GossipSettings gossip() {
+        return gossip;
     }
 
     TradeManager trades() {

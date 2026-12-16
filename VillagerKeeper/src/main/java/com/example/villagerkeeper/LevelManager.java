@@ -1,8 +1,12 @@
 package com.example.villagerkeeper;
 
+import com.destroystokyo.paper.entity.villager.ReputationType;
 import io.papermc.paper.event.player.PlayerTradeEvent;
+import org.bukkit.EntityEffect;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.ExperienceOrb;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.EventHandler;
@@ -13,31 +17,36 @@ import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.IdentityHashMap;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * 村人のレベルアップに必要な経験値を、設定(leveling)の値に変える。
+ * 取引の経験値とレベルアップを受け持つ。
+ * - レベルアップに必要な経験値を、設定(leveling)の値に変える
+ * - 評判(gossip.xp)に応じて、村人が得る経験値・プレイヤーが得る経験値オーブに倍率を掛ける
+ * - 取引の評判(+2)を周りの村人にも伝える(gossip.spread)
  *
- * バニラの村人は「経験値がしきい値(10 / 70 / 150 / 250)に届いた取引」のあとにレベルが上がり、
- * しきい値はサーバーにもクライアント(経験値バー)にも固定で入っている。そこで:
- * - 本当の経験値(設定のしきい値で数える)は村人の PDC に持つ
- * - バニラの経験値は「今のレベルの中での進み具合」を、バニラのしきい値に置き直した値にする
- *   (経験値バーが設定どおりの割合で出る)
- * - 取引の瞬間に、その取引で増えるバニラの経験値をちょうど置き直した値になるよう差し替える。
- *   設定のしきい値に届いた取引では、バニラのしきい値ちょうどにするので、バニラのレベルアップ
- *   (演出・取引の追加)がそのまま起きる
+ * バニラのしきい値(10 / 70 / 150 / 250)はクライアントの経験値バーにも固定で入っているので、
+ * 本当の経験値(設定のしきい値で数える)は村人の PDC に持ち、バニラの経験値には
+ * 「今のレベルの中での進み具合」をバニラの目盛りに置き直した値を入れる(バーが設定どおりの割合で出る)。
+ * 取引の経験値はバニラの処理を止めて(PlayerTradeEvent#setRewardExp(false))、ここで足す。
+ * レベルアップもここで行う(Villager#increaseLevel)。
  */
 final class LevelManager implements Listener {
 
     /** バニラの各レベルの開始経験値(添字 0 = レベル 1) */
     static final int[] VANILLA = {0, 10, 70, 150, 250};
     private static final int MAX_LEVEL = VANILLA.length;
+    private static final int LEVEL_UP_DELAY = 40;
+    private static final int TRADE_GOSSIP = 2;
 
     private final VillagerKeeperPlugin plugin;
     /** 本当の経験値(数字の文字列。ほかの記録と同じく文字列で持ち、リスポーンでも引き継ぐ。TradeManager と共通) */
@@ -47,15 +56,20 @@ final class LevelManager implements Listener {
     private int[] defaults = VANILLA;
     private Map<String, int[]> byProfession = Collections.emptyMap();
 
-    /** 取引の瞬間に差し替えた取引の、元の経験値(次の tick に戻す) */
-    private final Map<MerchantRecipe, Integer> patched = new IdentityHashMap<>();
-    /** 次の tick にバニラの経験値を合わせ直す村人 */
-    private final Map<UUID, Villager> pending = new HashMap<>();
-    private boolean flushQueued;
+    private final GossipSettings gossip;
+    private final GossipSpreader spreader;
+    /** レベルアップ待ちの村人 → 残り tick */
+    private final Map<UUID, Integer> levelUps = new HashMap<>();
 
-    LevelManager(VillagerKeeperPlugin plugin) {
+    LevelManager(VillagerKeeperPlugin plugin, GossipSettings gossip, GossipSpreader spreader) {
         this.plugin = plugin;
+        this.gossip = gossip;
+        this.spreader = spreader;
         this.keyXp = plugin.trades().keyVillagerXp;
+    }
+
+    void start() {
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickLevelUps, 1L, 1L);
     }
 
     // ------------------------------------------------------------------ config
@@ -108,7 +122,16 @@ final class LevelManager implements Listener {
         return t;
     }
 
-    private int[] thresholds(Villager v) {
+    String describe() {
+        if (!enabled) return "バニラ(10 / 70 / 150 / 250)";
+        StringBuilder sb = new StringBuilder();
+        sb.append(defaults[1]).append(" / ").append(defaults[2]).append(" / ").append(defaults[3]).append(" / ").append(defaults[4]);
+        if (!byProfession.isEmpty()) sb.append("(職業別: ").append(String.join(", ", byProfession.keySet())).append(")");
+        return sb.toString();
+    }
+
+    int[] thresholds(Villager v) {
+        if (!enabled) return VANILLA;
         int[] t = byProfession.get(TradeManager.professionKey(v));
         return t != null ? t : defaults;
     }
@@ -121,70 +144,127 @@ final class LevelManager implements Listener {
         if (!(event.getInventory() instanceof MerchantInventory inv)) return;
         if (!(inv.getMerchant() instanceof Villager v) || plugin.npcs().isExternalNpc(v)) return;
         if (!(event.getPlayer() instanceof Player)) return;
-        if (!enabled) {
-            // 無効にしたら記録を消す(有効に戻したとき、その時点のバニラの経験値から数え直す)
-            v.getPersistentDataContainer().remove(keyXp);
-            return;
-        }
-        if (!TradeManager.isEmployed(v)) return;
+        if (!takesOver() || !TradeManager.isEmployed(v)) return;
         int level = v.getVillagerLevel();
         if (level < 1 || level >= MAX_LEVEL) return;
-        int own = ownXp(v);
-        int shown = display(own, level, thresholds(v));
+        int shown = display(ownXp(v), level, thresholds(v));
         if (shown != v.getVillagerExperience()) v.setVillagerExperience(shown);
     }
 
+    /** 経験値の処理をバニラから引き取るか(レベルの値か、評判による倍率を使うとき) */
+    private boolean takesOver() {
+        return enabled || gossip.xpEnabled;
+    }
+
     /**
-     * 取引の瞬間(バニラが経験値を足す直前): 本当の経験値に取引の xp を足し、
-     * バニラが足す量を「置き直した値 − 今の値」に差し替える。
+     * 取引の瞬間: バニラの「村人の経験値・レベルアップ・プレイヤーの経験値オーブ・取引の評判」を止め、
+     * 評判の倍率と設定のしきい値を使って同じことをする。
+     *
+     * バニラ(Villager#rewardTradeXp)の動き:
+     *   村人の経験値 += 取引の経験値。しきい値に届いたら、取引画面が閉じて 40 tick 後にレベルアップ(再生 10 秒)
+     *   プレイヤーの経験値オーブ = 3〜6(この取引でレベルアップが決まったら +5)、取引が「経験値あり」のときだけ
+     *   次の tick に、取引の評判 +2 と嬉しそうなパーティクル
+     * PlayerTradeEvent#setRewardExp(false) にすると、この rewardTradeXp がまるごと呼ばれなくなる。
      */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onTrade(PlayerTradeEvent event) {
-        if (!enabled) return;
-        if (!(event.getVillager() instanceof Villager v) || plugin.npcs().isExternalNpc(v)) return;
-        int level = v.getVillagerLevel();
-        if (level < 1 || level >= MAX_LEVEL) return;   // 達人はレベルが上がらないのでバニラのまま
+        if (!(event.getVillager() instanceof Villager villager) || plugin.npcs().isExternalNpc(villager)) return;
+        Player player = event.getPlayer();
+        UUID pid = player.getUniqueId();
 
-        MerchantRecipe recipe = event.getTrade();
-        Integer original = patched.get(recipe);
-        int gain = original != null ? original : recipe.getVillagerExperience();
-        int own = ownXp(v) + Math.max(0, gain);
-        setOwnXp(v, own);
-
-        int current = v.getVillagerExperience();
-        int target = display(own, level, thresholds(v));
-        int add = Math.max(0, target - current);
-        if (add != recipe.getVillagerExperience()) {
-            patched.putIfAbsent(recipe, gain);
-            recipe.setVillagerExperience(add);
+        if (!takesOver()) {
+            // バニラが経験値を足すので、本当の経験値の記録は捨てる(次に引き取るとき、その時点の値から数え直す)
+            villager.getPersistentDataContainer().remove(keyXp);
+            // 経験値はバニラのまま。取引の評判(+2)だけ周りに伝える(本人にはバニラが付ける)
+            if (gossip.spreadTrade) {
+                int[] delta = Rep.single(ReputationType.TRADING, TRADE_GOSSIP);
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    if (villager.isValid()) spreader.spread(villager, pid, delta);
+                });
+            }
+            return;
         }
-        pending.put(v.getUniqueId(), v);
-        queueFlush();
+        if (!event.isRewardingExp()) return;   // 他のプラグインが経験値を止めている
+        event.setRewardExp(false);
+
+        MerchantRecipe trade = event.getTrade();
+        int recipeXp = trade.getVillagerExperience();
+        boolean rewardOrb = trade.hasExperienceReward();
+        int score = Rep.score(villager, pid);   // 取引の評判を足す前の評判で決める
+        double vMul = gossip.villagerXpMultiplier(score);
+        double pMul = gossip.playerXpMultiplier(score);
+
+        // 取引そのものはこのあとバニラが行うので、反映は次の tick に
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!villager.isValid()) return;
+            ThreadLocalRandom rnd = ThreadLocalRandom.current();
+
+            // 村人の経験値(本当の経験値に足し、バニラの経験値はバーの表示用に置き直す)
+            int gain = randomRound(Math.max(0, recipeXp) * vMul, rnd);
+            int own = ownXp(villager) + gain;
+            setOwnXp(villager, own);
+            int level = villager.getVillagerLevel();
+            int[] t = thresholds(villager);
+            int orb = 3 + rnd.nextInt(4);
+            if (level >= 1 && level < MAX_LEVEL) {
+                villager.setVillagerExperience(display(own, level, t));
+                if (own >= t[level] && !levelUps.containsKey(villager.getUniqueId())) {
+                    levelUps.put(villager.getUniqueId(), LEVEL_UP_DELAY);
+                    orb += 5;
+                }
+            } else {
+                villager.setVillagerExperience(villager.getVillagerExperience() + gain);
+            }
+
+            // プレイヤーの経験値
+            if (rewardOrb) {
+                int amount = randomRound(orb * pMul, rnd);
+                if (amount > 0) {
+                    Location at = villager.getLocation().add(0, 0.5, 0);
+                    villager.getWorld().spawn(at, ExperienceOrb.class, o -> o.setExperience(amount));
+                }
+            }
+
+            // 取引の評判 +2(周りの村人にも)
+            int[] delta = Rep.single(ReputationType.TRADING, TRADE_GOSSIP);
+            Rep.add(villager, pid, delta);
+            villager.playEffect(EntityEffect.VILLAGER_HAPPY);
+            if (gossip.spreadTrade) spreader.spread(villager, pid, delta);
+        });
     }
 
-    /** 次の tick: 差し替えた取引の経験値を元に戻し、バニラの経験値がずれていれば合わせ直す。 */
-    private void queueFlush() {
-        if (flushQueued) return;
-        flushQueued = true;
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
-            flushQueued = false;
-            for (Map.Entry<MerchantRecipe, Integer> e : patched.entrySet()) {
-                e.getKey().setVillagerExperience(e.getValue());
+    /** 小数を確率で丸める(1.3 → 30% で 2、70% で 1)。平均が倍率どおりになる */
+    private static int randomRound(double v, ThreadLocalRandom rnd) {
+        if (v <= 0) return 0;
+        int base = (int) Math.floor(v);
+        return base + (rnd.nextDouble() < v - base ? 1 : 0);
+    }
+
+    /** レベルアップ待ちを進める(バニラと同じく、取引画面が閉じてから 40 tick 後) */
+    private void tickLevelUps() {
+        if (levelUps.isEmpty()) return;
+        Iterator<Map.Entry<UUID, Integer>> it = levelUps.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<UUID, Integer> e = it.next();
+            if (!(plugin.getServer().getEntity(e.getKey()) instanceof Villager v) || !v.isValid()) {
+                it.remove();
+                continue;
             }
-            patched.clear();
-            for (Villager v : pending.values()) {
-                if (!v.isValid()) continue;
-                int level = v.getVillagerLevel();
-                if (level < 1 || level >= MAX_LEVEL) continue;
-                int[] t = thresholds(v);
-                int vx = v.getVillagerExperience();
-                // レベルアップ待ち(バニラのしきい値に届いている)なら触らない
-                if (vx >= VANILLA[level]) continue;
-                int shown = display(ownXp(v), level, t);
-                if (shown != vx) v.setVillagerExperience(shown);
+            if (v.isTrading()) continue;
+            int left = e.getValue() - 1;
+            if (left > 0) {
+                e.setValue(left);
+                continue;
             }
-            pending.clear();
-        });
+            it.remove();
+            int level = v.getVillagerLevel();
+            if (level >= MAX_LEVEL) continue;
+            v.increaseLevel(1);   // 取引の追加(VillagerAcquireTradeEvent)はバニラ・TradeListener がそのまま行う
+            v.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 0));
+            int next = v.getVillagerLevel();
+            if (next < MAX_LEVEL) v.setVillagerExperience(display(ownXp(v), next, thresholds(v)));
+            else v.setVillagerExperience(Math.max(v.getVillagerExperience(), VANILLA[MAX_LEVEL - 1]));
+        }
     }
 
     // ------------------------------------------------------------------ 経験値の置き直し
