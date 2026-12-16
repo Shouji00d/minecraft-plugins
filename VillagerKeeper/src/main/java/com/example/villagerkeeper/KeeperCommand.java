@@ -86,7 +86,7 @@ final class KeeperCommand implements CommandExecutor {
         if (jobs.levelBonusActive()) {
             int jl = jobs.jobLevel(p);
             p.sendMessage(String.format(Locale.ROOT, "  Jobs「%s」Lv %d: 経験値ボーナス 村人 ×%.2f / プレイヤー ×%.2f / Jobs の取引報酬 %.0f%%",
-                    jobs.bonusJob(), jl, jobs.villagerBonus(jl), jobs.playerBonus(jl), jobs.multiplier(score) * 100));
+                    jobs.bonusJobs(), jl, jobs.villagerBonus(jl), jobs.playerBonus(jl), jobs.multiplier(score) * 100));
         }
         int level = v.getVillagerLevel();
         if (level >= 5) {

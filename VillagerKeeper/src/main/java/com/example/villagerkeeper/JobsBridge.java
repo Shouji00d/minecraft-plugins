@@ -12,6 +12,8 @@ import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -32,7 +34,8 @@ final class JobsBridge implements Listener {
     private boolean applyMoney, applyExp, applyPoints;
     private double good, neutral, bad;
     // Jobs レベルによるボーナス
-    private String bonusJob = "";
+    /** ボーナスに使う Jobs の職業(複数なら、その中で一番高いレベルを使う) */
+    private List<String> bonusJobs = List.of();
     private double villagerPerLevel, playerPerLevel, villagerMax, playerMax;
 
     private boolean registered;
@@ -55,7 +58,14 @@ final class JobsBridge implements Listener {
         good = Math.max(0, c.getDouble("gossip.jobs.multiplier.good", 1.5));
         neutral = Math.max(0, c.getDouble("gossip.jobs.multiplier.neutral", 1.0));
         bad = Math.max(0, c.getDouble("gossip.jobs.multiplier.bad", 0.5));
-        bonusJob = c.getString("gossip.jobs.level-bonus.job", "").trim();
+        List<String> names = new ArrayList<>();
+        for (String n : c.getStringList("gossip.jobs.level-bonus.jobs")) {
+            if (n != null && !n.isBlank()) names.add(n.trim());
+        }
+        String single = c.getString("gossip.jobs.level-bonus.job", "");   // 1 つだけ書く古い書き方
+        if (single != null && !single.isBlank()) names.add(single.trim());
+        bonusJobs = names;
+        if (registered) checkJobNames();
         villagerPerLevel = Math.max(0, c.getDouble("gossip.jobs.level-bonus.villager-per-level", 0.01));
         playerPerLevel = Math.max(0, c.getDouble("gossip.jobs.level-bonus.player-per-level", 0.02));
         villagerMax = Math.max(1, c.getDouble("gossip.jobs.level-bonus.villager-max", 2.0));
@@ -103,6 +113,7 @@ final class JobsBridge implements Listener {
                 plugin.getLogger().warning("Jobs のレベルを読めないため、Jobs レベルのボーナスは使えません: " + ex);
             }
             registered = true;
+            checkJobNames();
             status = "Jobs " + jobs.getDescription().getVersion() + " と連携中";
         } catch (ReflectiveOperationException | LinkageError ex) {
             status = "Jobs の形式が想定と違うため連携していません(" + ex.getClass().getSimpleName() + ")";
@@ -116,27 +127,46 @@ final class JobsBridge implements Listener {
         String s = status + String.format(Locale.ROOT, "(取引の報酬 %.0f%%〜%.0f%%)", bad * 100, good * 100);
         if (levelBonusActive()) {
             s += String.format(Locale.ROOT, " / Jobs「%s」のレベルで経験値 +%.0f%%/Lv(村人, 最大 %.0f%%)・+%.0f%%/Lv(プレイヤー, 最大 %.0f%%)",
-                    bonusJob, villagerPerLevel * 100, villagerMax * 100, playerPerLevel * 100, playerMax * 100);
+                    bonusJobs(), villagerPerLevel * 100, villagerMax * 100, playerPerLevel * 100, playerMax * 100);
         }
         return s;
     }
 
+    /** Jobs に無い職業名を警告する */
+    private void checkJobNames() {
+        if (getJobByName == null) return;
+        for (String name : bonusJobs) {
+            try {
+                if (getJobByName.invoke(null, name) == null) {
+                    plugin.getLogger().warning("gossip.jobs.level-bonus.jobs: Jobs に「" + name
+                            + "」という職業がありません(jobConfig.yml の職業名か表示名を書いてください)");
+                }
+            } catch (ReflectiveOperationException | RuntimeException ignored) {
+                // 読めなければ警告しない
+            }
+        }
+    }
+
     boolean levelBonusActive() {
-        return registered && getLevel != null && !bonusJob.isEmpty()
+        return registered && getLevel != null && !bonusJobs.isEmpty()
                 && (villagerPerLevel > 0 || playerPerLevel > 0);
     }
 
-    /** プレイヤーの bonusJob の Jobs レベル(就いていなければ 0) */
+    /** プレイヤーの、ボーナスに使う職業の Jobs レベルのうち一番高いもの(どれにも就いていなければ 0) */
     int jobLevel(Player player) {
         if (!levelBonusActive()) return 0;
         try {
-            Object job = getJobByName.invoke(null, bonusJob);
-            if (job == null) return 0;
             Object jp = getJobsPlayer.invoke(getPlayerManager.invoke(null), player);
             if (jp == null) return 0;
-            Object prog = getJobProgression.invoke(jp, job);
-            if (prog == null) return 0;
-            return Math.max(0, (int) getLevel.invoke(prog));
+            int best = 0;
+            for (String name : bonusJobs) {
+                Object job = getJobByName.invoke(null, name);
+                if (job == null) continue;
+                Object prog = getJobProgression.invoke(jp, job);
+                if (prog == null) continue;
+                best = Math.max(best, (int) getLevel.invoke(prog));
+            }
+            return best;
         } catch (ReflectiveOperationException | RuntimeException ex) {
             return 0;
         }
@@ -152,8 +182,8 @@ final class JobsBridge implements Listener {
         return Math.min(playerMax, 1.0 + playerPerLevel * jobLevel);
     }
 
-    String bonusJob() {
-        return bonusJob;
+    String bonusJobs() {
+        return String.join("・", bonusJobs);
     }
 
     double multiplier(int score) {

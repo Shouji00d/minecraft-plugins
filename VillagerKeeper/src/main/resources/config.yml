@@ -2164,12 +2164,17 @@ gossip:
       money: true
       exp: true       # Jobs の職業経験値
       points: true
-    # Jobs の職業 job のレベルが高いほど、取引で得る経験値を増やします(評判の倍率に掛け算)。
+    # jobs に書いた Jobs の職業のレベルが高いほど、取引で得る経験値を増やします(評判の倍率に掛け算)。
     #   倍率 = 1 + per-level × Jobs レベル(max まで)
+    #   複数の職業に就いているときは、その中で一番高いレベルを使います。
     #   例: player-per-level 0.02 で Jobs レベル 50 なら、プレイヤーの経験値は ×2.0
-    # job が空("")なら使いません。Jobs の jobConfig.yml の職業名を書いてください。
+    # jobs が空([])なら使いません。Jobs の jobConfig.yml の職業名か表示名を書いてください
+    # (Jobs に無い名前は起動時・/vk reload 時に警告が出ます)。
     level-bonus:
-      job: ""
+      jobs:
+        - 農民
+        - 錬金術師
+        - ホモビ
       villager-per-level: 0.01
       villager-max: 2.0
       player-per-level: 0.02
