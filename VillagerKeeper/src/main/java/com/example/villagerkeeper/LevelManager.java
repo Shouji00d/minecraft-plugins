@@ -32,6 +32,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * 取引の経験値とレベルアップを受け持つ。
  * - レベルアップに必要な経験値を、設定(leveling)の値に変える
  * - 評判(gossip.xp)に応じて、村人が得る経験値・プレイヤーが得る経験値オーブに倍率を掛ける
+ * - Jobs の指定した職業のレベルに応じて、さらに経験値を増やす(gossip.jobs.level-bonus)
  * - 取引の評判(+2)を周りの村人にも伝える(gossip.spread)
  *
  * バニラのしきい値(10 / 70 / 150 / 250)はクライアントの経験値バーにも固定で入っているので、
@@ -153,7 +154,7 @@ final class LevelManager implements Listener {
 
     /** 経験値の処理をバニラから引き取るか(レベルの値か、評判による倍率を使うとき) */
     private boolean takesOver() {
-        return enabled || gossip.xpEnabled;
+        return enabled || gossip.xpEnabled || plugin.jobs().levelBonusActive();
     }
 
     /**
@@ -191,8 +192,9 @@ final class LevelManager implements Listener {
         int recipeXp = trade.getVillagerExperience();
         boolean rewardOrb = trade.hasExperienceReward();
         int score = Rep.score(villager, pid);   // 取引の評判を足す前の評判で決める
-        double vMul = gossip.villagerXpMultiplier(score);
-        double pMul = gossip.playerXpMultiplier(score);
+        int jobLevel = plugin.jobs().jobLevel(player);   // Jobs のレベルによるボーナス(連携していなければ 0)
+        double vMul = gossip.villagerXpMultiplier(score) * plugin.jobs().villagerBonus(jobLevel);
+        double pMul = gossip.playerXpMultiplier(score) * plugin.jobs().playerBonus(jobLevel);
 
         // 取引そのものはこのあとバニラが行うので、反映は次の tick に
         plugin.getServer().getScheduler().runTask(plugin, () -> {

@@ -48,6 +48,7 @@ final class KeeperCommand implements CommandExecutor {
                 sender.sendMessage("[VillagerKeeper] 対象外にする NPC のメタデータ: " + plugin.npcs().describe());
                 sender.sendMessage("[VillagerKeeper] レベルアップの経験値: " + plugin.levels().describe());
                 sender.sendMessage("[VillagerKeeper] 評判: " + plugin.gossip().describe());
+                sender.sendMessage("[VillagerKeeper] Jobs: " + plugin.jobs().describe());
             }
             case "info" -> info(sender);
             case "save" -> {
@@ -81,6 +82,12 @@ final class KeeperCommand implements CommandExecutor {
                 a[ReputationType.MAJOR_NEGATIVE.ordinal()]));
         p.sendMessage(String.format(Locale.ROOT, "  取引の経験値: 村人 %.0f%% / プレイヤー %.0f%%",
                 g.villagerXpMultiplier(score) * 100, g.playerXpMultiplier(score) * 100));
+        JobsBridge jobs = plugin.jobs();
+        if (jobs.levelBonusActive()) {
+            int jl = jobs.jobLevel(p);
+            p.sendMessage(String.format(Locale.ROOT, "  Jobs「%s」Lv %d: 経験値ボーナス 村人 ×%.2f / プレイヤー ×%.2f / Jobs の取引報酬 %.0f%%",
+                    jobs.bonusJob(), jl, jobs.villagerBonus(jl), jobs.playerBonus(jl), jobs.multiplier(score) * 100));
+        }
         int level = v.getVillagerLevel();
         if (level >= 5) {
             p.sendMessage("  レベル 5(達人)");

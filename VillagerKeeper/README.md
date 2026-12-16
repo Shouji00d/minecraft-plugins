@@ -188,6 +188,14 @@ leveling:
 - `/vk info` で、見ている村人からの評判・今の倍率・レベルの進み具合を確認できる
 - 評判は取引の値段(price の取引・お酒の買い取り)にもバニラどおり効くので、伝播で周りの村人の値段も動く
 
+### Jobs Reborn との連携(`gossip.jobs`)
+
+Jobs が入っていれば自動で連携する(Jobs の jar はビルドに不要。入っていなければ何もしない)。
+
+- 評判で Jobs の取引報酬を増減: 村人との取引(Jobs の VTrade)で Jobs が払うお金・職業経験値・ポイントに、その村人からの評判の倍率を掛ける(既定: 良い状態 150% / 評判 0 で 100% / 悪い状態 50%)
+- Jobs レベルで取引の経験値にボーナス: `level-bonus.job` に書いた Jobs の職業のレベルが高いほど、村人・プレイヤーが取引で得る経験値が増える(倍率 = 1 + per-level × レベル、max まで。評判の倍率に掛け算)。job が空なら使わない
+- Jobs の VTrade の報酬は取引の成立で出るので、経験値の処理を VillagerKeeper が受け持っても、Jobs の報酬はこれまでどおり出る
+
 ## Excel での管理
 
 `docs/VillagerKeeper_取引設定.xlsx` に、13 職業の取引候補・カスタムアイテム・全体設定をシートごとにまとめてある。Excel を編集し、AI に config.yml へ反映してもらう運用(プラグインは Excel を読まない。config.yml が正本)。各取引シートの 2 行目が config.yml のキー名。13 職業すべて config.yml に入っている。`docs/gen_trades_xlsx.py` は config.yml から Excel を作り直すスクリプト。
@@ -228,6 +236,7 @@ VillagerKeeper/
     GossipSettings.java         評判の設定(伝播・経験値の倍率)
     GossipSpreader.java         評判を半径内の村人に伝える
     Rep.java                    村人の評判の読み書き
+    JobsBridge.java             Jobs Reborn との連携(評判で取引報酬を増減・Jobs レベルのボーナス)
     VillagerState.java          村人 1 体の状態(保存と復元)
     VillagerStore.java          villagers.yml への登録・復活待ちの保存
     RespawnManager.java         死亡・変身イベントとリスポーン

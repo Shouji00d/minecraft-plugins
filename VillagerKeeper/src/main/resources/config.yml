@@ -2123,6 +2123,8 @@ leveling:
 #    villager は村人が得る経験値(上の leveling のレベルアップの速さ)、
 #    player はプレイヤーが得る経験値オーブです。小数は確率で丸めるので、平均すると倍率どおりです。
 #
+#  jobs: Jobs Reborn との連携(評判で Jobs の取引報酬を増減・Jobs レベルで取引の経験値にボーナス)
+#
 #  /vk info で、見ている村人からの評判・今の倍率・レベルの進み具合を確認できます。
 # ---------------------------------------------------------------------
 gossip:
@@ -2148,6 +2150,30 @@ gossip:
       good: 3.0
       neutral: 1.0
       bad: 0.5
+
+  # Jobs Reborn との連携(Jobs が入っていなければ何もしません)
+  jobs:
+    enabled: true
+    # 村人との取引(Jobs の VTrade)で Jobs が払う報酬に、その村人からの評判の倍率を掛けます。
+    # 評判 0 で neutral、良い状態で good、悪い状態で bad(その間は直線。上の reputation と同じ)。
+    multiplier:
+      good: 1.5
+      neutral: 1.0
+      bad: 0.5
+    apply:            # どの報酬に掛けるか
+      money: true
+      exp: true       # Jobs の職業経験値
+      points: true
+    # Jobs の職業 job のレベルが高いほど、取引で得る経験値を増やします(評判の倍率に掛け算)。
+    #   倍率 = 1 + per-level × Jobs レベル(max まで)
+    #   例: player-per-level 0.02 で Jobs レベル 50 なら、プレイヤーの経験値は ×2.0
+    # job が空("")なら使いません。Jobs の jobConfig.yml の職業名を書いてください。
+    level-bonus:
+      job: ""
+      villager-per-level: 0.01
+      villager-max: 2.0
+      player-per-level: 0.02
+      player-max: 3.0
 
 # ---------------------------------------------------------------------
 #  お酒の買い取り(Brewery・BreweryX・TheBrewingProject が必要)

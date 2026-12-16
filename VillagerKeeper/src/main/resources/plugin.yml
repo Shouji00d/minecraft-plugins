@@ -4,7 +4,7 @@ main: com.example.villagerkeeper.VillagerKeeperPlugin
 api-version: '1.21'
 description: 村人の取引を設定で差し替え、プレイヤー以外の原因で死んだ村人を復活させます
 # MythicMobs・Brewery のアイテムを取引に使うため、それらより後に読み込む(無くても動く)
-softdepend: [MythicMobs, Brewery, BreweryX, TheBrewingProject]
+softdepend: [MythicMobs, Brewery, BreweryX, TheBrewingProject, Jobs]
 commands:
   villagerkeeper:
     description: VillagerKeeper の管理コマンド
