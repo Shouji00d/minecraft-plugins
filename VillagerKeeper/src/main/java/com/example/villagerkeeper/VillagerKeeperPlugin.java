@@ -12,6 +12,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     private VillagerStore store;
     private BrewSupport brewSupport;
     private BrewBuyManager brewBuyManager;
+    private LevelManager levelManager;
 
     @Override
     public void onEnable() {
@@ -29,6 +30,9 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         tradeManager = new TradeManager(this);
         tradeManager.load();
 
+        levelManager = new LevelManager(this);
+        levelManager.load();
+
         store = new VillagerStore(this);
         store.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
@@ -38,6 +42,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
         getServer().getPluginManager().registerEvents(respawnManager, this);
+        getServer().getPluginManager().registerEvents(levelManager, this);
 
         PluginCommand cmd = getCommand("villagerkeeper");
         if (cmd != null) {
@@ -69,6 +74,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         npcFilter.load();
         brewBuyManager.load();
         tradeManager.load();
+        levelManager.load();
         respawnManager.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
     }
