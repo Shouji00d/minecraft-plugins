@@ -43,6 +43,8 @@ final class TradeManager {
     final NamespacedKey keyQuality;
     /** 探検家の地図(explorer-map)の取引ごとの地図 "1:id=<base64>"(選ばれたときに作り、引き直すまで変えない) */
     final NamespacedKey keyMaps;
+    /** 村人の本当の経験値(LevelManager。リスポーンで引き継ぐためにここでも持つ) */
+    final NamespacedKey keyVillagerXp;
 
     private boolean enabled;
     private int defaultPick;
@@ -66,10 +68,11 @@ final class TradeManager {
         this.keyRendered = new NamespacedKey(plugin, "trade_rendered");
         this.keyQuality = new NamespacedKey(plugin, "trade_quality");
         this.keyMaps = new NamespacedKey(plugin, "trade_maps");
+        this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
     }
 
     List<NamespacedKey> pdcKeys() {
-        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps);
+        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp);
     }
 
     // ------------------------------------------------------------------ config
@@ -219,6 +222,7 @@ final class TradeManager {
         pdc.remove(keyRendered);
         pdc.remove(keyQuality);
         pdc.remove(keyMaps);
+        pdc.remove(keyVillagerXp);
     }
 
     /**

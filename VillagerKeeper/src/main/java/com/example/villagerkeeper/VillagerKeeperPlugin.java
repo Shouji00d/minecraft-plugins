@@ -12,6 +12,9 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     private VillagerStore store;
     private BrewSupport brewSupport;
     private BrewBuyManager brewBuyManager;
+    private LevelManager levelManager;
+    private GossipSettings gossip;
+    private JobsBridge jobs;
 
     @Override
     public void onEnable() {
@@ -29,6 +32,15 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         tradeManager = new TradeManager(this);
         tradeManager.load();
 
+        // 評判の伝播・評判による経験値の倍率(もとは VillagerGossip)と、レベルアップに必要な経験値
+        gossip = new GossipSettings(this);
+        gossip.load();
+        jobs = new JobsBridge(this);
+        jobs.load();
+        GossipSpreader spreader = new GossipSpreader(this, gossip);
+        levelManager = new LevelManager(this, gossip, spreader);
+        levelManager.load();
+
         store = new VillagerStore(this);
         store.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
@@ -38,6 +50,18 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
         getServer().getPluginManager().registerEvents(respawnManager, this);
+        getServer().getPluginManager().registerEvents(levelManager, this);
+        getServer().getPluginManager().registerEvents(spreader, this);
+        levelManager.start();
+        // Jobs は VillagerKeeper より後に有効になることがあるので、起動が終わってから連携する
+        getServer().getScheduler().runTask(this, () -> {
+            jobs.register();
+            getLogger().info("Jobs: " + jobs.describe());
+        });
+        if (getServer().getPluginManager().getPlugin("VillagerGossip") != null) {
+            getLogger().warning("VillagerGossip が入っています。評判の伝播と経験値の倍率は VillagerKeeper に統合したので、"
+                    + "二重にかからないよう plugins フォルダから VillagerGossip を外してください");
+        }
 
         PluginCommand cmd = getCommand("villagerkeeper");
         if (cmd != null) {
@@ -69,6 +93,9 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         npcFilter.load();
         brewBuyManager.load();
         tradeManager.load();
+        gossip.load();
+        jobs.load();
+        levelManager.load();
         respawnManager.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
     }
@@ -77,6 +104,18 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     void saveState(Villager villager) {
         if (villager.isTrading()) return;
         store.put(villager, VillagerState.capture(villager, tradeManager.pdcKeys()));
+    }
+
+    LevelManager levels() {
+        return levelManager;
+    }
+
+    JobsBridge jobs() {
+        return jobs;
+    }
+
+    GossipSettings gossip() {
+        return gossip;
     }
 
     TradeManager trades() {
