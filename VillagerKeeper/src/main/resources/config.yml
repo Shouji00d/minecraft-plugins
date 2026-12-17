@@ -1681,7 +1681,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 矢師: バニラと同じ取引 + レベル 2 に原木の買い取りを 1 枠(ランダム)。バニラの効果付きの矢(Lv5)は入れていません
+    # 矢師: バニラと同じ取引 + レベル 2 に原木の買い取りを 1 枠、レベル 3 にキノコ類の買い取りと販売を 1 枠ずつ(ランダム)。バニラの効果付きの矢(Lv5)は入れていません
     fletcher:
       1:
         trades:
@@ -1772,75 +1772,18 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+      # レベル 3: バニラの 2 つ(always) + キノコ類の買い取り(プレイヤーが売る)から 1 つ
+      #           + キノコ類の販売(プレイヤーが買う)から 1 つ。Brewery の材料。slot で「買い取り 1・販売 1」になる
       3:
+        pick: 4
         trades:
           - buy: [STRING:14]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            always: true
           - buy: [EMERALD:3]
             sell: CROSSBOW:1
-            max-uses: 12
-            xp: 10
-      4:
-        trades:
-          - buy: [FEATHER:24]
-            sell: EMERALD:1
-            max-uses: 16
-            xp: 30
-          - price: 2
-            sell: BOW:1
-            random-enchant: 5-19
-            max-uses: 3
-            xp: 15
-            price-multiplier: 0.2
-      5:
-        trades:
-          - buy: [TRIPWIRE_HOOK:8]
-            sell: EMERALD:1
-            max-uses: 12
-            xp: 30
-          - price: 3
-            sell: CROSSBOW:1
-            random-enchant: 5-19
-            max-uses: 3
-            xp: 15
-            price-multiplier: 0.2
-
-    # 聖職者: バニラと同じ取引 + レベル 3 に Brewery の材料になるキノコ類の買い取りと販売を 1 枠ずつ(ランダム)
-    cleric:
-      1:
-        trades:
-          - buy: [ROTTEN_FLESH:32]
-            sell: EMERALD:1
-            max-uses: 16
-            xp: 2
-          - buy: [EMERALD:1]
-            sell: REDSTONE:2
-            max-uses: 12
-            xp: 1
-      2:
-        trades:
-          - buy: [GOLD_INGOT:3]
-            sell: EMERALD:1
-            max-uses: 12
-            xp: 10
-          - buy: [EMERALD:1]
-            sell: LAPIS_LAZULI:1
-            max-uses: 12
-            xp: 5
-      # レベル 3: バニラの 2 つ(always) + キノコ類の買い取り(プレイヤーが売る)から 1 つ
-      #           + キノコ類の販売(プレイヤーが買う)から 1 つ。slot で「買い取り 1・販売 1」になる
-      3:
-        pick: 4
-        trades:
-          - buy: [RABBIT_FOOT:2]
-            sell: EMERALD:1
-            max-uses: 12
-            xp: 20
-            always: true
-          - buy: [EMERALD:4]
-            sell: GLOWSTONE:1
             max-uses: 12
             xp: 10
             always: true
@@ -1892,6 +1835,63 @@ trades:
             max-uses: 12
             xp: 10
             slot: キノコ販売
+      4:
+        trades:
+          - buy: [FEATHER:24]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 30
+          - price: 2
+            sell: BOW:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+      5:
+        trades:
+          - buy: [TRIPWIRE_HOOK:8]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - price: 3
+            sell: CROSSBOW:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+
+    # 聖職者: バニラと同じ取引
+    cleric:
+      1:
+        trades:
+          - buy: [ROTTEN_FLESH:32]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+          - buy: [EMERALD:1]
+            sell: REDSTONE:2
+            max-uses: 12
+            xp: 1
+      2:
+        trades:
+          - buy: [GOLD_INGOT:3]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: LAPIS_LAZULI:1
+            max-uses: 12
+            xp: 5
+      3:
+        trades:
+          - buy: [RABBIT_FOOT:2]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          - buy: [EMERALD:4]
+            sell: GLOWSTONE:1
+            max-uses: 12
+            xp: 10
       4:
         trades:
           - buy: [TURTLE_SCUTE:4]
