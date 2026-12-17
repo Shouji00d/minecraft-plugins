@@ -18,7 +18,11 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.inventory.TradeSelectEvent;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.MerchantInventory;
@@ -222,6 +226,19 @@ final class TradeListener implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (trader.isValid() && !plugin.npcs().isExternalNpc(trader)) trades.addWanderingTrades(trader);
         });
+    }
+
+    /** 村人・行商人から買ったスポーンエッグは、スポナー(試練のスポナーも)に使えなくする */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = false)
+    public void onUseEgg(PlayerInteractEvent event) {
+        if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
+        Block block = event.getClickedBlock();
+        if (block == null) return;
+        Material type = block.getType();
+        if (type != Material.SPAWNER && type != Material.TRIAL_SPAWNER) return;
+        if (!trades.isProtectedEgg(event.getItem())) return;
+        event.setCancelled(true);
+        event.getPlayer().sendMessage("§c取引で買ったスポーンエッグはスポナーには使えません");
     }
 
     private void queueRefresh(Villager villager) {

@@ -7,6 +7,7 @@ import org.bukkit.entity.WanderingTrader;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -60,6 +61,9 @@ final class TradeManager {
     private Map<String, String> professionHash = Collections.emptyMap();
     /** 行商人に足す取引の候補(trades.wandering-trader)。書いていなければ null */
     private Pool wanderingPool;
+    /** 村人・行商人が売るスポーンエッグに付ける目印。付いた卵はスポナーに使えない */
+    private final NamespacedKey keySoldEgg;
+    private boolean protectSpawners = true;
 
     /** sync 実行中の村人。この間に起きたバニラの取引生成イベントは取り消すだけにする */
     private final Set<UUID> applying = new HashSet<>();
@@ -72,6 +76,7 @@ final class TradeManager {
         this.keyQuality = new NamespacedKey(plugin, "trade_quality");
         this.keyMaps = new NamespacedKey(plugin, "trade_maps");
         this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
+        this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
@@ -87,6 +92,7 @@ final class TradeManager {
         enabled = plugin.getConfig().getBoolean("trades.enabled", true);
         defaultPick = Math.max(1, plugin.getConfig().getInt("trades.default-pick", 3));
         groupBonus = Math.max(0, plugin.getConfig().getDouble("trades.group-bonus", 4.0));
+        protectSpawners = plugin.getConfig().getBoolean("trades.protect-spawners", true);
 
         ItemResolver resolver = new ItemResolver(this::warn, plugin.brews());
         resolver.loadCustomItems(plugin.getConfig().getConfigurationSection("custom-items"));
@@ -138,6 +144,7 @@ final class TradeManager {
                         String where = profKey + "." + level + "[" + index + "]";
                         TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
                         if (offer == null) continue;
+                        markSoldEgg(offer);
                         String id = offer.id;
                         int n = 2;
                         while (offers.containsKey(id)) id = offer.id + "#" + (n++);
@@ -183,6 +190,7 @@ final class TradeManager {
             String where = "wandering-trader[" + index + "]";
             TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
             if (offer == null) continue;
+            markSoldEgg(offer);
             if (offer.isBuyBrew() || offer.explorerMap != null) {
                 warn(where + ": 行商人には buy-brew と explorer-map は使えません(この取引は無視します)");
                 continue;
@@ -195,6 +203,22 @@ final class TradeManager {
             if (rule != null) rules.put(id, rule);
         }
         return offers.isEmpty() ? null : new Pool(pick, offers, rules);
+    }
+
+    /** 売るスポーンエッグに目印を付ける(買ったあとも残る)。スポナーに使えないようにするため */
+    private void markSoldEgg(TradeOffer offer) {
+        if (offer.sell == null || !offer.sell.getType().name().endsWith("_SPAWN_EGG")) return;
+        ItemMeta meta = offer.sell.getItemMeta();
+        if (meta == null) return;
+        meta.getPersistentDataContainer().set(keySoldEgg, PersistentDataType.BYTE, (byte) 1);
+        offer.sell.setItemMeta(meta);
+    }
+
+    /** 村人・行商人から買ったスポーンエッグで、スポナーに使わせないものか */
+    boolean isProtectedEgg(ItemStack item) {
+        if (!protectSpawners || item == null || !item.getType().name().endsWith("_SPAWN_EGG")) return false;
+        ItemMeta meta = item.getItemMeta();
+        return meta != null && meta.getPersistentDataContainer().has(keySoldEgg, PersistentDataType.BYTE);
     }
 
     String describeWandering() {

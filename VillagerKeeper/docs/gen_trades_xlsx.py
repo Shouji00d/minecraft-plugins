@@ -95,15 +95,16 @@ t=cfg['trades']
 ws.append(["取引の差し替え","trades.enabled",t['enabled'],"false にすると全職業バニラ"])
 ws.append(["選ぶ数の既定値","trades.default-pick",t['default-pick'],"選ぶ数を書かなかったレベルで選ぶ数"])
 ws.append(["系統の倍率","trades.group-bonus",t['group-bonus'],"持っている系統の候補が何倍選ばれやすいか"])
+ws.append(["スポナー対策","trades.protect-spawners",t.get('protect-spawners',True),"村人・行商人から買ったスポーンエッグをスポナーに使えなくする"])
 for u in cfg['currency']['units']:
     ws.append(["通貨","currency.units",u['item'],f"価値 {u['value']}(エメラルド換算)"])
 for col,w in zip("ABCD",[16,22,24,50]): ws.column_dimensions[col].width=w
 # カスタムアイテム
 ws=wb.create_sheet("カスタムアイテム")
-cc=[("名前(custom:名前)","key",22),("素材","material",16),("表示名","name",26),("モデル","model",8),("説明文(複数は | 区切り)","lore",60)]
+cc=[("名前(custom:名前)","key",22),("素材","material",16),("表示名","name",26),("モデル","model",8),("説明文(複数は | 区切り)","lore",60),("頭のテクスチャ(Value)","texture",40)]
 setup(ws,cc)
 for k,v in cfg['custom-items'].items():
-    ws.append([k,v['material'],v['name'],v.get('model'),"|".join(v.get('lore',[]) or [])])
+    ws.append([k,v.get('material'),v.get('name'),v.get('model'),"|".join(v.get('lore',[]) or []),v.get('texture')])
 # 職業シート
 def row_from(lv,pick,t):
     buy=t.get('buy',[]) or []

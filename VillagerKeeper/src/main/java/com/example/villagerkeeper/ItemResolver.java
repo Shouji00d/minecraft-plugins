@@ -4,11 +4,17 @@ import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
+import com.destroystokyo.paper.profile.PlayerProfile;
+import com.destroystokyo.paper.profile.ProfileProperty;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.UUID;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -186,6 +192,12 @@ final class ItemResolver {
      *     model: 9                    (custom-model-data でも可)
      *     lore: ["§3..."]             (省略可)
      *
+     *   カスタムヘッド:
+     *     texture: "eyJ0ZXh0dXJlcyI6..."  頭配布サイトの「Value」。テクスチャの URL やハッシュだけでも可
+     *     (material は省略すると PLAYER_HEAD)
+     *   テクスチャはスキン画像の場所なので、バージョンが変わっても同じ値が使える。
+     *   同じテクスチャの頭は同じ UUID になるので、重ねられる。
+     *
      * 名前と説明文は、RecipeManager と同じく Bukkit の旧来の API(色コード付きの文字列)で付ける。
      * こうしておくと、作業台で作ったものと村人から買ったものが同じアイテムとして重なる。
      */
@@ -200,7 +212,8 @@ final class ItemResolver {
                 warner.warn(where + ": material・name・model を書いてください");
                 continue;
             }
-            String matName = c.getString("material", "");
+            String texture = c.getString("texture");
+            String matName = c.getString("material", texture != null ? "PLAYER_HEAD" : "");
             Material mat = Material.matchMaterial(matName);
             if (mat == null || mat.isAir() || !mat.isItem()) {
                 warner.warn(where + ": material \"" + matName + "\" が見つかりません");
@@ -221,10 +234,37 @@ final class ItemResolver {
                 }
                 List<String> lore = c.getStringList("lore");
                 if (!lore.isEmpty()) meta.setLore(lore.stream().map(ItemResolver::color).toList());
+                if (texture != null) {
+                    if (meta instanceof SkullMeta skull) {
+                        String value = textureValue(texture);
+                        PlayerProfile profile = Bukkit.createProfile(
+                                UUID.nameUUIDFromBytes(value.getBytes(StandardCharsets.UTF_8)), "VKHead");
+                        profile.setProperty(new ProfileProperty("textures", value));
+                        skull.setPlayerProfile(profile);
+                    } else {
+                        warner.warn(where + ": texture は material が PLAYER_HEAD のときだけ使えます");
+                    }
+                }
                 item.setItemMeta(meta);
             }
             customItems.put(key.toLowerCase(Locale.ROOT), item);
         }
+    }
+
+    /**
+     * texture の書き方を、プロフィールの textures の値(Base64)にそろえる。
+     *   Base64 の Value       → そのまま
+     *   http://textures.minecraft.net/texture/xxxx や xxxx(ハッシュ) → Value を組み立てる
+     */
+    static String textureValue(String texture) {
+        String t = texture.trim();
+        String hash = null;
+        int slash = t.lastIndexOf("/texture/");
+        if (slash >= 0) hash = t.substring(slash + "/texture/".length());
+        else if (t.matches("[0-9a-fA-F]{32,}")) hash = t;
+        if (hash == null) return t;
+        String json = "{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + hash + "\"}}}";
+        return Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
     }
 
     int customItemCount() {
