@@ -102,6 +102,23 @@ trades:
 - バニラの製図家と同じく、取引が選ばれたときに村人の場所から一番近い未探索の構造物を探し(既定 100 チャンク)、印付きの地図を作る。見つからなければその取引は選ばない
 - 地図は村人の PDC(villagerkeeper:trade_maps)に保存し、取引を引き直すまで同じ地図を売る。地図の描画と印は Bukkit#createExplorerMap に任せる
 
+## 行商人
+
+```yaml
+trades:
+  wandering-trader:
+    pick: 2            # 足す数(省略時は default-pick)
+    trades:
+      - buy: [EMERALD:5]
+        sell: JUNGLE_SAPLING:1
+```
+
+- 行商人がスポーンしたとき(自然・スポーンエッグ・コマンド)、バニラの取引はそのままに、候補から `pick` 個を選んで後ろに足す
+- 村人と違って登録・保存はしない。選ばれた取引はその行商人が消えるまでのもので、復活もしない
+- `/vk reload` で設定を変えても、すでにいる行商人の取引は変わらない(次にスポーンした行商人から)
+- 書き方は職業の 1 レベル分と同じ。`weight`・`always`・`slot`・`random-enchant`・`sell-brew` も使える。`buy-brew` と `explorer-map` は村人専用なので使えない
+- 同梱の config.yml は `trades: []`(何も足さない)
+
 ## カスタムアイテム
 
 ```yaml

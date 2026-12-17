@@ -2191,6 +2191,26 @@ trades:
             max-uses: 12
             xp: 30
 
+  # 行商人(wandering trader): スポーンしたときに、バニラの取引の後ろにここの候補から pick 個を足します。
+  #   書き方は職業の 1 レベル分と同じです(pick・trades、weight・always・slot も使えます)。
+  #   村人と違って登録・保存はしません。選ばれた取引はその行商人が消えるまでのもので、
+  #   /vk reload で設定を変えても、すでにいる行商人の取引は変わりません(次にスポーンした行商人から)。
+  #   buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は行商人には使えません。
+  #   trades が空なら何もしません(バニラのまま)。
+  #   例:
+  #   wandering-trader:
+  #     pick: 2
+  #     trades:
+  #       - buy: [EMERALD:5]
+  #         sell: JUNGLE_SAPLING:1
+  #       - buy: [EMERALD:3]
+  #         sell: CHERRY_SAPLING:1
+  #         slot: 苗木
+  wandering-trader:
+    enabled: true
+    pick: 2
+    trades: []
+
 # ---------------------------------------------------------------------
 #  村人のレベルアップに必要な経験値
 #  村人は取引するたびに、その取引の xp(省略時 2)だけ経験値を得て、下の値に届くと

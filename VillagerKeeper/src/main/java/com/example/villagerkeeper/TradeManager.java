@@ -3,6 +3,7 @@ package com.example.villagerkeeper;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Villager;
+import org.bukkit.entity.WanderingTrader;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
@@ -57,6 +58,8 @@ final class TradeManager {
     private Map<String, TreeMap<Integer, Pool>> byProfession = Collections.emptyMap();
     /** 職業キー → 設定内容のハッシュ */
     private Map<String, String> professionHash = Collections.emptyMap();
+    /** 行商人に足す取引の候補(trades.wandering-trader)。書いていなければ null */
+    private Pool wanderingPool;
 
     /** sync 実行中の村人。この間に起きたバニラの取引生成イベントは取り消すだけにする */
     private final Set<UUID> applying = new HashSet<>();
@@ -155,8 +158,85 @@ final class TradeManager {
         }
         byProfession = profs;
         professionHash = hashes;
+        wanderingPool = loadWandering(resolver, brewQuality);
+        if (wanderingPool != null) {
+            plugin.getLogger().info("行商人に足す取引: 候補 " + wanderingPool.offers.size() + " 個から "
+                    + Math.min(wanderingPool.pick, wanderingPool.offers.size()) + " 個");
+        }
         externalFailures = resolver.externalFailures();
         plugin.getLogger().info("取引を差し替える職業: " + describe());
+    }
+
+    /**
+     * trades.wandering-trader を読む。書き方は職業の 1 レベル分と同じ(pick と trades)。
+     * buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は村人専用なので使えない。
+     */
+    private Pool loadWandering(ItemResolver resolver, int brewQuality) {
+        ConfigurationSection sec = plugin.getConfig().getConfigurationSection("trades.wandering-trader");
+        if (sec == null || !sec.getBoolean("enabled", true)) return null;
+        int pick = Math.max(1, sec.getInt("pick", defaultPick));
+        LinkedHashMap<String, TradeOffer> offers = new LinkedHashMap<>();
+        Map<String, PickRule> rules = new HashMap<>();
+        int index = 0;
+        for (Map<?, ?> raw : sec.getMapList("trades")) {
+            index++;
+            String where = "wandering-trader[" + index + "]";
+            TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
+            if (offer == null) continue;
+            if (offer.isBuyBrew() || offer.explorerMap != null) {
+                warn(where + ": 行商人には buy-brew と explorer-map は使えません(この取引は無視します)");
+                continue;
+            }
+            String id = offer.id;
+            int n = 2;
+            while (offers.containsKey(id)) id = offer.id + "#" + (n++);
+            offers.put(id, offer.withId(id));
+            PickRule rule = PickRule.parse(raw, where, this::warn);
+            if (rule != null) rules.put(id, rule);
+        }
+        return offers.isEmpty() ? null : new Pool(pick, offers, rules);
+    }
+
+    String describeWandering() {
+        if (!enabled || wanderingPool == null) return "(なし)";
+        return "候補 " + wanderingPool.offers.size() + " 個から " + Math.min(wanderingPool.pick, wanderingPool.offers.size()) + " 個";
+    }
+
+    /**
+     * 行商人がスポーンしたとき: バニラの取引はそのままに、候補から選んだ取引を後ろに足す。
+     * 村人と違って登録・保存はしない(選んだ取引はその行商人が消えるまでのもの)。
+     */
+    void addWanderingTrades(WanderingTrader trader) {
+        Pool pool = wanderingPool;
+        if (!enabled || pool == null) return;
+        int target = Math.min(pool.pick, pool.offers.size());
+        List<String> remaining = new ArrayList<>(pool.offers.keySet());
+        Set<String> held = new HashSet<>();
+        Set<String> slots = new HashSet<>();
+        List<MerchantRecipe> added = new ArrayList<>();
+        while (added.size() < target) {
+            String next = pickWeighted(pool, remaining, held, slots);
+            if (next == null) break;
+            remaining.remove(next);
+            PickRule rule = pool.rules.get(next);
+            if (rule != null) {
+                held.addAll(rule.groups);
+                if (rule.slot != null) slots.add(rule.slot);
+            }
+            TradeOffer o = pool.offers.get(next);
+            ThreadLocalRandom rnd = ThreadLocalRandom.current();
+            if (o.isSellBrew()) {
+                int q = o.qualityMin + rnd.nextInt(o.qualityMax - o.qualityMin + 1);
+                added.add(sellBrewRecipe(o, q, createBrew(o, q)));
+            } else {
+                added.add(rolled(o, o.randomEnchant != null ? rnd.nextInt(Integer.MAX_VALUE) : null).toRecipe());
+            }
+        }
+        if (added.isEmpty()) return;
+        // getRecipes() で、まだ作られていなければバニラの取引が作られる
+        List<MerchantRecipe> recipes = new ArrayList<>(trader.getRecipes());
+        recipes.addAll(added);
+        trader.setRecipes(recipes);
     }
 
     /** MythicMobs・Brewery のアイテムを作れなかったものがあったか(起動直後はレシピの読み込みが遅れることがある) */

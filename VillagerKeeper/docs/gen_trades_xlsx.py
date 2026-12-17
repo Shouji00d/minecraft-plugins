@@ -54,7 +54,7 @@ def setup(ws,title_cols):
 wb=Workbook(); info=wb.active; info.title="説明"
 lines=["VillagerKeeper 取引設定(Excel 管理用)","",
 "使い方: この Excel を編集 → AI に「この Excel に合わせて config.yml を直して」と頼む。プラグインはこの Excel を直接は読みません(config.yml が本体)。","",
-"シート:","  職業一覧 … 13 職業と、いま config.yml に入っているか","  全体設定 … 選ぶ数の既定値・系統の倍率・通貨","  カスタムアイテム … custom:名前 で使う RecipeManager などのアイテム","  農民〜石工 … 職業ごとの取引候補(1 行 = 1 候補)","",
+"シート:","  職業一覧 … 13 職業と、いま config.yml に入っているか","  全体設定 … 選ぶ数の既定値・系統の倍率・通貨","  カスタムアイテム … custom:名前 で使う RecipeManager などのアイテム","  農民〜石工 … 職業ごとの取引候補(1 行 = 1 候補)。行商人 … スポーン時にバニラの取引へ足す候補(レベル欄は空、選ぶ数は最初の行。保存はしない)","",
 "取引シートの書き方(1 行目が日本語の見出し、2 行目が config.yml のキー名):",
 "  レベル: 1〜5(1=見習い 2=熟練者 3=ベテラン 4=専門家 5=達人)",
 "  選ぶ数: そのレベルで選ぶ取引の数。レベルの最初の行にだけ書く。空なら全体設定の既定値(3)",
@@ -138,4 +138,8 @@ for k,jp in PROFS:
             c.fill=PatternFill("solid",fgColor=lvfill[lv%2]); c.border=Border(bottom=thin)
     dv=DataValidation(type="whole",operator="between",formula1="1",formula2="5",allow_blank=True); ws.add_data_validation(dv); dv.add("A3:A500")
     dv2=DataValidation(type="list",formula1='"○"',allow_blank=True); ws.add_data_validation(dv2); dv2.add("W3:W500"); dv2.add("X3:X500"); dv2.add("M3:M500"); dv2.add("O3:O500"); dv2.add("P3:P500")
+# 行商人(trades.wandering-trader): スポーン時にバニラの取引へ足す候補。保存はしない
+ws=wb.create_sheet("行商人"); setup(ws,COLS)
+wt=(cfg['trades'].get('wandering-trader') or {})
+for i,t in enumerate(wt.get('trades') or []): ws.append(row_from(None,wt.get('pick') if i==0 else None,t))
 wb.save(out); print("ok",out)

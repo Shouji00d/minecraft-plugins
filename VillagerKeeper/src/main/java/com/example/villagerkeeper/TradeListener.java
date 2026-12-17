@@ -5,9 +5,11 @@ import org.bukkit.entity.AbstractVillager;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
+import org.bukkit.entity.WanderingTrader;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.VillagerAcquireTradeEvent;
 import org.bukkit.event.entity.VillagerCareerChangeEvent;
 import org.bukkit.event.entity.VillagerReplenishTradeEvent;
@@ -209,6 +211,17 @@ final class TradeListener implements Listener {
         if (plugin.store().isRegistered(villager.getUniqueId())) {
             queueRefresh(villager);   // 補充はイベントの後に反映されるので、次の tick に読む
         }
+    }
+
+    // ------------------------------------------------------------------ 行商人
+
+    /** 行商人がスポーンしたとき: 次の tick に、設定の取引をバニラの取引の後ろに足す(保存はしない) */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSpawn(CreatureSpawnEvent event) {
+        if (!(event.getEntity() instanceof WanderingTrader trader) || plugin.npcs().isExternalNpc(trader)) return;
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (trader.isValid() && !plugin.npcs().isExternalNpc(trader)) trades.addWanderingTrades(trader);
+        });
     }
 
     private void queueRefresh(Villager villager) {
