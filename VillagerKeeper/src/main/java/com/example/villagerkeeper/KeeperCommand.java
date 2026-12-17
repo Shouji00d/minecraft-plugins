@@ -35,6 +35,7 @@ final class KeeperCommand implements CommandExecutor {
             }
             case "status" -> {
                 sender.sendMessage("[VillagerKeeper] 取引を差し替える職業: " + plugin.trades().describe());
+                sender.sendMessage("[VillagerKeeper] 行商人に足す取引: " + plugin.trades().describeWandering());
                 sender.sendMessage("[VillagerKeeper] 通貨(エメラルド換算): " + plugin.trades().describeCurrency());
                 sender.sendMessage("[VillagerKeeper] お酒の販売: " + plugin.trades().describeBrewSells()
                         + "(" + plugin.brewBuy().describeSell() + ")");

@@ -34,6 +34,18 @@ currency:
 #  名前・モデル・説明文が RecipeManager の完成品とぴったり同じなら、作業台で作ったものと
 #  村人から買ったものが同じアイテムとして重なります(1 文字でも違うと重なりません)。
 #  下は RecipeManager の recipes/1_Craft_Foods.txt から写したものです。
+#
+#  カスタムヘッド(プレイヤーの頭に好きなテクスチャ):
+#    texture:  頭配布サイト(minecraft-heads.com など)の「Value」の文字列。
+#              http://textures.minecraft.net/texture/〜 の URL や、その最後のハッシュだけでも可。
+#              material は省略すると PLAYER_HEAD。name・lore も付けられます。
+#    Value はスキン画像の場所を表すだけなので、バージョンが上がっても同じ値が使えます
+#    (変わるのはコマンドやアイテムデータの書き方のほうで、それには頼りません)。
+#    例:
+#    地球儀の頭:
+#      texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUv..."
+#      name: "&f地球儀"
+#    → 取引には "custom:地球儀の頭:1" で使えます
 # ---------------------------------------------------------------------
 custom-items:
   玉子サンド:
@@ -278,6 +290,10 @@ trades:
   # group-bonus を 1 にすると、系統は選ばれやすさに影響しません(follow-only だけ効く)。
   group-bonus: 4
 
+  # 村人・行商人から買ったスポーンエッグを、スポナー(試練のスポナーも)に使えなくする
+  # (卵で湧くモブを変えてトラップにするのを防ぐ)。普通に使ってモブを出すのはできます
+  protect-spawners: true
+
   # ここに書いた職業だけ、取引をこの候補から選びます。
   # 書いていない職業はバニラの取引のままです。
   # 職業を書いた場合、書いていないレベルでは取引は増えません(レベル 1〜5 すべて書くのがおすすめ)。
@@ -312,6 +328,10 @@ trades:
   #   group:             取引の系統(省略可)。上の group-bonus を参照
   #   weight:            選ばれやすさ                       省略時 1
   #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
+  #   always:            true なら必ず選ばれる(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
+  #                      例: pick: 3 で always を 2 つ書くと「決まった 2 つ + ランダムに 1 つ」
+  #   slot:              枠の名前(省略可)。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
+  #                      例: pick: 4 で always 2 つ + slot「売り」5 つ + slot「買い」5 つ → 決まった 2 つ + 売り 1 + 買い 1
   #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
   #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
   #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
@@ -1677,7 +1697,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 矢師: バニラと同じ取引。バニラの効果付きの矢(Lv5)は入れていません
+    # 矢師: バニラと同じ取引 + レベル 2 に原木の買い取りを 1 枠、レベル 3 にキノコ類の買い取りと販売を 1 枠ずつ(ランダム)。バニラの効果付きの矢(Lv5)は入れていません
     fletcher:
       1:
         trades:
@@ -1693,26 +1713,144 @@ trades:
             sell: FLINT:10
             max-uses: 12
             xp: 1
+      # レベル 2: バニラの 2 つ(always で必ず出る) + 原木の買い取りから 1 つをランダム
+      #   原木の個数は、苗木の手に入りやすさと育てやすさ・切りやすさで決めています
       2:
+        pick: 3
         trades:
           - buy: [FLINT:26]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+            always: true
           - buy: [EMERALD:2]
             sell: BOW:1
             max-uses: 12
             xp: 5
+            always: true
+          # オークの原木: 大きく育つと回収が大変
+          - buy: [OAK_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # サクラの原木: 大きく育つと回収が大変
+          - buy: [CHERRY_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ポプラの原木: 大きく育つと回収が大変(26.3 以降のサーバーのみ。古いサーバーでは警告が出てこの候補は無視されます)
+          - buy: [POPLAR_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # トウヒの原木: 量が多くて集めやすい
+          - buy: [SPRUCE_LOG:22]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # シラカバの原木: 高さが一定で楽
+          - buy: [BIRCH_LOG:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ダークオークの原木: 苗木 4 本(2×2)が必要
+          - buy: [DARK_OAK_LOG:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ペールオークの原木: 苗木 4 本(2×2)が必要
+          - buy: [PALE_OAK_LOG:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 真紅の幹: ネザーの土壌(真紅のナイリウム)が必要
+          - buy: [CRIMSON_STEM:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 歪んだ幹: ネザーの土壌(歪んだナイリウム)が必要
+          - buy: [WARPED_STEM:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # アカシアの原木: 斜めに生えて回収が大変
+          - buy: [ACACIA_LOG:13]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # マングローブの原木: 斜めに生える上に根が張る
+          - buy: [MANGROVE_LOG:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ジャングルの原木: 苗木が希少
+          - buy: [JUNGLE_LOG:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+      # レベル 3: バニラの 2 つ(always) + キノコ類の買い取り(プレイヤーが売る)から 1 つ
+      #           + キノコ類の販売(プレイヤーが買う)から 1 つ。Brewery の材料。slot で「買い取り 1・販売 1」になる
       3:
+        pick: 4
         trades:
           - buy: [STRING:14]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            always: true
           - buy: [EMERALD:3]
             sell: CROSSBOW:1
             max-uses: 12
             xp: 10
+            always: true
+          # 買い取り: 茶色のキノコ
+          - buy: [BROWN_MUSHROOM:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: 赤色のキノコ
+          - buy: [RED_MUSHROOM:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: 真紅のキノコ
+          - buy: [CRIMSON_FUNGUS:4]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: 歪んだキノコ
+          - buy: [WARPED_FUNGUS:4]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 販売: 茶色のキノコ
+          - buy: [EMERALD:8]
+            sell: BROWN_MUSHROOM:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: 赤色のキノコ
+          - buy: [EMERALD:8]
+            sell: RED_MUSHROOM:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: 真紅のキノコ
+          - buy: [EMERALD:13]
+            sell: CRIMSON_FUNGUS:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: 歪んだキノコ
+          - buy: [EMERALD:13]
+            sell: WARPED_FUNGUS:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
       4:
         trades:
           - buy: [FEATHER:24]
@@ -2068,6 +2206,244 @@ trades:
             sell: QUARTZ_BLOCK:1
             max-uses: 12
             xp: 30
+
+  # 行商人(wandering trader): スポーンしたときに、バニラの取引の後ろにここの候補から pick 個を足します。
+  #   書き方は職業の 1 レベル分と同じです(pick・trades、weight・always・slot も使えます)。
+  #   村人と違って登録・保存はしません。選ばれた取引はその行商人が消えるまでのもので、
+  #   /vk reload で設定を変えても、すでにいる行商人の取引は変わりません(次にスポーンした行商人から)。
+  #   buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は行商人には使えません。
+  #   trades が空なら何もしません(バニラのまま)。
+  #   例:
+  #   wandering-trader:
+  #     pick: 2
+  #     trades:
+  #       - buy: [EMERALD:5]
+  #         sell: JUNGLE_SAPLING:1
+  #       - buy: [EMERALD:3]
+  #         sell: CHERRY_SAPLING:1
+  #         slot: 苗木
+  wandering-trader:
+    enabled: true
+    # 明かり・レア・卵・旅の品の 4 つの枠(slot)から 1 つずつ。使わない候補は消すか、枠ごと消せば pick も減らしてください
+    pick: 4
+    trades:
+      # ---- 明かり枠 ----
+      # 真珠色のフロッグライト
+      - price: 5
+        sell: PEARLESCENT_FROGLIGHT:4
+        max-uses: 8
+        slot: 明かり
+      # 黄土色のフロッグライト
+      - price: 5
+        sell: OCHRE_FROGLIGHT:4
+        max-uses: 8
+        slot: 明かり
+      # 新緑色のフロッグライト
+      - price: 5
+        sell: VERDANT_FROGLIGHT:4
+        max-uses: 8
+        slot: 明かり
+      # シーランタン
+      - price: 4
+        sell: SEA_LANTERN:4
+        max-uses: 8
+        slot: 明かり
+      # ---- レア枠(バニラでは誰も売っていないもの) ----
+      # スニッファーの卵
+      - price: 24
+        sell: SNIFFER_EGG:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: ワイルドのトリム
+      - price: 20
+        sell: WILD_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: コーストのトリム
+      - price: 20
+        sell: COAST_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: デューンのトリム
+      - price: 20
+        sell: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: ヴェックスのトリム
+      - price: 24
+        sell: VEX_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: タイドのトリム
+      - price: 24
+        sell: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: スナウトのトリム
+      - price: 24
+        sell: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: リブのトリム
+      - price: 24
+        sell: RIB_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+      # 鍛冶型: アイのトリム
+      - price: 32
+        sell: EYE_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+        weight: 0.5
+      # 鍛冶型: サイレンスのトリム
+      - price: 40
+        sell: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE:1
+        max-uses: 1
+        slot: レア
+        weight: 0.3
+      # 旗の模様: フロー
+      - price: 12
+        sell: FLOW_BANNER_PATTERN:1
+        max-uses: 1
+        slot: レア
+      # 旗の模様: ガスター
+      - price: 12
+        sell: GUSTER_BANNER_PATTERN:1
+        max-uses: 1
+        slot: レア
+      # 土器の欠片: 射手
+      - price: 3
+        sell: ARCHER_POTTERY_SHERD:1
+        max-uses: 3
+        slot: レア
+      # 土器の欠片: 宝物
+      - price: 3
+        sell: PRIZE_POTTERY_SHERD:1
+        max-uses: 3
+        slot: レア
+      # 土器の欠片: ハート
+      - price: 3
+        sell: HEART_POTTERY_SHERD:1
+        max-uses: 3
+        slot: レア
+      # 土器の欠片: ドクロ
+      - price: 3
+        sell: SKULL_POTTERY_SHERD:1
+        max-uses: 3
+        slot: レア
+      # レコード: pigstep
+      - price: 16
+        sell: MUSIC_DISC_PIGSTEP:1
+        max-uses: 1
+        slot: レア
+      # レコード: otherside
+      - price: 16
+        sell: MUSIC_DISC_OTHERSIDE:1
+        max-uses: 1
+        slot: レア
+      # レコード: relic
+      - price: 16
+        sell: MUSIC_DISC_RELIC:1
+        max-uses: 1
+        slot: レア
+      # レコード: creator
+      - price: 16
+        sell: MUSIC_DISC_CREATOR:1
+        max-uses: 1
+        slot: レア
+      # 試練の鍵
+      - price: 8
+        sell: TRIAL_KEY:1
+        max-uses: 3
+        slot: レア
+      # ---- 卵枠(敵対しないモブのスポーンエッグ。スポナーには使えない) ----
+      # アレイ
+      - price: 24
+        sell: ALLAY_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # ハッピーガスト(1.21.6 以降)
+      - price: 20
+        sell: HAPPY_GHAST_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # ウーパールーパー
+      - price: 12
+        sell: AXOLOTL_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # キツネ
+      - price: 10
+        sell: FOX_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # パンダ
+      - price: 10
+        sell: PANDA_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # アルマジロ
+      - price: 10
+        sell: ARMADILLO_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # ラクダ
+      - price: 10
+        sell: CAMEL_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # カエル
+      - price: 8
+        sell: FROG_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # オウム
+      - price: 10
+        sell: PARROT_SPAWN_EGG:1
+        max-uses: 1
+        slot: 卵
+      # ---- 旅の品枠(カスタムアイテム・お酒。村人の上位品を少し高めに) ----
+      # food_magic_cake(農民の上位品 27 の 1.5 倍)
+      - price: 40
+        sell: "mm:food_magic_cake:1"
+        max-uses: 2
+        slot: 旅の品
+      # food_magic_rabbit_stew_salad(農民の上位品)
+      - price: 40
+        sell: "mm:food_magic_rabbit_stew_salad:1"
+        max-uses: 2
+        slot: 旅の品
+      # food_magic_ration(肉屋の上位品 36 の 1.5 倍)
+      - price: 54
+        sell: "mm:food_magic_ration:2"
+        max-uses: 2
+        slot: 旅の品
+      # food_magic_rabbit_stew_hamburg(肉屋の上位品)
+      - price: 54
+        sell: "mm:food_magic_rabbit_stew_hamburg:1"
+        max-uses: 2
+        slot: 旅の品
+      # food_magic_nikuman(肉屋 18 の 1.5 倍)
+      - price: 27
+        sell: "mm:food_magic_nikuman:3"
+        max-uses: 3
+        slot: 旅の品
+      # food_dango(農民と同じ値段)
+      - price: 6
+        sell: "mm:food_dango:3"
+        max-uses: 4
+        slot: 旅の品
+      # food_gumi_apple(農民と同じ値段)
+      - price: 3
+        sell: "mm:food_gumi_apple:4"
+        max-uses: 4
+        slot: 旅の品
+      # 金の蜂蜜酒の高品質だけ(肉屋 45 の 1.5 倍)
+      - sell-brew: 金の蜂蜜酒
+        price: 68
+        quality: 8-10
+        max-uses: 2
+        slot: 旅の品
 
 # ---------------------------------------------------------------------
 #  村人のレベルアップに必要な経験値

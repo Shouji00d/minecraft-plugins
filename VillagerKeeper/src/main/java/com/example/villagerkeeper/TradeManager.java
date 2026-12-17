@@ -3,9 +3,11 @@ package com.example.villagerkeeper;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Villager;
+import org.bukkit.entity.WanderingTrader;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantInventory;
 import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -57,6 +59,11 @@ final class TradeManager {
     private Map<String, TreeMap<Integer, Pool>> byProfession = Collections.emptyMap();
     /** 職業キー → 設定内容のハッシュ */
     private Map<String, String> professionHash = Collections.emptyMap();
+    /** 行商人に足す取引の候補(trades.wandering-trader)。書いていなければ null */
+    private Pool wanderingPool;
+    /** 村人・行商人が売るスポーンエッグに付ける目印。付いた卵はスポナーに使えない */
+    private final NamespacedKey keySoldEgg;
+    private boolean protectSpawners = true;
 
     /** sync 実行中の村人。この間に起きたバニラの取引生成イベントは取り消すだけにする */
     private final Set<UUID> applying = new HashSet<>();
@@ -69,6 +76,7 @@ final class TradeManager {
         this.keyQuality = new NamespacedKey(plugin, "trade_quality");
         this.keyMaps = new NamespacedKey(plugin, "trade_maps");
         this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
+        this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
@@ -84,6 +92,7 @@ final class TradeManager {
         enabled = plugin.getConfig().getBoolean("trades.enabled", true);
         defaultPick = Math.max(1, plugin.getConfig().getInt("trades.default-pick", 3));
         groupBonus = Math.max(0, plugin.getConfig().getDouble("trades.group-bonus", 4.0));
+        protectSpawners = plugin.getConfig().getBoolean("trades.protect-spawners", true);
 
         ItemResolver resolver = new ItemResolver(this::warn, plugin.brews());
         resolver.loadCustomItems(plugin.getConfig().getConfigurationSection("custom-items"));
@@ -135,6 +144,7 @@ final class TradeManager {
                         String where = profKey + "." + level + "[" + index + "]";
                         TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
                         if (offer == null) continue;
+                        markSoldEgg(offer);
                         String id = offer.id;
                         int n = 2;
                         while (offers.containsKey(id)) id = offer.id + "#" + (n++);
@@ -155,8 +165,102 @@ final class TradeManager {
         }
         byProfession = profs;
         professionHash = hashes;
+        wanderingPool = loadWandering(resolver, brewQuality);
+        if (wanderingPool != null) {
+            plugin.getLogger().info("行商人に足す取引: 候補 " + wanderingPool.offers.size() + " 個から "
+                    + Math.min(wanderingPool.pick, wanderingPool.offers.size()) + " 個");
+        }
         externalFailures = resolver.externalFailures();
         plugin.getLogger().info("取引を差し替える職業: " + describe());
+    }
+
+    /**
+     * trades.wandering-trader を読む。書き方は職業の 1 レベル分と同じ(pick と trades)。
+     * buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は村人専用なので使えない。
+     */
+    private Pool loadWandering(ItemResolver resolver, int brewQuality) {
+        ConfigurationSection sec = plugin.getConfig().getConfigurationSection("trades.wandering-trader");
+        if (sec == null || !sec.getBoolean("enabled", true)) return null;
+        int pick = Math.max(1, sec.getInt("pick", defaultPick));
+        LinkedHashMap<String, TradeOffer> offers = new LinkedHashMap<>();
+        Map<String, PickRule> rules = new HashMap<>();
+        int index = 0;
+        for (Map<?, ?> raw : sec.getMapList("trades")) {
+            index++;
+            String where = "wandering-trader[" + index + "]";
+            TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
+            if (offer == null) continue;
+            markSoldEgg(offer);
+            if (offer.isBuyBrew() || offer.explorerMap != null) {
+                warn(where + ": 行商人には buy-brew と explorer-map は使えません(この取引は無視します)");
+                continue;
+            }
+            String id = offer.id;
+            int n = 2;
+            while (offers.containsKey(id)) id = offer.id + "#" + (n++);
+            offers.put(id, offer.withId(id));
+            PickRule rule = PickRule.parse(raw, where, this::warn);
+            if (rule != null) rules.put(id, rule);
+        }
+        return offers.isEmpty() ? null : new Pool(pick, offers, rules);
+    }
+
+    /** 売るスポーンエッグに目印を付ける(買ったあとも残る)。スポナーに使えないようにするため */
+    private void markSoldEgg(TradeOffer offer) {
+        if (offer.sell == null || !offer.sell.getType().name().endsWith("_SPAWN_EGG")) return;
+        ItemMeta meta = offer.sell.getItemMeta();
+        if (meta == null) return;
+        meta.getPersistentDataContainer().set(keySoldEgg, PersistentDataType.BYTE, (byte) 1);
+        offer.sell.setItemMeta(meta);
+    }
+
+    /** 村人・行商人から買ったスポーンエッグで、スポナーに使わせないものか */
+    boolean isProtectedEgg(ItemStack item) {
+        if (!protectSpawners || item == null || !item.getType().name().endsWith("_SPAWN_EGG")) return false;
+        ItemMeta meta = item.getItemMeta();
+        return meta != null && meta.getPersistentDataContainer().has(keySoldEgg, PersistentDataType.BYTE);
+    }
+
+    String describeWandering() {
+        if (!enabled || wanderingPool == null) return "(なし)";
+        return "候補 " + wanderingPool.offers.size() + " 個から " + Math.min(wanderingPool.pick, wanderingPool.offers.size()) + " 個";
+    }
+
+    /**
+     * 行商人がスポーンしたとき: バニラの取引はそのままに、候補から選んだ取引を後ろに足す。
+     * 村人と違って登録・保存はしない(選んだ取引はその行商人が消えるまでのもの)。
+     */
+    void addWanderingTrades(WanderingTrader trader) {
+        Pool pool = wanderingPool;
+        if (!enabled || pool == null) return;
+        int target = Math.min(pool.pick, pool.offers.size());
+        List<String> remaining = new ArrayList<>(pool.offers.keySet());
+        Set<String> held = new HashSet<>();
+        Set<String> slots = new HashSet<>();
+        List<MerchantRecipe> added = new ArrayList<>();
+        while (added.size() < target) {
+            String next = pickWeighted(pool, remaining, held, slots);
+            if (next == null) break;
+            remaining.remove(next);
+            PickRule rule = pool.rules.get(next);
+            if (rule != null) {
+                held.addAll(rule.groups);
+                if (rule.slot != null) slots.add(rule.slot);
+            }
+            TradeOffer o = pool.offers.get(next);
+            ThreadLocalRandom rnd = ThreadLocalRandom.current();
+            if (o.isSellBrew()) {
+                int q = o.qualityMin + rnd.nextInt(o.qualityMax - o.qualityMin + 1);
+                added.add(sellBrewRecipe(o, q, createBrew(o, q)));
+            } else {
+                added.add(rolled(o, o.randomEnchant != null ? rnd.nextInt(Integer.MAX_VALUE) : null).toRecipe());
+            }
+        }
+        if (added.isEmpty()) return;
+        // getRecipes() で、まだ作られていなければバニラの取引が作られる
+        List<MerchantRecipe> recipes = new ArrayList<>(trader.getRecipes());
+        recipes.addAll(added);
+        trader.setRecipes(recipes);
     }
 
     /** MythicMobs・Brewery のアイテムを作れなかったものがあったか(起動直後はレシピの読み込みが遅れることがある) */
@@ -274,8 +378,13 @@ final class TradeManager {
             remaining.removeAll(chosen);
             if (chosen.size() < target) {
                 Set<String> held = heldGroups(levels, picks, lv, chosen);
+                Set<String> slots = new HashSet<>();
+                for (String id : chosen) {
+                    PickRule r = pool.rules.get(id);
+                    if (r != null && r.slot != null) slots.add(r.slot);
+                }
                 while (chosen.size() < target) {
-                    String next = pickWeighted(pool, remaining, held);
+                    String next = pickWeighted(pool, remaining, held, slots);
                     if (next == null) break;
                     remaining.remove(next);
                     TradeOffer cand = pool.offers.get(next);
@@ -288,7 +397,10 @@ final class TradeManager {
                     }
                     chosen.add(next);
                     PickRule r = pool.rules.get(next);
-                    if (r != null) held.addAll(r.groups);
+                    if (r != null) {
+                        held.addAll(r.groups);
+                        if (r.slot != null) slots.add(r.slot);
+                    }
                 }
             }
             picks.put(lv, chosen);
@@ -416,9 +528,18 @@ final class TradeManager {
      * 残りの候補から 1 つを重み付きで選ぶ。
      *   重み = weight(省略時 1) × (すでに持っている系統なら group-bonus)
      *   follow-only の候補は、その系統をすでに持っているときだけ選ばれる
+     *   always の候補は、ランダムより先に必ず選ばれる(書いた順)
+     *   slot が同じ候補は、このレベルで 1 つまで(slots = すでに埋まった slot)
      * 選べる候補がなければ null。
      */
-    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held) {
+    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots) {
+        for (String id : remaining) {
+            PickRule r = pool.rules.get(id);
+            if (r == null || !r.always) continue;
+            if (r.slot != null && slots.contains(r.slot)) continue;
+            if (r.followOnly && !holdsAny(r, held)) continue;
+            return id;
+        }
         List<String> ids = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
         double total = 0;
@@ -426,8 +547,8 @@ final class TradeManager {
             PickRule r = pool.rules.get(id);
             double wgt = 1;
             if (r != null) {
-                boolean match = false;
-                for (String g : r.groups) if (held.contains(g)) { match = true; break; }
+                if (r.slot != null && slots.contains(r.slot)) continue;
+                boolean match = holdsAny(r, held);
                 if (r.followOnly && !match) continue;
                 wgt = r.weight * (match ? groupBonus : 1);
             }
@@ -443,6 +564,11 @@ final class TradeManager {
             if (x < 0) return ids.get(i);
         }
         return ids.get(ids.size() - 1);
+    }
+
+    private static boolean holdsAny(PickRule r, Set<String> held) {
+        for (String g : r.groups) if (held.contains(g)) return true;
+        return false;
     }
 
     // ------------------------------------------------------------------ ランダムなエンチャント
@@ -730,7 +856,7 @@ final class TradeManager {
     static final class Pool {
         final int pick;
         final LinkedHashMap<String, TradeOffer> offers;
-        /** 取引 ID → 選び方(group・weight・follow-only)。書いていない取引は入らない */
+        /** 取引 ID → 選び方(group・weight・follow-only・always・slot)。書いていない取引は入らない */
         final Map<String, PickRule> rules;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers) {
@@ -755,13 +881,17 @@ final class TradeManager {
      *   group:       系統の名前(1 つか、リスト)。同じ系統をすでに持っている村人ほど選ばれやすい
      *   weight:      選ばれやすさ(省略時 1)
      *   follow-only: true なら、その系統をすでに持っている村人にだけ出る(系統の「次の段階」)
+     *   always:      true なら、ランダムより先に必ず選ぶ(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
+     *   slot:        枠の名前。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
      */
-    record PickRule(Set<String> groups, double weight, boolean followOnly) {
+    record PickRule(Set<String> groups, double weight, boolean followOnly, boolean always, String slot) {
         static PickRule parse(Map<?, ?> raw, String where, Warner w) {
             Object g = raw.get("group");
             Object wt = raw.get("weight");
             Object fo = raw.get("follow-only");
-            if (g == null && wt == null && fo == null) return null;
+            Object al = raw.get("always");
+            Object sl = raw.get("slot");
+            if (g == null && wt == null && fo == null && al == null && sl == null) return null;
             Set<String> groups = new HashSet<>();
             if (g instanceof List<?> list) {
                 for (Object o : list) if (o != null) groups.add(o.toString().trim().toLowerCase(Locale.ROOT));
@@ -781,7 +911,10 @@ final class TradeManager {
             if (followOnly && groups.isEmpty()) {
                 w.warn(where + ": follow-only には group も書いてください(この取引は選ばれません)");
             }
-            return new PickRule(groups, Math.max(0, weight), followOnly);
+            boolean always = al != null && Boolean.parseBoolean(al.toString().trim());
+            String slot = sl == null ? null : sl.toString().trim().toLowerCase(Locale.ROOT);
+            if (slot != null && slot.isEmpty()) slot = null;
+            return new PickRule(groups, Math.max(0, weight), followOnly, always, slot);
         }
     }
 
