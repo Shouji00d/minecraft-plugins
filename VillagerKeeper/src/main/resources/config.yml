@@ -1868,12 +1868,6 @@ trades:
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
-          # 買い取り: ネザーウォート: 栽培が楽で農作物に近い
-          - buy: [NETHER_WART:12]
-            sell: EMERALD:1
-            max-uses: 16
-            xp: 20
-            slot: キノコ買い取り
           # 販売: 茶色のキノコ
           - buy: [EMERALD:8]
             sell: BROWN_MUSHROOM:1
@@ -1895,12 +1889,6 @@ trades:
           # 販売: 歪んだキノコ
           - buy: [EMERALD:13]
             sell: WARPED_FUNGUS:1
-            max-uses: 12
-            xp: 10
-            slot: キノコ販売
-          # 販売: ネザーウォート: わざと安め
-          - buy: [EMERALD:6]
-            sell: NETHER_WART:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
