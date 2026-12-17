@@ -416,9 +416,16 @@ final class TradeManager {
      * 残りの候補から 1 つを重み付きで選ぶ。
      *   重み = weight(省略時 1) × (すでに持っている系統なら group-bonus)
      *   follow-only の候補は、その系統をすでに持っているときだけ選ばれる
+     *   always の候補は、ランダムより先に必ず選ばれる(書いた順)
      * 選べる候補がなければ null。
      */
     private String pickWeighted(Pool pool, List<String> remaining, Set<String> held) {
+        for (String id : remaining) {
+            PickRule r = pool.rules.get(id);
+            if (r == null || !r.always) continue;
+            if (r.followOnly && !holdsAny(r, held)) continue;
+            return id;
+        }
         List<String> ids = new ArrayList<>();
         List<Double> weights = new ArrayList<>();
         double total = 0;
@@ -426,8 +433,7 @@ final class TradeManager {
             PickRule r = pool.rules.get(id);
             double wgt = 1;
             if (r != null) {
-                boolean match = false;
-                for (String g : r.groups) if (held.contains(g)) { match = true; break; }
+                boolean match = holdsAny(r, held);
                 if (r.followOnly && !match) continue;
                 wgt = r.weight * (match ? groupBonus : 1);
             }
@@ -443,6 +449,11 @@ final class TradeManager {
             if (x < 0) return ids.get(i);
         }
         return ids.get(ids.size() - 1);
+    }
+
+    private static boolean holdsAny(PickRule r, Set<String> held) {
+        for (String g : r.groups) if (held.contains(g)) return true;
+        return false;
     }
 
     // ------------------------------------------------------------------ ランダムなエンチャント
@@ -730,7 +741,7 @@ final class TradeManager {
     static final class Pool {
         final int pick;
         final LinkedHashMap<String, TradeOffer> offers;
-        /** 取引 ID → 選び方(group・weight・follow-only)。書いていない取引は入らない */
+        /** 取引 ID → 選び方(group・weight・follow-only・always)。書いていない取引は入らない */
         final Map<String, PickRule> rules;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers) {
@@ -755,13 +766,15 @@ final class TradeManager {
      *   group:       系統の名前(1 つか、リスト)。同じ系統をすでに持っている村人ほど選ばれやすい
      *   weight:      選ばれやすさ(省略時 1)
      *   follow-only: true なら、その系統をすでに持っている村人にだけ出る(系統の「次の段階」)
+     *   always:      true なら、ランダムより先に必ず選ぶ(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
      */
-    record PickRule(Set<String> groups, double weight, boolean followOnly) {
+    record PickRule(Set<String> groups, double weight, boolean followOnly, boolean always) {
         static PickRule parse(Map<?, ?> raw, String where, Warner w) {
             Object g = raw.get("group");
             Object wt = raw.get("weight");
             Object fo = raw.get("follow-only");
-            if (g == null && wt == null && fo == null) return null;
+            Object al = raw.get("always");
+            if (g == null && wt == null && fo == null && al == null) return null;
             Set<String> groups = new HashSet<>();
             if (g instanceof List<?> list) {
                 for (Object o : list) if (o != null) groups.add(o.toString().trim().toLowerCase(Locale.ROOT));
@@ -781,7 +794,8 @@ final class TradeManager {
             if (followOnly && groups.isEmpty()) {
                 w.warn(where + ": follow-only には group も書いてください(この取引は選ばれません)");
             }
-            return new PickRule(groups, Math.max(0, weight), followOnly);
+            boolean always = al != null && Boolean.parseBoolean(al.toString().trim());
+            return new PickRule(groups, Math.max(0, weight), followOnly, always);
         }
     }
 

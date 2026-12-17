@@ -312,6 +312,8 @@ trades:
   #   group:             取引の系統(省略可)。上の group-bonus を参照
   #   weight:            選ばれやすさ                       省略時 1
   #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
+  #   always:            true なら必ず選ばれる(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
+  #                      例: pick: 3 で always を 2 つ書くと「決まった 2 つ + ランダムに 1 つ」
   #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
   #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
   #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
@@ -1677,7 +1679,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 矢師: バニラと同じ取引。バニラの効果付きの矢(Lv5)は入れていません
+    # 矢師: バニラと同じ取引 + レベル 2 に原木の買い取りを 1 枠(ランダム)。バニラの効果付きの矢(Lv5)は入れていません
     fletcher:
       1:
         trades:
@@ -1693,16 +1695,81 @@ trades:
             sell: FLINT:10
             max-uses: 12
             xp: 1
+      # レベル 2: バニラの 2 つ(always で必ず出る) + 原木の買い取りから 1 つをランダム
+      #   原木の個数は、苗木の手に入りやすさと育てやすさ・切りやすさで決めています
       2:
+        pick: 3
         trades:
           - buy: [FLINT:26]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+            always: true
           - buy: [EMERALD:2]
             sell: BOW:1
             max-uses: 12
             xp: 5
+            always: true
+          # オークの原木: 大きく育つと回収が大変
+          - buy: [OAK_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # サクラの原木: 大きく育つと回収が大変
+          - buy: [CHERRY_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ポプラの原木: 大きく育つと回収が大変(26.3 以降のサーバーのみ。古いサーバーでは警告が出てこの候補は無視されます)
+          - buy: [POPLAR_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # トウヒの原木: 量が多くて集めやすい
+          - buy: [SPRUCE_LOG:22]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # シラカバの原木: 高さが一定で楽
+          - buy: [BIRCH_LOG:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ダークオークの原木: 苗木 4 本(2×2)が必要
+          - buy: [DARK_OAK_LOG:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ペールオークの原木: 苗木 4 本(2×2)が必要
+          - buy: [PALE_OAK_LOG:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 真紅の幹: ネザーの土壌(真紅のナイリウム)が必要
+          - buy: [CRIMSON_STEM:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 歪んだ幹: ネザーの土壌(歪んだナイリウム)が必要
+          - buy: [WARPED_STEM:15]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # アカシアの原木: 斜めに生えて回収が大変
+          - buy: [ACACIA_LOG:13]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # マングローブの原木: 斜めに生える上に根が張る
+          - buy: [MANGROVE_LOG:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ジャングルの原木: 苗木が希少
+          - buy: [JUNGLE_LOG:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
       3:
         trades:
           - buy: [STRING:14]
