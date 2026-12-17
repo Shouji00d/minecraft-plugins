@@ -314,6 +314,8 @@ trades:
   #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
   #   always:            true なら必ず選ばれる(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
   #                      例: pick: 3 で always を 2 つ書くと「決まった 2 つ + ランダムに 1 つ」
+  #   slot:              枠の名前(省略可)。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
+  #                      例: pick: 4 で always 2 つ + slot「売り」5 つ + slot「買い」5 つ → 決まった 2 つ + 売り 1 + 買い 1
   #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
   #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
   #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
@@ -1805,7 +1807,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
 
-    # 聖職者: バニラと同じ取引
+    # 聖職者: バニラと同じ取引 + レベル 3 に Brewery の材料になるキノコ類の買い取りと販売を 1 枠ずつ(ランダム)
     cleric:
       1:
         trades:
@@ -1827,16 +1829,81 @@ trades:
             sell: LAPIS_LAZULI:1
             max-uses: 12
             xp: 5
+      # レベル 3: バニラの 2 つ(always) + キノコ類の買い取り(プレイヤーが売る)から 1 つ
+      #           + キノコ類の販売(プレイヤーが買う)から 1 つ。slot で「買い取り 1・販売 1」になる
       3:
+        pick: 4
         trades:
           - buy: [RABBIT_FOOT:2]
             sell: EMERALD:1
             max-uses: 12
             xp: 20
+            always: true
           - buy: [EMERALD:4]
             sell: GLOWSTONE:1
             max-uses: 12
             xp: 10
+            always: true
+          # 買い取り: 茶色のキノコ
+          - buy: [BROWN_MUSHROOM:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: 赤色のキノコ
+          - buy: [RED_MUSHROOM:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: 真紅のキノコ
+          - buy: [CRIMSON_FUNGUS:4]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: 歪んだキノコ
+          - buy: [WARPED_FUNGUS:4]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 買い取り: ネザーウォート: 栽培が楽で農作物に近い
+          - buy: [NETHER_WART:12]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            slot: キノコ買い取り
+          # 販売: 茶色のキノコ
+          - buy: [EMERALD:8]
+            sell: BROWN_MUSHROOM:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: 赤色のキノコ
+          - buy: [EMERALD:8]
+            sell: RED_MUSHROOM:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: 真紅のキノコ
+          - buy: [EMERALD:13]
+            sell: CRIMSON_FUNGUS:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: 歪んだキノコ
+          - buy: [EMERALD:13]
+            sell: WARPED_FUNGUS:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
+          # 販売: ネザーウォート: わざと安め
+          - buy: [EMERALD:6]
+            sell: NETHER_WART:1
+            max-uses: 12
+            xp: 10
+            slot: キノコ販売
       4:
         trades:
           - buy: [TURTLE_SCUTE:4]

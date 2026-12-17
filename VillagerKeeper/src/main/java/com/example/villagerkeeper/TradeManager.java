@@ -274,8 +274,13 @@ final class TradeManager {
             remaining.removeAll(chosen);
             if (chosen.size() < target) {
                 Set<String> held = heldGroups(levels, picks, lv, chosen);
+                Set<String> slots = new HashSet<>();
+                for (String id : chosen) {
+                    PickRule r = pool.rules.get(id);
+                    if (r != null && r.slot != null) slots.add(r.slot);
+                }
                 while (chosen.size() < target) {
-                    String next = pickWeighted(pool, remaining, held);
+                    String next = pickWeighted(pool, remaining, held, slots);
                     if (next == null) break;
                     remaining.remove(next);
                     TradeOffer cand = pool.offers.get(next);
@@ -288,7 +293,10 @@ final class TradeManager {
                     }
                     chosen.add(next);
                     PickRule r = pool.rules.get(next);
-                    if (r != null) held.addAll(r.groups);
+                    if (r != null) {
+                        held.addAll(r.groups);
+                        if (r.slot != null) slots.add(r.slot);
+                    }
                 }
             }
             picks.put(lv, chosen);
@@ -417,12 +425,14 @@ final class TradeManager {
      *   重み = weight(省略時 1) × (すでに持っている系統なら group-bonus)
      *   follow-only の候補は、その系統をすでに持っているときだけ選ばれる
      *   always の候補は、ランダムより先に必ず選ばれる(書いた順)
+     *   slot が同じ候補は、このレベルで 1 つまで(slots = すでに埋まった slot)
      * 選べる候補がなければ null。
      */
-    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held) {
+    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots) {
         for (String id : remaining) {
             PickRule r = pool.rules.get(id);
             if (r == null || !r.always) continue;
+            if (r.slot != null && slots.contains(r.slot)) continue;
             if (r.followOnly && !holdsAny(r, held)) continue;
             return id;
         }
@@ -433,6 +443,7 @@ final class TradeManager {
             PickRule r = pool.rules.get(id);
             double wgt = 1;
             if (r != null) {
+                if (r.slot != null && slots.contains(r.slot)) continue;
                 boolean match = holdsAny(r, held);
                 if (r.followOnly && !match) continue;
                 wgt = r.weight * (match ? groupBonus : 1);
@@ -741,7 +752,7 @@ final class TradeManager {
     static final class Pool {
         final int pick;
         final LinkedHashMap<String, TradeOffer> offers;
-        /** 取引 ID → 選び方(group・weight・follow-only・always)。書いていない取引は入らない */
+        /** 取引 ID → 選び方(group・weight・follow-only・always・slot)。書いていない取引は入らない */
         final Map<String, PickRule> rules;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers) {
@@ -767,14 +778,16 @@ final class TradeManager {
      *   weight:      選ばれやすさ(省略時 1)
      *   follow-only: true なら、その系統をすでに持っている村人にだけ出る(系統の「次の段階」)
      *   always:      true なら、ランダムより先に必ず選ぶ(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
+     *   slot:        枠の名前。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
      */
-    record PickRule(Set<String> groups, double weight, boolean followOnly, boolean always) {
+    record PickRule(Set<String> groups, double weight, boolean followOnly, boolean always, String slot) {
         static PickRule parse(Map<?, ?> raw, String where, Warner w) {
             Object g = raw.get("group");
             Object wt = raw.get("weight");
             Object fo = raw.get("follow-only");
             Object al = raw.get("always");
-            if (g == null && wt == null && fo == null && al == null) return null;
+            Object sl = raw.get("slot");
+            if (g == null && wt == null && fo == null && al == null && sl == null) return null;
             Set<String> groups = new HashSet<>();
             if (g instanceof List<?> list) {
                 for (Object o : list) if (o != null) groups.add(o.toString().trim().toLowerCase(Locale.ROOT));
@@ -795,7 +808,9 @@ final class TradeManager {
                 w.warn(where + ": follow-only には group も書いてください(この取引は選ばれません)");
             }
             boolean always = al != null && Boolean.parseBoolean(al.toString().trim());
-            return new PickRule(groups, Math.max(0, weight), followOnly, always);
+            String slot = sl == null ? null : sl.toString().trim().toLowerCase(Locale.ROOT);
+            if (slot != null && slot.isEmpty()) slot = null;
+            return new PickRule(groups, Math.max(0, weight), followOnly, always, slot);
         }
     }
 
