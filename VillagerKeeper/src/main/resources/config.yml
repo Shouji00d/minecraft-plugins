@@ -1674,37 +1674,42 @@ trades:
             xp: 30
             price-multiplier: 0.2
             group: [ドラクエ系, アトリエ系, モンハン系]
+          # 需要豊富
           - buy: ["mm:1EBc_hikikaekenn:13"]
             sell: ELYTRA:1
-            max-uses: 3
+            max-uses: 1
             xp: 30
             price-multiplier: 0.2
             group: ドラクエ系
             weight: 0.1
+          # レア枠
           - buy: ["mm:1EBc_hikikaekenn:27"]
             sell: "mm:renkin_Items_belt1:1"
-            max-uses: 3
+            max-uses: 1
             xp: 30
             price-multiplier: 0.2
             group: アトリエ系
             weight: 0.03
+          # レア枠
           - buy: ["mm:1EBc_hikikaekenn:40"]
             sell: "mm:renkin_Items_belt2:1"
-            max-uses: 3
+            max-uses: 1
             xp: 30
             price-multiplier: 0.2
             group: アトリエ系
             weight: 0.01
+          # レア枠
           - buy: ["mm:1EBc_hikikaekenn:16"]
             sell: "mm:renkin_Items_belt3:1"
-            max-uses: 3
+            max-uses: 1
             xp: 30
             price-multiplier: 0.2
             group: アトリエ系
             weight: 0.03
+          # 需要豊富
           - buy: ["mm:1EBc_hikikaekenn:20"]
             sell: SHULKER_SHELL:1
-            max-uses: 3
+            max-uses: 1
             xp: 30
             price-multiplier: 0.2
             group: モンハン系
