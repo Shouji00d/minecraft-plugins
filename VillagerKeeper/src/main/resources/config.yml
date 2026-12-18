@@ -1401,14 +1401,28 @@ trades:
     #         xp: 30
     #         price-multiplier: 0
 
-    # 道具鍛冶: バニラと同じ取引
+    # 道具鍛冶: バニラの道具 + 回復薬・道具などの冒険用品(MythicMobs の mm:・Brewery の sell-brew)。
+    #   系統(group): ドラクエ系 / アトリエ系 / モンハン系(レベル 2 で引いた系統がレベル 4・5 で出やすい)
+    #   レベル 5 のエリトラ・ベルト・シュルカーの殻はエメラルドペーパーで払う、出にくい(weight)上位品です。
     toolsmith:
       1:
         trades:
-          - buy: [COAL:15]
-            sell: EMERALD:1
-            max-uses: 16
-            xp: 2
+          - buy: [EMERALD:1]
+            sell: TORCH:4
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:1]
+            sell: LADDER:2
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # 作成にレベルを必要とする様に設定されているので需要がある
+          - buy: [EMERALD:2]
+            sell: CRAFTING_TABLE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
           - buy: [EMERALD:1]
             sell: STONE_AXE:1
             max-uses: 12
@@ -1431,70 +1445,270 @@ trades:
             price-multiplier: 0.2
       2:
         trades:
+          # 薬草
+          - buy: [EMERALD:8]
+            sell: "mm:food_yakusou:1"
+            max-uses: 16
+            xp: 2
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # 毒消し薬
+          - price: 10
+            sell-brew: 毒消し薬
+            quality: 8-10
+            max-uses: 6
+            xp: 6
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # キメラの翼
+          - buy: [EMERALD:30]
+            sell: "mm:renkin_battle_items007:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # ヒーリングサルヴ
+          - price: 23
+            sell-brew: ヒーリングサルヴ
+            quality: 8-10
+            max-uses: 6
+            xp: 6
+            price-multiplier: 0.2
+            group: アトリエ系
+          # メンタルボトル
+          - price: 30
+            sell-brew: メンタルボトル
+            quality: 8-10
+            max-uses: 2
+            xp: 10
+            price-multiplier: 0.2
+            group: アトリエ系
+          # クラフト
+          - buy: [EMERALD:4]
+            sell: "mm:renkin_battle_items000:3"
+            max-uses: 12
+            xp: 3
+            price-multiplier: 0.2
+            group: アトリエ系
+          # 回復薬
+          - price: 12
+            sell-brew: 回復薬
+            quality: 1-8
+            max-uses: 8
+            xp: 4
+            price-multiplier: 0.2
+            group: モンハン系
+          # 解毒薬
+          - price: 10
+            sell-brew: 解毒薬
+            quality: 1-8
+            max-uses: 4
+            xp: 6
+            price-multiplier: 0.2
+            group: モンハン系
+          # 大タル爆弾
+          - buy: [EMERALD:30]
+            sell: "mm:renkin_battle_items001barrelset:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: モンハン系
+      3:
+        trades:
+          # 誰も取引しないから調整
+          - buy: [COAL:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 3
           - buy: [IRON_INGOT:4]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+          # 誰も取引しないから調整
+          - buy: [FLINT:10]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 20
+          # 誰も取引しないから調整
+          - buy: [DIAMOND:4]
+            sell: EMERALD_BLOCK:1
+            max-uses: 12
+            xp: 30
+          # 作成にレベルを必要とする様に設定されているので需要がある
+          - buy: [EMERALD:45]
+            sell: CHEST:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
           - buy: [EMERALD:36]
             sell: BELL:1
             max-uses: 12
             xp: 5
             price-multiplier: 0.2
-      3:
-        trades:
-          - buy: [FLINT:30]
-            sell: EMERALD:1
-            max-uses: 12
-            xp: 20
+          # ランダムなエンチャント(値段 1 + レベル)
           - price: 1
             sell: IRON_AXE:1
             random-enchant: 5-19
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
+          # ランダムなエンチャント(値段 2 + レベル)
           - price: 2
             sell: IRON_SHOVEL:1
             random-enchant: 5-19
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
+          # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
             sell: IRON_PICKAXE:1
             random-enchant: 5-19
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
-          - buy: [EMERALD:4]
-            sell: DIAMOND_HOE:1
+          # ランダムなエンチャント(値段 1 + レベル)
+          - price: 1
+            sell: IRON_HOE:1
+            random-enchant: 5-19
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
       4:
         trades:
-          - buy: [DIAMOND:1]
-            sell: EMERALD:1
-            max-uses: 12
+          # 気付け薬
+          - price: 16
+            sell-brew: 気付け薬
+            quality: 4-9
+            max-uses: 6
+            xp: 6
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # 聖水（ネタ枠）
+          - price: 20
+            sell: "mm:Potion_Seisui:2"
+            max-uses: 6
+            xp: 6
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # マイルストーン（キメラの翼のホーム地点確定、高需要）
+          - price: 120
+            sell: "mm:renkin_battle_items015:1"
+            max-uses: 1
             xp: 30
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # 新天地レーション（アトリエ系アイテム）
+          - price: 34
+            sell: "mm:food_magic_ration:3"
+            max-uses: 8
+            xp: 6
+            price-multiplier: 0.2
+            group: アトリエ系
+          # カトール（殺虫剤）
+          - price: 6
+            sell: "mm:renkin_battle_items002:3"
+            max-uses: 12
+            xp: 4
+            price-multiplier: 0.2
+            group: アトリエ系
+          # ソーン軟膏
+          - price: 48
+            sell-brew: ソーン軟膏
+            quality: 1-8
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.2
+            group: アトリエ系
+          # 元気ドリンコ
+          - price: 10
+            sell-brew: 元気ドリンク
+            max-uses: 8
+            xp: 6
+            price-multiplier: 0.2
+            group: モンハン系
+          # 鬼人薬
+          - price: 13
+            sell-brew: 鬼人薬
+            max-uses: 3
+            xp: 12
+            price-multiplier: 0.2
+            group: モンハン系
+          # シビレ罠
+          - price: 37
+            sell: "mm:renkin_battle_items019:1"
+            max-uses: 2
+            xp: 15
+            price-multiplier: 0.2
+            group: モンハン系
+      5:
+        trades:
+          # ランダムなエンチャント(値段 4 + レベル)
+          - price: 4
+            sell: DIAMOND_HOE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [ドラクエ系, アトリエ系, モンハン系]
+          # ランダムなエンチャント(値段 12 + レベル)
           - price: 12
             sell: DIAMOND_AXE:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
+            group: [ドラクエ系, アトリエ系, モンハン系]
+          # ランダムなエンチャント(値段 5 + レベル)
           - price: 5
             sell: DIAMOND_SHOVEL:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-      5:
-        trades:
+            group: [ドラクエ系, アトリエ系, モンハン系]
+          # ランダムなエンチャント(値段 13 + レベル)
           - price: 13
             sell: DIAMOND_PICKAXE:1
             random-enchant: 5-19
             max-uses: 3
             xp: 30
             price-multiplier: 0.2
+            group: [ドラクエ系, アトリエ系, モンハン系]
+          - buy: ["mm:1EBc_hikikaekenn:13"]
+            sell: ELYTRA:1
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+            group: ドラクエ系
+            weight: 0.1
+          - buy: ["mm:1EBc_hikikaekenn:27"]
+            sell: "mm:renkin_Items_belt1:1"
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+            group: アトリエ系
+            weight: 0.03
+          - buy: ["mm:1EBc_hikikaekenn:40"]
+            sell: "mm:renkin_Items_belt2:1"
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+            group: アトリエ系
+            weight: 0.01
+          - buy: ["mm:1EBc_hikikaekenn:16"]
+            sell: "mm:renkin_Items_belt3:1"
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+            group: アトリエ系
+            weight: 0.03
+          - buy: ["mm:1EBc_hikikaekenn:20"]
+            sell: SHULKER_SHELL:1
+            max-uses: 3
+            xp: 30
+            price-multiplier: 0.2
+            group: モンハン系
+            weight: 0.1
 
     # 司書: バニラと同じ取引。エンチャントの本はバニラと同じランダム(random-book)
     librarian:
@@ -2229,220 +2443,335 @@ trades:
     trades:
       # ---- 明かり枠 ----
       # 真珠色のフロッグライト
-      - price: 5
-        sell: PEARLESCENT_FROGLIGHT:4
-        max-uses: 8
+      - price: 20
+        sell: PEARLESCENT_FROGLIGHT:1
+        max-uses: 9
         slot: 明かり
       # 黄土色のフロッグライト
-      - price: 5
-        sell: OCHRE_FROGLIGHT:4
-        max-uses: 8
+      - price: 20
+        sell: OCHRE_FROGLIGHT:1
+        max-uses: 9
         slot: 明かり
       # 新緑色のフロッグライト
-      - price: 5
-        sell: VERDANT_FROGLIGHT:4
-        max-uses: 8
+      - price: 20
+        sell: VERDANT_FROGLIGHT:1
+        max-uses: 9
         slot: 明かり
       # シーランタン
-      - price: 4
-        sell: SEA_LANTERN:4
-        max-uses: 8
+      - price: 10
+        sell: SEA_LANTERN:1
+        max-uses: 12
         slot: 明かり
-      # ---- レア枠(バニラでは誰も売っていないもの) ----
+      # ---- レア枠 ----
+      - price: 1
+        sell: COAL:4
+        max-uses: 20
+        slot: レア
+      - price: 1
+        sell: IRON_INGOT:1
+        max-uses: 20
+        slot: レア
+      - price: 1
+        sell: FLINT:4
+        max-uses: 20
+        slot: レア
+      - price: 20
+        sell: DIAMOND:1
+        max-uses: 12
+        slot: レア
       # スニッファーの卵
-      - price: 24
+      - price: 240
         sell: SNIFFER_EGG:1
         max-uses: 1
         slot: レア
       # 鍛冶型: ワイルドのトリム
-      - price: 20
+      - price: 200
         sell: WILD_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: コーストのトリム
-      - price: 20
+      - price: 200
         sell: COAST_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: デューンのトリム
-      - price: 20
+      - price: 200
         sell: DUNE_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: ヴェックスのトリム
-      - price: 24
+      - price: 240
         sell: VEX_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: タイドのトリム
-      - price: 24
+      - price: 240
         sell: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: スナウトのトリム
-      - price: 24
+      - price: 240
         sell: SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: リブのトリム
-      - price: 24
+      - price: 240
         sell: RIB_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
         slot: レア
       # 鍛冶型: アイのトリム
-      - price: 32
+      - price: 320
         sell: EYE_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
-        slot: レア
         weight: 0.5
+        slot: レア
       # 鍛冶型: サイレンスのトリム
-      - price: 40
+      - price: 400
         sell: SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE:1
         max-uses: 1
-        slot: レア
         weight: 0.3
+        slot: レア
       # 旗の模様: フロー
-      - price: 12
+      - price: 120
         sell: FLOW_BANNER_PATTERN:1
         max-uses: 1
         slot: レア
       # 旗の模様: ガスター
-      - price: 12
+      - price: 120
         sell: GUSTER_BANNER_PATTERN:1
         max-uses: 1
         slot: レア
       # 土器の欠片: 射手
-      - price: 3
+      - price: 30
         sell: ARCHER_POTTERY_SHERD:1
         max-uses: 3
         slot: レア
       # 土器の欠片: 宝物
-      - price: 3
+      - price: 30
         sell: PRIZE_POTTERY_SHERD:1
         max-uses: 3
         slot: レア
       # 土器の欠片: ハート
-      - price: 3
+      - price: 30
         sell: HEART_POTTERY_SHERD:1
         max-uses: 3
         slot: レア
       # 土器の欠片: ドクロ
-      - price: 3
+      - price: 30
         sell: SKULL_POTTERY_SHERD:1
         max-uses: 3
         slot: レア
       # レコード: pigstep
-      - price: 16
+      - price: 160
         sell: MUSIC_DISC_PIGSTEP:1
         max-uses: 1
         slot: レア
       # レコード: otherside
-      - price: 16
+      - price: 160
         sell: MUSIC_DISC_OTHERSIDE:1
         max-uses: 1
         slot: レア
       # レコード: relic
-      - price: 16
+      - price: 160
         sell: MUSIC_DISC_RELIC:1
         max-uses: 1
         slot: レア
       # レコード: creator
-      - price: 16
+      - price: 160
         sell: MUSIC_DISC_CREATOR:1
         max-uses: 1
         slot: レア
       # 試練の鍵
-      - price: 8
+      - price: 80
         sell: TRIAL_KEY:1
         max-uses: 3
         slot: レア
-      # ---- 卵枠(敵対しないモブのスポーンエッグ。スポナーには使えない) ----
+      # ---- 卵枠 ----
+      # 村人
+      - buy: [EMERALD_BLOCK:10]
+        sell: VILLAGER_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
+      # 犬（オオカミ）
+      - buy: [EMERALD_BLOCK:16]
+        sell: WOLF_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
+      # 猫（ネコ）
+      - buy: [EMERALD_BLOCK:8]
+        sell: CAT_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
+      # 牛（ウシ）
+      - buy: [EMERALD_BLOCK:12]
+        sell: COW_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
+      # 豚（ブタ）
+      - buy: [EMERALD_BLOCK:12]
+        sell: PIG_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
+      # 羊（ヒツジ）
+      - buy: [EMERALD_BLOCK:12]
+        sell: SHEEP_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
+      # 兎（ウサギ）
+      - buy: [EMERALD_BLOCK:16]
+        sell: RABBIT_SPAWN_EGG:1
+        max-uses: 2
+        slot: 卵
       # アレイ
-      - price: 24
+      - buy: ["mm:1EBc_hikikaekenn:8"]
         sell: ALLAY_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # ハッピーガスト(1.21.6 以降)
-      - price: 20
+      - buy: ["mm:1EBc_hikikaekenn:7"]
         sell: HAPPY_GHAST_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # ウーパールーパー
-      - price: 12
+      - buy: [EMERALD_BLOCK:45]
         sell: AXOLOTL_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # キツネ
-      - price: 10
+      - buy: [EMERALD_BLOCK:40]
         sell: FOX_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # パンダ
-      - price: 10
+      - buy: [EMERALD_BLOCK:40]
         sell: PANDA_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # アルマジロ
-      - price: 10
+      - buy: [EMERALD_BLOCK:40]
         sell: ARMADILLO_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # ラクダ
-      - price: 10
+      - buy: [EMERALD_BLOCK:40]
         sell: CAMEL_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # カエル
-      - price: 8
+      - buy: [EMERALD_BLOCK:36]
         sell: FROG_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
       # オウム
-      - price: 10
+      - buy: [EMERALD_BLOCK:40]
         sell: PARROT_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
-      # ---- 旅の品枠(カスタムアイテム・お酒。村人の上位品を少し高めに) ----
+      # ---- 旅の品枠 ----
       # food_magic_cake(農民の上位品 27 の 1.5 倍)
       - price: 40
         sell: "mm:food_magic_cake:1"
         max-uses: 2
         slot: 旅の品
-      # food_magic_rabbit_stew_salad(農民の上位品)
-      - price: 40
-        sell: "mm:food_magic_rabbit_stew_salad:1"
-        max-uses: 2
+      # レアなお菓子
+      - price: 2
+        sell: "mm:food_mikan:1"
+        max-uses: 30
         slot: 旅の品
-      # food_magic_ration(肉屋の上位品 36 の 1.5 倍)
-      - price: 54
-        sell: "mm:food_magic_ration:2"
-        max-uses: 2
+      # レアなお菓子
+      - price: 2
+        sell: "mm:food_peach:1"
+        max-uses: 30
         slot: 旅の品
-      # food_magic_rabbit_stew_hamburg(肉屋の上位品)
-      - price: 54
-        sell: "mm:food_magic_rabbit_stew_hamburg:1"
-        max-uses: 2
-        slot: 旅の品
-      # food_magic_nikuman(肉屋 18 の 1.5 倍)
-      - price: 27
-        sell: "mm:food_magic_nikuman:3"
-        max-uses: 3
-        slot: 旅の品
-      # food_dango(農民と同じ値段)
+      # レアなお菓子
       - price: 6
         sell: "mm:food_dango:3"
         max-uses: 4
         slot: 旅の品
-      # food_gumi_apple(農民と同じ値段)
-      - price: 3
-        sell: "mm:food_gumi_apple:4"
-        max-uses: 4
+      # レアなお菓子
+      - price: 20
+        sell: "mm:food_cookie_kinoko:1"
+        max-uses: 20
         slot: 旅の品
-      # 金の蜂蜜酒の高品質だけ(肉屋 45 の 1.5 倍)
-      - sell-brew: 金の蜂蜜酒
-        price: 68
-        quality: 8-10
+      # レアなお菓子
+      - price: 20
+        sell: "mm:food_cookie_takenoko:1"
+        max-uses: 20
+        slot: 旅の品
+      # ネタ枠
+      - price: 8
+        sell: "mm:food_hombie_stew:1"
+        max-uses: 5
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 4
+        sell: "mm:food_sushi_c_nazo:2"
         max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 4
+        sell: "mm:food_sushi_yabi:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 4
+        sell: "mm:food_sushi_c_mazu:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 5
+        sell: "mm:food_sushi_b_bom:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 5
+        sell: "mm:food_sushi_b_fire:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 5
+        sell: "mm:food_sushi_b_ice:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 5
+        sell: "mm:food_sushi_b_wind:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 8
+        sell: "mm:food_sushi_b_tens:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 9
+        sell: "mm:food_sushi_b_unko:2"
+        max-uses: 2
+        slot: 旅の品
+      # プレイヤーが作らない失敗寿司
+      - price: 9
+        sell: "mm:food_sushi_b_nyoro:2"
+        max-uses: 2
+        slot: 旅の品
+      # ペミカン
+      - price: 1
+        sell: "mm:food_cooked_mutton:7"
+        max-uses: 40
+        slot: 旅の品
+      # ペロペロキャンディー（アトリエ系アイテム）
+      - price: 18
+        sell: "mm:food_pero_candy:2"
+        max-uses: 12
+        slot: 旅の品
+      # 秘伝タブレット（アトリエ系アイテム）
+      - price: 20
+        sell: "mm:food_magic_cookie:2"
+        max-uses: 8
+        slot: 旅の品
+      # アルファルの糧食（アトリエ系アイテム）
+      - price: 25
+        sell: "mm:food_magic_donut:1"
+        max-uses: 4
         slot: 旅の品
 
 # ---------------------------------------------------------------------
