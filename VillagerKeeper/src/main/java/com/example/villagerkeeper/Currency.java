@@ -56,6 +56,13 @@ final class Currency {
         return units.isEmpty();
     }
 
+    /** 通貨アイテムなら 1 個の価値(エメラルド換算)、通貨でなければ 0 */
+    int unitValue(ItemStack item) {
+        if (item == null) return 0;
+        for (Unit u : units) if (u.item().isSimilar(item)) return u.value();
+        return 0;
+    }
+
     String describe() {
         if (units.isEmpty()) return "(なし)";
         List<String> parts = new ArrayList<>();

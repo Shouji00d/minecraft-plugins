@@ -47,11 +47,15 @@ final class TradeManager {
     final NamespacedKey keyMaps;
     /** 村人の本当の経験値(LevelManager。リスポーンで引き継ぐためにここでも持つ) */
     final NamespacedKey keyVillagerXp;
+    /** 値段のばらつき(price-variance)の取引ごとの乱数 "1:id=4821"(選ばれたときに決め、引き直すまで変えない) */
+    final NamespacedKey keyVariance;
 
     private boolean enabled;
     private int defaultPick;
     /** すでに持っている系統(group)の候補が選ばれやすくなる倍率 */
     private double groupBonus;
+    /** 値段のばらつき(村人ごと)の幅。0.2 なら ±20%。0 で無効 */
+    private double priceVariance;
     private Currency currency = new Currency(List.of());
     /** 直前の読み込みで、MythicMobs・Brewery のアイテムを作れなかった数 */
     private int externalFailures;
@@ -76,11 +80,12 @@ final class TradeManager {
         this.keyQuality = new NamespacedKey(plugin, "trade_quality");
         this.keyMaps = new NamespacedKey(plugin, "trade_maps");
         this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
+        this.keyVariance = new NamespacedKey(plugin, "trade_variance");
         this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
-        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp);
+        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyVariance);
     }
 
     // ------------------------------------------------------------------ config
@@ -93,6 +98,11 @@ final class TradeManager {
         defaultPick = Math.max(1, plugin.getConfig().getInt("trades.default-pick", 3));
         groupBonus = Math.max(0, plugin.getConfig().getDouble("trades.group-bonus", 4.0));
         protectSpawners = plugin.getConfig().getBoolean("trades.protect-spawners", true);
+        priceVariance = plugin.getConfig().getDouble("trades.price-variance", 0);
+        if (priceVariance < 0 || priceVariance > 0.9) {
+            warn("trades.price-variance は 0〜0.9 で書いてください(0.2 なら ±20%)");
+            priceVariance = Math.max(0, Math.min(0.9, priceVariance));
+        }
 
         ItemResolver resolver = new ItemResolver(this::warn, plugin.brews());
         resolver.loadCustomItems(plugin.getConfig().getConfigurationSection("custom-items"));
@@ -158,14 +168,18 @@ final class TradeManager {
                     warn(profKey + ": 有効な取引が 1 つもないため、この職業はバニラのままにします");
                     continue;
                 }
-                String key = profKey.toLowerCase(Locale.ROOT);
-                profs.put(key, levels);
-                hashes.put(key, Integer.toHexString(levels.toString().hashCode()));
+                profs.put(profKey.toLowerCase(Locale.ROOT), levels);
             }
+        }
+        Pool wandering = loadWandering(resolver, brewQuality);
+        applyVarianceBounds(profs, wandering);
+        // ハッシュはばらつきの幅を決めてから(幅を変えて /vk reload すると、取引が作り直される)
+        for (Map.Entry<String, TreeMap<Integer, Pool>> e : profs.entrySet()) {
+            hashes.put(e.getKey(), Integer.toHexString(e.getValue().toString().hashCode()));
         }
         byProfession = profs;
         professionHash = hashes;
-        wanderingPool = loadWandering(resolver, brewQuality);
+        wanderingPool = wandering;
         if (wanderingPool != null) {
             plugin.getLogger().info("行商人に足す取引: 候補 " + wanderingPool.offers.size() + " 個から "
                     + Math.min(wanderingPool.pick, wanderingPool.offers.size()) + " 個");
@@ -253,7 +267,8 @@ final class TradeManager {
                 int q = o.qualityMin + rnd.nextInt(o.qualityMax - o.qualityMin + 1);
                 added.add(sellBrewRecipe(o, q, createBrew(o, q)));
             } else {
-                added.add(rolled(o, o.randomEnchant != null ? rnd.nextInt(Integer.MAX_VALUE) : null).toRecipe());
+                TradeOffer v = varied(o, o.varyMode != 0 ? rnd.nextInt(PriceVariance.ROLL_MAX + 1) : null);
+                added.add(rolled(v, o.randomEnchant != null ? rnd.nextInt(Integer.MAX_VALUE) : null).toRecipe());
             }
         }
         if (added.isEmpty()) return;
@@ -455,6 +470,19 @@ final class TradeManager {
         String qualityText = encodeQualities(qualities);
         boolean qualityChanged = !qualityText.equals(storedQuality == null ? "" : storedQuality);
 
+        // 値段のばらつき: 選ばれたときに乱数を決めて、引き直すまで同じ値段にする
+        String storedVariance = pdc.get(keyVariance, PersistentDataType.STRING);
+        Map<String, Integer> oldV = fresh ? Map.of() : decodeQualities(storedVariance);
+        Map<String, Integer> rolls = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < offers.size(); i++) {
+            if (offers.get(i).varyMode == 0) continue;
+            Integer r = oldV.get(order.get(i));
+            if (r == null || r < 0 || r > PriceVariance.ROLL_MAX) r = ThreadLocalRandom.current().nextInt(PriceVariance.ROLL_MAX + 1);
+            rolls.put(order.get(i), r);
+        }
+        String varianceText = encodeQualities(rolls);
+        if (!varianceText.equals(storedVariance == null ? "" : storedVariance)) qualityChanged = true;
+
         // getRecipes() はバニラの取引生成を起こすことがある(applying 中なので取り消される)
         List<MerchantRecipe> current = villager.getRecipes();
         if (!fresh && wanted.equals(storedRendered) && current.size() == offers.size() && !qualityChanged && !mapsChanged) {
@@ -475,7 +503,7 @@ final class TradeManager {
             TradeOffer o = offers.get(i);
             MerchantRecipe r = o.isSellBrew()
                     ? sellBrewRecipe(o, qualities.get(order.get(i)), createBrew(o, qualities.get(order.get(i))))
-                    : withMap(rolled(o, qualities.get(order.get(i))), maps.get(order.get(i))).toRecipe();
+                    : withMap(rolled(varied(o, rolls.get(order.get(i))), qualities.get(order.get(i))), maps.get(order.get(i))).toRecipe();
             MerchantRecipe old = previous.get(order.get(i));
             if (old != null) {
                 r.setUses(Math.min(old.getUses(), r.getMaxUses()));
@@ -497,6 +525,11 @@ final class TradeManager {
             pdc.remove(keyQuality);
         } else {
             pdc.set(keyQuality, PersistentDataType.STRING, qualityText);
+        }
+        if (rolls.isEmpty()) {
+            pdc.remove(keyVariance);
+        } else {
+            pdc.set(keyVariance, PersistentDataType.STRING, varianceText);
         }
         return true;
     }
@@ -581,6 +614,122 @@ final class TradeManager {
     static TradeOffer withMap(TradeOffer o, ItemStack map) {
         if (o.explorerMap == null || map == null) return o;
         return o.withRoll(o.buy, map.clone(), o.priceValue);
+    }
+
+    // ------------------------------------------------------------------ 値段のばらつき(price-variance)
+
+    /**
+     * 読み込んだ全取引(職業 + 行商人)を見て、ばらつかせる取引と幅を決める(PriceVariance の説明を参照)。
+     *   対象: price の取引、buy に通貨を直接書いて品物を売る取引、品物を買い取って通貨を払う取引(sell が通貨・reward)
+     *   対象外: お酒(sell-brew・buy-brew)、random-enchant・random-book(もともとランダム)、通貨どうしの両替
+     * 同じ品物を売る取引と買い取る取引の両方があるときは、プレイヤーに不利な向きにだけばらつかせる。
+     * 設定の値段のままで「買い取り 1 個の代金 > 売値 1 個」になっている品物は、警告を出す。
+     */
+    private void applyVarianceBounds(Map<String, TreeMap<Integer, Pool>> profs, Pool wandering) {
+        List<TradeOffer> all = new ArrayList<>();
+        List<String> where = new ArrayList<>();
+        for (Map.Entry<String, TreeMap<Integer, Pool>> e : profs.entrySet()) {
+            for (Map.Entry<Integer, Pool> lv : e.getValue().entrySet()) {
+                for (TradeOffer o : lv.getValue().offers.values()) {
+                    all.add(o);
+                    where.add(e.getKey() + "." + lv.getKey());
+                }
+            }
+        }
+        if (wandering != null) {
+            for (TradeOffer o : wandering.offers.values()) {
+                all.add(o);
+                where.add("wandering-trader");
+            }
+        }
+        // 品物ごとの、売値(1 個あたりの最安)と買い取り額(1 個あたりの最高)
+        List<ItemStack> sold = new ArrayList<>();
+        List<ItemStack> bought = new ArrayList<>();
+        for (TradeOffer o : all) {
+            int side = side(o);
+            if (side == 1) sold.add(o.sell);
+            if (side == -1) bought.add(o.buy.get(0));
+        }
+        for (int i = 0; i < all.size(); i++) {
+            TradeOffer o = all.get(i);
+            o.varyMode = 0;
+            int side = side(o);
+            if (side == 0) continue;
+            ItemStack item = side == 1 ? o.sell : o.buy.get(0);
+            boolean twoSided = containsSimilar(side == 1 ? bought : sold, item);
+            if (side == 1 && twoSided) {
+                double sellUnit = (double) payValue(o) / Math.max(1, o.sell.getAmount());
+                for (TradeOffer b : all) {
+                    if (side(b) != -1 || !b.buy.get(0).isSimilar(item)) continue;
+                    double buyUnit = (double) currency.unitValue(b.sell) * b.sell.getAmount() / Math.max(1, b.buy.get(0).getAmount());
+                    if (buyUnit > sellUnit + 1e-9) {
+                        warn(where.get(i) + ": " + item.getType().name() + " は買い取り(1 個 " + fmt(buyUnit)
+                                + ")が売値(1 個 " + fmt(sellUnit) + ")より高く、差額で儲かります");
+                    }
+                }
+            }
+            double v = Double.isNaN(o.variance) ? priceVariance : o.variance;
+            if (v <= 0 || o.isSellBrew() || o.isBuyBrew() || o.randomEnchant != null) continue;
+            double[] b = PriceVariance.bounds(v, twoSided);
+            o.varyMin = b[0];
+            o.varyMax = b[1];
+            o.varyMode = o.priceValue > 0 ? 1 : 2;
+        }
+    }
+
+    private static String fmt(double d) {
+        return String.format(Locale.ROOT, "%.2f", d);
+    }
+
+    private static boolean containsSimilar(List<ItemStack> list, ItemStack item) {
+        for (ItemStack s : list) if (s.isSimilar(item)) return true;
+        return false;
+    }
+
+    /**
+     * 取引の向き。1 = 村人が品物を売る(プレイヤーが通貨を払う)、-1 = 村人が品物を買い取る(通貨を払う)、0 = どちらでもない
+     */
+    private int side(TradeOffer o) {
+        if (o.isBuyBrew() || o.isSellBrew() || o.buy.isEmpty()) return 0;
+        boolean sellIsMoney = currency.unitValue(o.sell) > 0;
+        boolean firstIsMoney = o.priceValue > 0 || currency.unitValue(o.buy.get(0)) > 0;
+        if (!sellIsMoney && firstIsMoney) return 1;
+        if (sellIsMoney && !firstIsMoney) return -1;
+        return 0;
+    }
+
+    /** 村人が売る取引で、プレイヤーが払う通貨の金額(エメラルド換算。品物の分は数えない) */
+    private int payValue(TradeOffer o) {
+        if (o.priceValue > 0) return o.priceValue;
+        return currency.unitValue(o.buy.get(0)) * o.buy.get(0).getAmount();
+    }
+
+    /** 村人ごとの乱数で値段をばらつかせた取引。対象でなければそのまま */
+    TradeOffer varied(TradeOffer o, Integer roll) {
+        if (o.varyMode == 0 || roll == null) return o;
+        double f = PriceVariance.factor(o.varyMin, o.varyMax, roll);
+        if (o.varyMode == 1) {
+            int target = PriceVariance.scale(o.priceValue, f, o.varyMin, Integer.MAX_VALUE);
+            // 通貨で表せる金額まで上げる(上げる向きなので、差額の決まりは崩れない)
+            for (int value = target; value <= target + 100; value++) {
+                List<ItemStack> coins = currency.splitPrice(value, 2 - o.extraBuy.size());
+                if (coins == null) continue;
+                List<ItemStack> merged = new ArrayList<>(coins);
+                merged.addAll(o.extraBuy);
+                return o.withRoll(merged, o.sell, value);
+            }
+            return o;
+        }
+        // 1 欄目の個数を変える(通貨を直接書いた売り取引なら払う通貨、買い取りなら払う品物)
+        ItemStack first = o.buy.get(0);
+        int cap = Math.max(1, Math.min(64, first.getMaxStackSize()));
+        int amount = PriceVariance.scale(first.getAmount(), f, o.varyMin, cap);
+        if (amount == first.getAmount()) return o;
+        List<ItemStack> buy = new ArrayList<>(o.buy);
+        ItemStack changed = first.clone();
+        changed.setAmount(amount);
+        buy.set(0, changed);
+        return o.withRoll(buy, o.sell, o.priceValue);
     }
 
     TradeOffer rolled(TradeOffer o, Integer seed) {
@@ -683,6 +832,7 @@ final class TradeManager {
         List<TradeOffer> out = new ArrayList<>();
         if (list.isEmpty()) return out;
         Map<String, Integer> seeds = null;
+        Map<String, Integer> rolls = null;
         Map<String, ItemStack> mapItems = null;
         for (String entry : list.split(",")) {
             int colon = entry.indexOf(':');
@@ -691,6 +841,12 @@ final class TradeManager {
                 Pool pool = levels.get(Integer.parseInt(entry.substring(0, colon)));
                 TradeOffer o = pool == null ? null : pool.offers.get(entry.substring(colon + 1));
                 if (o == null) return null;
+                if (o.varyMode != 0) {
+                    if (rolls == null) {
+                        rolls = decodeQualities(villager.getPersistentDataContainer().get(keyVariance, PersistentDataType.STRING));
+                    }
+                    o = varied(o, rolls.get(entry));
+                }
                 if (o.randomEnchant != null) {
                     if (seeds == null) {
                         seeds = decodeQualities(villager.getPersistentDataContainer().get(keyQuality, PersistentDataType.STRING));
@@ -967,22 +1123,34 @@ final class TradeManager {
         Enchants.RandomSpec randomEnchant;
         /** explorer-map の設定(無ければ null) */
         ExplorerMaps.Spec explorerMap;
+        /** この取引に書いた price-variance(書いていなければ NaN = trades.price-variance を使う) */
+        double variance = Double.NaN;
+        /** 値段のばらつき: 0 = しない、1 = price を変える、2 = 1 欄目の個数を変える。幅は varyMin〜varyMax 倍 */
+        int varyMode;
+        double varyMin = 1;
+        double varyMax = 1;
+
+        private TradeOffer copyExtras(TradeOffer t) {
+            t.randomEnchant = randomEnchant;
+            t.explorerMap = explorerMap;
+            t.variance = variance;
+            t.varyMode = varyMode;
+            t.varyMin = varyMin;
+            t.varyMax = varyMax;
+            return t;
+        }
 
         TradeOffer withId(String newId) {
             TradeOffer t = new TradeOffer(newId, buy, sell, maxUses, villagerXp, priceMultiplier, playerXp, priceValue, extraBuy,
                     brewRecipe, brewCanonical, rewardValue, sellBrew, qualityMin, qualityMax);
-            t.randomEnchant = randomEnchant;
-            t.explorerMap = explorerMap;
-            return t;
+            return copyExtras(t);
         }
 
         /** エンチャントを決めたあとの取引(払うもの・もらうもの・値段だけ違う) */
         TradeOffer withRoll(List<ItemStack> newBuy, ItemStack newSell, int newPrice) {
             TradeOffer t = new TradeOffer(id, newBuy, newSell, maxUses, villagerXp, priceMultiplier, playerXp, newPrice, extraBuy,
                     brewRecipe, brewCanonical, rewardValue, sellBrew, qualityMin, qualityMax);
-            t.randomEnchant = randomEnchant;
-            t.explorerMap = explorerMap;
-            return t;
+            return copyExtras(t);
         }
 
         boolean isBuyBrew() {
@@ -1021,6 +1189,7 @@ final class TradeManager {
             if (isBuyBrew()) sb.append("/brew=").append(brewCanonical).append('/').append(rewardValue);
             if (randomEnchant != null) sb.append("/rand=").append(randomEnchant);
             if (explorerMap != null) sb.append("/map=").append(explorerMap);
+            if (varyMode != 0) sb.append("/vary=").append(varyMin).append('-').append(varyMax);
             if (isSellBrew()) sb.append("/sellbrew=").append(sellBrew).append('/').append(priceValue)
                     .append('/').append(qualityMin).append('-').append(qualityMax);
             return sb.toString();
@@ -1140,6 +1309,15 @@ final class TradeManager {
             TradeOffer offer = new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
                     priceValue, extraBuy, null, null, 0, null, 0, 0);
             offer.randomEnchant = Enchants.parseRandom(raw, where, w);
+            Object varianceRaw = raw.get("price-variance");
+            if (varianceRaw != null) {
+                double v = doubleOf(varianceRaw, -1);
+                if (v < 0 || v > 0.9) {
+                    w.warn(where + ": price-variance は 0〜0.9 で書いてください(0 でこの取引はばらつかせない)");
+                } else {
+                    offer.variance = v;
+                }
+            }
             if (raw.get("explorer-map") != null) {
                 offer.explorerMap = ExplorerMaps.parse(raw, where, w);
                 if (offer.explorerMap == null) return null;
