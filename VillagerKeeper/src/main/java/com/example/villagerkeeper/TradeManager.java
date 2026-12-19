@@ -47,6 +47,8 @@ final class TradeManager {
     final NamespacedKey keyMaps;
     /** 村人の本当の経験値(LevelManager。リスポーンで引き継ぐためにここでも持つ) */
     final NamespacedKey keyVillagerXp;
+    /** この村人のレベルを上げたプレイヤー(LevelManager の 1 人あたりの上限。リスポーンで引き継ぐ) */
+    final NamespacedKey keyLevelers;
     /** 値段のばらつき(price-variance)の取引ごとの乱数 "1:id=4821"(選ばれたときに決め、引き直すまで変えない) */
     final NamespacedKey keyVariance;
 
@@ -80,12 +82,13 @@ final class TradeManager {
         this.keyQuality = new NamespacedKey(plugin, "trade_quality");
         this.keyMaps = new NamespacedKey(plugin, "trade_maps");
         this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
+        this.keyLevelers = new NamespacedKey(plugin, "level_players");
         this.keyVariance = new NamespacedKey(plugin, "trade_variance");
         this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
-        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyVariance);
+        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyLevelers, keyVariance);
     }
 
     // ------------------------------------------------------------------ config
@@ -342,6 +345,7 @@ final class TradeManager {
         pdc.remove(keyQuality);
         pdc.remove(keyMaps);
         pdc.remove(keyVillagerXp);
+        pdc.remove(keyLevelers);
     }
 
     /**
