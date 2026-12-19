@@ -2,6 +2,7 @@ package com.example.villagerkeeper;
 
 import com.destroystokyo.paper.entity.villager.ReputationType;
 import io.papermc.paper.event.player.PlayerTradeEvent;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.EntityEffect;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -34,6 +35,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * - 評判(gossip.xp)に応じて、村人が得る経験値・プレイヤーが得る経験値オーブに倍率を掛ける
  * - Jobs の指定した職業のレベルに応じて、さらに経験値を増やす(gossip.jobs.level-bonus)
  * - 取引の評判(+2)を周りの村人にも伝える(gossip.spread)
+ * - 1 人のプレイヤーが 1 体の村人を上げられるレベルの数を制限する(leveling.levels-per-player)
  *
  * バニラのしきい値(10 / 70 / 150 / 250)はクライアントの経験値バーにも固定で入っているので、
  * 本当の経験値(設定のしきい値で数える)は村人の PDC に持ち、バニラの経験値には
@@ -48,14 +50,20 @@ final class LevelManager implements Listener {
     private static final int MAX_LEVEL = VANILLA.length;
     private static final int LEVEL_UP_DELAY = 40;
     private static final int TRADE_GOSSIP = 2;
+    static final String BYPASS_PERMISSION = "villagerkeeper.level.bypass";
 
     private final VillagerKeeperPlugin plugin;
     /** 本当の経験値(数字の文字列。ほかの記録と同じく文字列で持ち、リスポーンでも引き継ぐ。TradeManager と共通) */
     final NamespacedKey keyXp;
+    /** この村人のレベルを上げたプレイヤーの UUID(レベルアップ 1 回につき 1 つ、カンマ区切り。TradeManager と共通) */
+    final NamespacedKey keyLevelers;
 
     private boolean enabled;
     private int[] defaults = VANILLA;
     private Map<String, int[]> byProfession = Collections.emptyMap();
+    /** 1 人のプレイヤーが 1 体の村人を上げられるレベルの数(0 = 制限なし) */
+    private int perPlayer;
+    private String limitMessage = "";
 
     private final GossipSettings gossip;
     private final GossipSpreader spreader;
@@ -67,6 +75,7 @@ final class LevelManager implements Listener {
         this.gossip = gossip;
         this.spreader = spreader;
         this.keyXp = plugin.trades().keyVillagerXp;
+        this.keyLevelers = plugin.trades().keyLevelers;
     }
 
     void start() {
@@ -80,6 +89,9 @@ final class LevelManager implements Listener {
         enabled = sec != null && sec.getBoolean("enabled", true);
         defaults = VANILLA;
         Map<String, int[]> profs = new HashMap<>();
+        perPlayer = sec == null ? 0 : Math.max(0, sec.getInt("levels-per-player", 0));
+        limitMessage = sec == null ? "" : sec.getString("levels-per-player-message",
+                "&eこの村人はもうあなたの取引ではレベルが上がりません。ほかのプレイヤーに取引してもらいましょう");
         if (sec != null) {
             defaults = readThresholds(sec.getConfigurationSection("xp-to-level"), "leveling.xp-to-level", VANILLA);
             ConfigurationSection p = sec.getConfigurationSection("professions");
@@ -124,11 +136,12 @@ final class LevelManager implements Listener {
     }
 
     String describe() {
-        if (!enabled) return "バニラ(10 / 70 / 150 / 250)";
+        String limit = perPlayer > 0 ? " / 1 人が上げられるのは 1 体につき " + perPlayer + " レベルまで" : "";
+        if (!enabled) return "バニラ(10 / 70 / 150 / 250)" + limit;
         StringBuilder sb = new StringBuilder();
         sb.append(defaults[1]).append(" / ").append(defaults[2]).append(" / ").append(defaults[3]).append(" / ").append(defaults[4]);
         if (!byProfession.isEmpty()) sb.append("(職業別: ").append(String.join(", ", byProfession.keySet())).append(")");
-        return sb.toString();
+        return sb.append(limit).toString();
     }
 
     int[] thresholds(Villager v) {
@@ -144,17 +157,49 @@ final class LevelManager implements Listener {
     public void onOpen(InventoryOpenEvent event) {
         if (!(event.getInventory() instanceof MerchantInventory inv)) return;
         if (!(inv.getMerchant() instanceof Villager v) || plugin.npcs().isExternalNpc(v)) return;
-        if (!(event.getPlayer() instanceof Player)) return;
+        if (!(event.getPlayer() instanceof Player player)) return;
         if (!takesOver() || !TradeManager.isEmployed(v)) return;
         int level = v.getVillagerLevel();
         if (level < 1 || level >= MAX_LEVEL) return;
+        if (reachedLimit(v, player) && !limitMessage.isEmpty()) {
+            player.sendActionBar(LegacyComponentSerializer.legacyAmpersand().deserialize(limitMessage));
+        }
         int shown = display(ownXp(v), level, thresholds(v));
         if (shown != v.getVillagerExperience()) v.setVillagerExperience(shown);
     }
 
     /** 経験値の処理をバニラから引き取るか(レベルの値か、評判による倍率を使うとき) */
     private boolean takesOver() {
-        return enabled || gossip.xpEnabled || plugin.jobs().levelBonusActive();
+        return enabled || perPlayer > 0 || gossip.xpEnabled || plugin.jobs().levelBonusActive();
+    }
+
+    // ------------------------------------------------------------------ 1 人あたりのレベルの上限
+
+    /** このプレイヤーが、この村人のレベルをもう上げられないか */
+    boolean reachedLimit(Villager v, Player p) {
+        if (perPlayer <= 0 || p.hasPermission(BYPASS_PERMISSION)) return false;
+        return levelsBy(v, p.getUniqueId()) >= perPlayer;
+    }
+
+    int perPlayerLimit() {
+        return perPlayer;
+    }
+
+    /** このプレイヤーがこの村人のレベルを上げた回数 */
+    int levelsBy(Villager v, UUID pid) {
+        String raw = v.getPersistentDataContainer().get(keyLevelers, PersistentDataType.STRING);
+        if (raw == null || raw.isEmpty()) return 0;
+        String id = pid.toString();
+        int n = 0;
+        for (String s : raw.split(",")) if (s.trim().equals(id)) n++;
+        return n;
+    }
+
+    private void addLeveler(Villager v, UUID pid) {
+        PersistentDataContainer c = v.getPersistentDataContainer();
+        String raw = c.get(keyLevelers, PersistentDataType.STRING);
+        String next = raw == null || raw.isEmpty() ? pid.toString() : raw + "," + pid;
+        c.set(keyLevelers, PersistentDataType.STRING, next);
     }
 
     /**
@@ -191,6 +236,8 @@ final class LevelManager implements Listener {
         MerchantRecipe trade = event.getTrade();
         int recipeXp = trade.getVillagerExperience();
         boolean rewardOrb = trade.hasExperienceReward();
+        // 1 人あたりの上限に届いているプレイヤーの取引では、村人に経験値が入らず、レベルも上がらない
+        boolean capped = reachedLimit(villager, player);
         int score = Rep.score(villager, pid);   // 取引の評判を足す前の評判で決める
         int jobLevel = plugin.jobs().jobLevel(player);   // Jobs のレベルによるボーナス(連携していなければ 0)
         double vMul = gossip.villagerXpMultiplier(score) * plugin.jobs().villagerBonus(jobLevel);
@@ -202,7 +249,7 @@ final class LevelManager implements Listener {
             ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
             // 村人の経験値(本当の経験値に足し、バニラの経験値はバーの表示用に置き直す)
-            int gain = randomRound(Math.max(0, recipeXp) * vMul, rnd);
+            int gain = capped ? 0 : randomRound(Math.max(0, recipeXp) * vMul, rnd);
             int own = ownXp(villager) + gain;
             setOwnXp(villager, own);
             int level = villager.getVillagerLevel();
@@ -210,8 +257,9 @@ final class LevelManager implements Listener {
             int orb = 3 + rnd.nextInt(4);
             if (level >= 1 && level < MAX_LEVEL) {
                 villager.setVillagerExperience(display(own, level, t));
-                if (own >= t[level] && !levelUps.containsKey(villager.getUniqueId())) {
+                if (!capped && own >= t[level] && !levelUps.containsKey(villager.getUniqueId())) {
                     levelUps.put(villager.getUniqueId(), LEVEL_UP_DELAY);
+                    if (perPlayer > 0) addLeveler(villager, pid);   // レベルを上げたプレイヤーとして記録
                     orb += 5;
                 }
             } else {

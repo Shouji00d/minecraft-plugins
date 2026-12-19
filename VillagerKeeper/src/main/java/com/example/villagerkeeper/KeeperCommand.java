@@ -96,5 +96,12 @@ final class KeeperCommand implements CommandExecutor {
             int[] t = plugin.levels().thresholds(v);
             p.sendMessage("  レベル " + level + " / 経験値 " + plugin.levels().ownXp(v) + " / 次のレベルまで " + t[level]);
         }
+        LevelManager lm = plugin.levels();
+        if (lm.perPlayerLimit() > 0) {
+            int done = lm.levelsBy(v, p.getUniqueId());
+            p.sendMessage("  あなたがこの村人を上げたレベル: " + done + " / " + lm.perPlayerLimit()
+                    + (lm.reachedLimit(v, p) ? "(上限。あなたの取引では経験値が入りません)" : "")
+                    + (p.hasPermission(LevelManager.BYPASS_PERMISSION) ? "(制限なしの権限あり)" : ""));
+        }
     }
 }

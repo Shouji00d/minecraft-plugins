@@ -1,5 +1,5 @@
 name: VillagerKeeper
-version: 1.12.0
+version: 1.13.0
 main: com.example.villagerkeeper.VillagerKeeperPlugin
 api-version: '1.21'
 description: 村人の取引を設定で差し替え、プレイヤー以外の原因で死んだ村人を復活させます
@@ -15,3 +15,6 @@ permissions:
   villagerkeeper.admin:
     description: /villagerkeeper を使える
     default: op
+  villagerkeeper.level.bypass:
+    description: leveling.levels-per-player の制限を受けない(何レベルでも上げられる)
+    default: false

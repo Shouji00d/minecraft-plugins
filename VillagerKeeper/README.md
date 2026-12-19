@@ -1,15 +1,16 @@
-# VillagerKeeper 1.12.0
+# VillagerKeeper 1.13.0
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.12.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.13.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
 1.1.0 以前から更新する場合、古い config.yml は取引の書き方が違うため、いったん削除して新しいものを作り直してください。1.2.0・1.3.0 からの場合も、通貨(currency)と respawn の設定が増えたので作り直しをおすすめします。
+1.12.0 以前からの場合は、config.yml の `leveling` に `levels-per-player: 1` を足すと、1 人が 1 体の村人を上げられるのが 1 レベルまでになります(無ければ制限なし)。
 1.11.0 以前からの場合は、config.yml の `trades` に `price-variance: 0.2` を足すと値段のばらつきが有効になります(無ければばらつきなし)。既存の村人も、次に取引画面を開いたときにばらついた値段になります。
 1.8.0 からの場合は、config.yml の `trades.default-pick` を 3 にし、`trades.group-bonus` と `custom-items` セクションを足してください(農民・肉屋の候補は新しい config.yml の例を参考に)。既存の村人は、次に取引画面を開いたときに各レベルの取引が 3 つになるまで追加されます。
 1.7.0 からの場合は、config.yml に `brew-sell` セクションを足してください(無くても既定値で動きます)。
@@ -242,6 +243,24 @@ leveling:
 - 値を下げてすでに届いている村人は、次の取引から 1 つずつ上がる。値を上げても今のレベルは下がらない
 - 導入前からいる村人は、今のレベルの中での進み具合を保ったまま新しい値に置き直す
 
+### 1 人が上げられるレベルの数
+
+`leveling.levels-per-player` で、1 人のプレイヤーが 1 体の村人を上げられるレベルの数を決められる(0 か省略で制限なし)。1 にすると、村人をレベル 5 まで育てるには 4 人のプレイヤーが取引する必要があり、育った村人の取引を使うには、ほかのプレイヤーとの交易が必要になる。
+
+```yaml
+leveling:
+  levels-per-player: 1
+  levels-per-player-message: "&eこの村人はもうあなたの取引ではレベルが上がりません。ほかのプレイヤーに取引してもらいましょう"
+```
+
+- 村人のレベルを上げた(次のレベルの経験値に届く取引をした)プレイヤーを、村人ごとに記録する
+- 上限に届いたプレイヤーも取引はできるが、その村人には経験値が入らない(取引の評判・プレイヤーの経験値オーブはふつうどおり)。そのプレイヤーが取引画面を開くと、アクションバーに `levels-per-player-message` が出る(空なら出さない)
+- 別の村人なら、また 1 レベル上げられる
+- 記録はリスポーンでも引き継ぐ。職業を失う(無職に戻る)と消える
+- 導入前に上がったレベルは、だれの分にも数えない
+- 権限 `villagerkeeper.level.bypass` を持つプレイヤーは制限を受けない(OP にも既定では付かない)
+- `/vk info` で、見ている村人を自分が何レベル上げたかが出る
+
 ## 評判(ゴシップ)
 
 もとは別プラグイン VillagerGossip だったものを統合した。**VillagerGossip の jar はサーバーから外すこと**(入っていると起動時に警告が出る)。設定は config.yml の `gossip`。
@@ -284,7 +303,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.12.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.13.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 
