@@ -497,7 +497,7 @@ trades:
             group: ジュース
           # 【例】タイガ:スイートベリー
           - buy: [EMERALD:1]
-            sell: SWEET_BERRIES:12
+            sell: SWEET_BERRIES:10
             max-uses: 16
             xp: 5
             biome: taiga
@@ -3858,12 +3858,16 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # ランダムな色(16色)
           - buy: [EMERALD:1]
             sell: WHITE_TERRACOTTA:1
+            random-color: true
             max-uses: 12
             xp: 15
+          # ランダムな色(16色)
           - buy: [EMERALD:1]
             sell: WHITE_GLAZED_TERRACOTTA:1
+            random-color: true
             max-uses: 12
             xp: 15
       5:
