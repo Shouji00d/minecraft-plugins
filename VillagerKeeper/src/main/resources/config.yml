@@ -341,6 +341,10 @@ trades:
   #   follow-only:       true なら、その系統をすでに持っている村人にだけ出る
   #   always:            true なら必ず選ばれる(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
   #                      例: pick: 3 で always を 2 つ書くと「決まった 2 つ + ランダムに 1 つ」
+  #   biome:             この候補を出すバイオーム(省略可。省略するとどこでも)。複数は [swamp, jungle]
+  #                      plains / desert / savanna / snow / taiga / jungle / swamp … 村人の種類(姿)で判定
+  #                      ocean(海すべて)/ warm_ocean(暖かい海・ぬるい海) … 取引が決まるときに村人が立っている場所で判定
+  #                      行商人は立っている場所のバイオームで判定。すでに選ばれている取引は変わりません(次に選ぶときから効く)
   #   price-variance:    この取引だけの値段のばらつきの幅(省略時 trades.price-variance)。0 でばらつかせない
   #   slot:              枠の名前(省略可)。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
   #                      例: pick: 4 で always 2 つ + slot「売り」5 つ + slot「買い」5 つ → 決まった 2 つ + 売り 1 + 買い 1
@@ -376,11 +380,8 @@ trades:
   #   評判と需要の効き具合は price-multiplier で決まります(0 にすると評判・需要では動かず、村の英雄だけ効く)。
   #   buy で通貨アイテムを直接書いた取引は、バニラどおり 1 欄目の個数に掛かります。
   professions:
-    # 農民: バニラの作物の買い取り + RecipeManager の料理(custom:)・MythicMobs の食べ物(mm:)・
-    #       Brewery のジュース(sell-brew)を売る。
-    #   系統(group): パン / 甘味 / 野菜料理 / ジュース
-    #   レベル 1 で引いた系統が、レベル 2 以降で出やすくなります(group-bonus)。
-    #   follow-only の取引は、その系統をすでに持っている村人にだけ出る「上位品」です。
+
+    # 農民(Excel の「農民」シートから作成)
     farmer:
       1:
         trades:
@@ -401,32 +402,42 @@ trades:
             max-uses: 16
             xp: 1
             group: パン
+          # 玉子サンド
           - price: 2
             sell: "custom:玉子サンド:3"
             max-uses: 12
             xp: 2
             group: パン
+          # フルーツサンド
           - price: 2
             sell: "custom:フルーツサンド:3"
             max-uses: 12
             xp: 2
             group: パン
+          # ドーナッツ
           - price: 2
             sell: "custom:ドーナッツ:2"
             max-uses: 12
             xp: 2
             group: 甘味
+          # 飴
           - price: 1
             sell: "custom:飴:4"
             max-uses: 16
             xp: 1
             group: 甘味
-          - sell-brew: リンゴジュース
-            price: 3
+          - price: 3
+            sell-brew: リンゴジュース
             quality: 1-6
             max-uses: 8
             xp: 2
             group: ジュース
+          # 【例】ジャングル:カカオ豆を買い取る
+          - buy: [COCOA_BEANS:22]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 2
+            biome: jungle
       2:
         trades:
           - buy: [PUMPKIN:6]
@@ -442,42 +453,60 @@ trades:
             max-uses: 12
             xp: 5
             group: 甘味
+          # ポテトサンド
           - price: 3
             sell: "custom:ポテトサンド:3"
             max-uses: 12
             xp: 5
             group: パン
+          # ピザまん
           - price: 4
             sell: "custom:ピザまん:3"
             max-uses: 12
             xp: 5
             group: パン
+          # いちごクレープ
           - price: 4
             sell: "custom:いちごクレープ:3"
             max-uses: 12
             xp: 5
             group: 甘味
+          # チョコクレープ
           - price: 4
             sell: "custom:チョコクレープ:3"
             max-uses: 12
             xp: 5
             group: 甘味
+          # アップルグミ
           - price: 3
             sell: "mm:food_gumi_apple:4"
             max-uses: 12
             xp: 5
             group: 甘味
+          # 甘露煮野菜
           - price: 2
             sell: "custom:甘露煮野菜:1"
             max-uses: 12
             xp: 5
             group: 野菜料理
-          - sell-brew: ニンジンジュース
-            price: 4
+          - price: 4
+            sell-brew: ニンジンジュース
             quality: 2-7
             max-uses: 8
             xp: 5
             group: ジュース
+          # 【例】タイガ:スイートベリー
+          - buy: [EMERALD:1]
+            sell: SWEET_BERRIES:12
+            max-uses: 16
+            xp: 5
+            biome: taiga
+          # 【例】湿地・ジャングル:キノコを買い取る(複数バイオームの例)
+          - buy: [RED_MUSHROOM:12]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+            biome: [swamp, jungle]
       3:
         trades:
           - buy: [MELON:4]
@@ -489,38 +518,44 @@ trades:
             max-uses: 12
             xp: 10
             group: 甘味
+          # チーズまん
           - price: 5
             sell: "custom:チーズまん:3"
             max-uses: 12
             xp: 10
             group: パン
+          # チョコサンド
           - price: 5
             sell: "custom:チョコサンド:3"
             max-uses: 12
             xp: 10
             group: パン
+          # アイスクリーム
           - price: 6
             sell: "custom:アイスクリーム:4"
             max-uses: 12
             xp: 10
             group: 甘味
+          # わたあめ
           - price: 4
             sell: "custom:わたあめ:4"
             max-uses: 12
             xp: 10
             group: 甘味
+          # 山盛り野菜サラダ
           - price: 4
             sell: "custom:山盛り野菜サラダ:1"
             max-uses: 12
             xp: 10
             group: 野菜料理
+          # 山菜のポトフ
           - price: 4
             sell: "custom:山菜のポトフ:1"
             max-uses: 12
             xp: 10
             group: 野菜料理
-          - sell-brew: シードル
-            price: 6
+          - price: 6
+            sell-brew: シードル
             quality: 3-8
             max-uses: 8
             xp: 10
@@ -532,39 +567,45 @@ trades:
             max-uses: 12
             xp: 15
             group: 甘味
+          # チョココロネ
           - price: 9
             sell: "custom:チョココロネ:3"
             max-uses: 8
             xp: 15
             group: パン
             follow-only: true
+          # チョコバナナ
           - price: 6
             sell: "custom:チョコバナナ:4"
             max-uses: 12
             xp: 15
             group: 甘味
+          # 三色団子
           - price: 6
             sell: "mm:food_dango:3"
             max-uses: 12
             xp: 15
             group: 甘味
+          # ポテトグラタン
           - price: 6
             sell: "custom:ポテトグラタン:1"
             max-uses: 12
             xp: 15
             group: 野菜料理
+          # かぼちゃグラタン
           - price: 6
             sell: "custom:かぼちゃグラタン:1"
             max-uses: 12
             xp: 15
             group: 野菜料理
+          # フルーツサラダ
           - price: 5
             sell: "custom:フルーツサラダ:1"
             max-uses: 12
             xp: 15
             group: [野菜料理, 甘味]
-          - sell-brew: ベリークワス
-            price: 9
+          - price: 9
+            sell-brew: ベリークワス
             quality: 4-9
             max-uses: 6
             xp: 15
@@ -580,40 +621,42 @@ trades:
             sell: GLISTERING_MELON_SLICE:3
             max-uses: 12
             xp: 30
+          # キノコピザ
           - price: 9
             sell: "custom:キノコピザ:1"
             max-uses: 8
             xp: 30
             group: [パン, 野菜料理]
+          # 野菜カレー
           - price: 9
             sell: "custom:野菜カレー:1"
             max-uses: 8
             xp: 30
             group: 野菜料理
-          - price: 27                     # エメラルドブロック 3 個
+          # 手乗りケーキ
+          - price: 27
             sell: "mm:food_magic_cake:1"
             max-uses: 4
             xp: 30
             group: 甘味
             follow-only: true
+          # ランランサラダ
           - price: 27
             sell: "mm:food_magic_rabbit_stew_salad:1"
             max-uses: 4
             xp: 30
             group: 野菜料理
             follow-only: true
-          - sell-brew: リンゴジュース       # 高品質だけを売る上位品
-            id: sellbrew_applejuice_premium
-            price: 3
+          - price: 3
+            sell-brew: リンゴジュース
             quality: 8-10
             max-uses: 8
             xp: 30
             group: ジュース
             follow-only: true
+            id: sellbrew_applejuice_premium
 
-    # 肉屋: バニラの肉の買い取り + RecipeManager の肉料理(custom:)・MythicMobs の食べ物(mm:)・
-    #       Brewery のお酒(sell-brew / buy-brew)。
-    #   系統(group): 加工肉 / 保存食 / 肉料理 / 酒
+    # 肉屋(Excel の「肉屋」シートから作成)
     butcher:
       1:
         trades:
@@ -631,23 +674,26 @@ trades:
             max-uses: 12
             xp: 1
             group: 肉料理
+          # ソーセージ
           - price: 2
             sell: "custom:ソーセージ:4"
             max-uses: 12
             xp: 2
             group: 加工肉
+          # ペミカン
           - price: 2
             sell: "custom:ペミカン:3"
             max-uses: 12
             xp: 2
             group: 保存食
+          # 唐揚げサンド
           - price: 3
             sell: "custom:唐揚げサンド:3"
             max-uses: 12
             xp: 2
             group: 肉料理
-          - sell-brew: 狩人ビール
-            price: 5
+          - price: 5
+            sell-brew: 狩人ビール
             quality: 1-6
             max-uses: 8
             xp: 2
@@ -668,33 +714,37 @@ trades:
             max-uses: 16
             xp: 5
             group: 肉料理
+          # フランクフルト
           - price: 3
             sell: "custom:フランクフルト:2"
             max-uses: 12
             xp: 5
             group: 加工肉
+          # 肉まん
           - price: 4
             sell: "custom:肉まん:3"
             max-uses: 12
             xp: 5
             group: 加工肉
+          # 携帯食料
           - price: 4
             sell: "custom:携帯食料:2"
             max-uses: 12
             xp: 5
             group: 保存食
+          # 甘露煮肉
           - price: 3
             sell: "custom:甘露煮肉:1"
             max-uses: 12
             xp: 5
             group: 肉料理
-          - sell-brew: エール
-            price: 9
+          - price: 9
+            sell-brew: エール
             quality: 2-7
             max-uses: 8
             xp: 5
             group: 酒
-          - buy-brew: エール               # 買い取り(売り値の半分以下)
+          - buy-brew: エール
             reward: 4
             max-uses: 12
             xp: 5
@@ -709,38 +759,44 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+          # アメリカンドッグ
           - price: 5
             sell: "custom:アメリカンドッグ:2"
             max-uses: 12
             xp: 10
             group: 加工肉
+          # ホットドッグ
           - price: 6
             sell: "custom:ホットドッグ:3"
             max-uses: 12
             xp: 10
             group: 加工肉
+          # 非常用食品
           - price: 9
             sell: "custom:非常用食品:4"
             max-uses: 8
             xp: 10
             group: 保存食
+          # 戦闘糧食
           - price: 9
             sell: "mm:food_war_beef:2"
             max-uses: 8
             xp: 10
             group: 保存食
+          # ミートオムレツ
           - price: 5
             sell: "custom:ミートオムレツ:1"
             max-uses: 12
             xp: 10
             group: 肉料理
+          # 鶏ガラ風ラーメン
           - price: 5
             sell: "custom:鶏ガラ風ラーメン:1"
             max-uses: 12
             xp: 10
             group: 肉料理
-          - sell-brew: 生ビール
-            price: 9
+          - price: 9
+            sell-brew: 生ビール
             quality: 3-8
             max-uses: 8
             xp: 10
@@ -751,40 +807,46 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # ハンバーガー
           - price: 12
             sell: "custom:ハンバーガー:4"
             max-uses: 8
             xp: 15
             group: 加工肉
+          # 高級保存食
           - price: 18
             sell: "custom:高級保存食:3"
             max-uses: 6
             xp: 15
             group: 保存食
             follow-only: true
+          # ビーフカレー
           - price: 8
             sell: "custom:ビーフカレー:1"
             max-uses: 12
             xp: 15
             group: 肉料理
+          # チキンカレー
           - price: 8
             sell: "custom:チキンカレー:1"
             max-uses: 12
             xp: 15
             group: 肉料理
+          # 豚骨風ラーメン
           - price: 7
             sell: "custom:豚骨風ラーメン:1"
             max-uses: 12
             xp: 15
             group: 肉料理
+          # レーまん
           - price: 18
             sell: "mm:food_magic_nikuman:3"
             max-uses: 6
             xp: 15
             group: 加工肉
             follow-only: true
-          - sell-brew: ハイボール
-            price: 12
+          - price: 12
+            sell-brew: ハイボール
             quality: 4-9
             max-uses: 6
             xp: 15
@@ -795,43 +857,48 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # チーズバーガー
           - price: 18
             sell: "custom:チーズバーガー:4"
             max-uses: 6
             xp: 30
             group: 加工肉
             follow-only: true
+          # 煮込みハンバーグ
           - price: 12
             sell: "custom:煮込みハンバーグ:1"
             max-uses: 8
             xp: 30
             group: 肉料理
+          # 野性味オードブル
           - price: 12
             sell: "custom:野性味オードブル:1"
             max-uses: 8
             xp: 30
             group: 肉料理
-          - price: 36                     # エメラルドブロック 4 個
+          # 新天地レーション
+          - price: 36
             sell: "mm:food_magic_ration:2"
             max-uses: 4
             xp: 30
             group: 保存食
             follow-only: true
+          # ハナマルハンバーグ
           - price: 36
             sell: "mm:food_magic_rabbit_stew_hamburg:1"
             max-uses: 4
             xp: 30
             group: 肉料理
             follow-only: true
-          - sell-brew: 金の蜂蜜酒
-            price: 45
+          - price: 45
+            sell-brew: 金の蜂蜜酒
             quality: 5-10
             max-uses: 3
             xp: 30
             group: 酒
             follow-only: true
 
-    # 武器鍛冶: MythicMobs の武器(系統なし。レベルが上がるほど上位の素材)
+    # 武器鍛冶(Excel の「武器鍛冶」シートから作成)
     weaponsmith:
       1:
         trades:
@@ -843,234 +910,543 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
-          - price: 3                      # 木のレイピア
-            sell: "mm:Craft_Wooden_Sword2:1"
+            weight: 0.5
+          - buy: [EMERALD:7]
+            sell: IRON_AXE:1
             max-uses: 3
-            xp: 2
-          - price: 3                      # 木の刀
-            sell: "mm:Craft_Wooden_Sword4:1"
+            xp: 1
+            price-multiplier: 0.2
+          - buy: [EMERALD:4]
+            sell: IRON_SPEAR:1
             max-uses: 3
-            xp: 2
-          - price: 4                      # 大樹の剣
-            sell: "mm:Craft_Bigtree_Sword1:1"
-            max-uses: 3
-            xp: 2
-          - price: 4                      # 骨の剣
-            sell: "mm:Craft_Bone_Sword:1"
-            max-uses: 3
-            xp: 2
-          - price: 5                      # 石のレイピア
-            sell: "mm:Craft_Stone_Sword2:1"
-            max-uses: 3
-            xp: 2
-          - price: 5                      # 石の大剣
-            sell: "mm:Craft_Stone_Sword3:1"
-            max-uses: 3
-            xp: 2
-          - price: 5                      # 石の鎚
-            sell: "mm:Craft_Stone_Axe2:1"
-            max-uses: 3
-            xp: 2
-          - price: 3                      # 石のナイフ
-            sell: "mm:Craft_Stone_Offhand5:1"
-            max-uses: 3
-            xp: 2
-          - price: 2                     # バニラ: エンチャント付きの鉄の剣(2+5〜19)
+            xp: 1
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 7 + レベル)
+          - price: 7
             sell: IRON_SWORD:1
             random-enchant: 5-19
             max-uses: 3
             xp: 1
             price-multiplier: 0.2
+          # 鉄の刀
+          - price: 7
+            sell: "mm:Craft_Iron_Sword2:1"
+            max-uses: 3
+            xp: 2
+            price-multiplier: 0.2
+            weight: 0.2
+          # 鉄のレイピア
+          - price: 8
+            sell: "mm:Craft_Iron_Sword3:1"
+            max-uses: 3
+            xp: 2
+            price-multiplier: 0.2
+            weight: 0.2
+          # 鉄の大剣
+          - price: 13
+            sell: "mm:Craft_Iron_Sword4:1"
+            max-uses: 3
+            xp: 2
+            price-multiplier: 0.2
+            weight: 0.2
+          # 鉄の鎚
+          - price: 7
+            sell: "mm:Craft_Iron_Axe3:1"
+            max-uses: 3
+            xp: 2
+            price-multiplier: 0.2
+            weight: 0.2
+          # 鉄の鎚
+          - price: 6
+            sell: "mm:Craft_Iron_Axe2:1"
+            max-uses: 3
+            xp: 2
+            price-multiplier: 0.2
+            weight: 0.2
+          # 鉄のナイフ
+          - price: 6
+            sell: "mm:Craft_Iron_Offhand5:1"
+            max-uses: 3
+            xp: 2
+            price-multiplier: 0.2
+            weight: 0.2
       2:
         trades:
+          # 鉄の篭手（仕様を学ばせる）
+          - price: 8
+            sell: "mm:Craft_Iron_Offhand2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            always: true
           - buy: [IRON_INGOT:4]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
-          - price: 12                     # 鉄のレイピア
-            sell: "mm:Craft_Iron_Sword2:1"
+          # ランダムなエンチャント(値段 3 + レベル)
+          - price: 3
+            sell: IRON_SPEAR:1
+            random-enchant: 5-29
             max-uses: 3
             xp: 10
-          - price: 12                     # 鉄の大剣
-            sell: "mm:Craft_Iron_Sword3:1"
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 6 + レベル)
+          - price: 6
+            sell: IRON_AXE:1
+            random-enchant: 5-29
             max-uses: 3
             xp: 10
-          - price: 12                     # 鉄の刀
-            sell: "mm:Craft_Iron_Sword4:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # 鉄の鎚
-            sell: "mm:Craft_Iron_Axe2:1"
-            max-uses: 3
-            xp: 10
-          - price: 9                      # 鉄のナイフ
-            sell: "mm:Craft_Iron_Offhand5:1"
-            max-uses: 3
-            xp: 10
-          - price: 9                      # 骨の大剣
-            sell: "mm:Craft_Bone_Sword3:1"
-            max-uses: 3
-            xp: 10
-          - price: 9                      # 金のレイピア
-            sell: "mm:Craft_Golden_Sword2:1"
-            max-uses: 3
-            xp: 10
-          - price: 15                     # 蝦夷刀
-            sell: "mm:craft_sword1:1"
-            max-uses: 3
-            xp: 10
+            price-multiplier: 0.2
       3:
         trades:
-          - buy: [FLINT:24]
-            sell: EMERALD:1
-            max-uses: 12
-            xp: 20
-          - price: 27                     # ハイメタルソード
-            sell: "mm:Craft_Highiron_Sword:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルレイピア
-            sell: "mm:Craft_Highiron_Sword2:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルクレイモア
-            sell: "mm:Craft_Highiron_Sword3:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルシミター
-            sell: "mm:Craft_Highiron_Sword4:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルハンマー
-            sell: "mm:Craft_Highiron_Axe2:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # 打刀
-            sell: "mm:craft_sword4:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ブロードソード
-            sell: "mm:craft_sword44:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # 珊瑚の剣
-            sell: "mm:Craft_Coral_Sword:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # 水晶の剣
-            sell: "mm:Craft_Quartz_Sword:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # 青氷の剣
-            sell: "mm:Craft_Ice_Sword:1"
-            max-uses: 2
-            xp: 20
-      4:
-        trades:
-          - buy: [DIAMOND:1]
-            sell: EMERALD:1
+          - buy: [DIAMOND:4]
+            sell: EMERALD_BLOCK:1
             max-uses: 12
             xp: 30
-          - price: 63                     # ハイダイヤモンドソード
-            sell: "mm:Craft_Highdiamond_Sword:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # ハイダイヤモンドクレイモア
-            sell: "mm:Craft_Highdiamond_Sword3:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # ハイダイヤモンドシミター
-            sell: "mm:Craft_Highdiamond_Sword4:1"
-            max-uses: 2
-            xp: 30
-          - price: 54                     # ダイヤモンドの刀
-            sell: "mm:Craft_Diamond_Sword4:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # ルーンソード
-            sell: "mm:Craft_Rune_Sword:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # 電動の剣
-            sell: "mm:Craft_Electric_Sword:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # オブシダンソード
-            sell: "mm:Craft_Obsidian_Sword:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # 太刀
-            sell: "mm:craft_sword5:1"
-            max-uses: 2
-            xp: 30
-          - price: 81                     # 風切
-            sell: "mm:craft_sword7:1"
-            max-uses: 2
-            xp: 30
-          - price: 81                     # 火切
-            sell: "mm:craft_sword8:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # ナイトソード
-            sell: "mm:craft_sword45:1"
-            max-uses: 2
-            xp: 30
-          - price: 12                    # バニラ: エンチャント付きのダイヤの斧(12+5〜19)
+            always: true
+          # ランダムなエンチャント(値段 12 + レベル)
+          - price: 12
             sell: DIAMOND_AXE:1
             random-enchant: 5-19
             max-uses: 3
-            xp: 15
+            xp: 10
             price-multiplier: 0.2
-      5:
-        trades:
-          - price: 180                    # ハイネザライトソード
-            sell: "mm:Craft_Highnetherite_Sword:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # ハイネザライトクレイモア
-            sell: "mm:Craft_Highnetherite_Sword3:1"
-            max-uses: 1
-            xp: 30
-          - price: 135                    # ネザライトの刀
-            sell: "mm:Craft_Netherite_Sword4:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 隠者の剣
-            sell: "mm:Craft_Hermit_Sword:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 後戸の剣
-            sell: "mm:Craft_Backdoor_Sword:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 純潔の剣
-            sell: "mm:Craft_Purity_Sword:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 竜爪
-            sell: "mm:craft_sword15:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 龍牙
-            sell: "mm:craft_sword16:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 精霊剣
-            sell: "mm:craft_sword47:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # カリバーン
-            sell: "mm:craft_sword51:1"
-            max-uses: 1
-            xp: 30
-          - price: 8                     # バニラ: エンチャント付きのダイヤの剣(8+5〜19)
+          # ランダムなエンチャント(値段 6 + レベル)
+          - price: 6
+            sell: DIAMOND_SPEAR:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 8 + レベル)
+          - price: 8
             sell: DIAMOND_SWORD:1
             random-enchant: 5-19
             max-uses: 3
-            xp: 30
+            xp: 10
             price-multiplier: 0.2
+          # オブシディアンシミター
+          - price: 12
+            sell: "mm:Craft_Obsidian_Sword4:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: desert
+          # オブシディアンダガー
+          - price: 11
+            sell: "mm:Craft_Obsidian_Offhand5:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: desert
+          # 羽付き斧
+          - price: 9
+            sell: "mm:Craft_Feather_Axe:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: savanna
+          # 羽付き槍
+          - price: 8
+            sell: "mm:Craft_Feather_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: savanna
+          # 青氷のレイピア
+          - price: 18
+            sell: "mm:Craft_Ice_Sword2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # 青氷の槍
+          - price: 17
+            sell: "mm:Craft_Ice_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # 漆塗り木の剣
+          - price: 13
+            sell: "mm:Craft_Lacquer_Sword:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: taiga
+          # 漆塗り木の斧
+          - price: 15
+            sell: "mm:Craft_Lacquer_Axe:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: taiga
+          # 大樹の刀
+          - price: 10
+            sell: "mm:Craft_Bigtree_Sword4:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: jungle
+          # 大樹の槍
+          - price: 7
+            sell: "mm:Craft_Bigtree_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: jungle
+          # 水晶の腕輪
+          - price: 13
+            sell: "mm:Craft_Quartz_Offhand3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: swamp
+          # 水晶の棍棒
+          - price: 9
+            sell: "mm:Craft_Quartz_Axe3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: swamp
+          # 珊瑚のレイピア
+          - price: 5
+            sell: "mm:Craft_Coral_Sword2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: warm_ocean
+          # 珊瑚の棍棒
+          - price: 7
+            sell: "mm:Craft_Coral_Axe3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: warm_ocean
+      4:
+        trades:
+          # ダイヤモンドの篭手（仕様を学ばせる）
+          - price: 15
+            sell: "mm:Craft_Diamond_Offhand2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            always: true
+          - buy: ["mm:Material_steel:3"]
+            sell: EMERALD:12
+            max-uses: 12
+            xp: 3
+          - buy: ["mm:Material_Rust_iron:3"]
+            sell: EMERALD:10
+            max-uses: 12
+            xp: 3
+          - buy: ["mm:Material_Blood_crystal:3"]
+            sell: EMERALD:8
+            max-uses: 12
+            xp: 3
+          # サーベル
+          - price: 31
+            sell: "mm:Normal_sword6:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: desert
+          # ルーンの槍
+          - price: 25
+            sell: "mm:Craft_Rune_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: desert
+          # ハンターナイフ
+          - price: 21
+            sell: "mm:Normal_sword3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: savanna
+          # ダガー
+          - price: 25
+            sell: "mm:Normal_offsword14:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: savanna
+          # ロングソード
+          - price: 21
+            sell: "mm:Normal_sword13:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # バスタードソード
+          - price: 23
+            sell: "mm:Normal_sword14:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # グラブ
+          - price: 13
+            sell: "mm:Normal_Axe8:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # 強化
+          - buy: [EMERALD:8, DIAMOND_SWORD]
+            sell: "mm:Normal_sword4:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: taiga
+          # 強化
+          - buy: [EMERALD:8, DIAMOND_AXE]
+            sell: "mm:Normal_Axe3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: taiga
+          # ククリ刀
+          - price: 14
+            sell: "mm:Normal_Axe5:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: jungle
+          # ハイメタルスピア
+          - price: 17
+            sell: "mm:Craft_Highiron_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: jungle
+          # 日本刀
+          - buy: [EMERALD:20, IRON_INGOT:16]
+            sell: "mm:Normal_sword8:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: swamp
+          # 水晶のシャベル
+          - price: 6
+            sell: "mm:Craft_Quartz_Shovel:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: swamp
+          # 【例】暖かい海:トライデント
+          - price: 24
+            sell: TRIDENT:1
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: warm_ocean
+          # 銛
+          - buy: [TRIDENT:1, TURTLE_SCUTE:1]
+            sell: "mm:Normal_Trident:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            biome: warm_ocean
+      5:
+        trades:
+          # ネザライトの篭手
+          - price: 25
+            sell: "mm:Craft_Netherite_Offhand2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            always: true
+          # 鋼の剣
+          - price: 20
+            sell: "mm:Normal_sword2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          # 鋼の斧
+          - price: 18
+            sell: "mm:Normal_Axe1:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 24 + レベル)
+          - price: 24
+            sell: NETHERITE_AXE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 12 + レベル)
+          - price: 12
+            sell: NETHERITE_SPEAR:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 16 + レベル)
+          - price: 16
+            sell: NETHERITE_SWORD:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+          # 大地の剣
+          - price: 43
+            sell: "mm:Nether_sword2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: desert
+          # 大地の篭手
+          - price: 48
+            sell: "mm:NetherShild4:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: desert
+          # 太陽の斧
+          - buy: ["mm:1EBc_hikikaekenn:27"]
+            sell: "mm:Ender_Axe1:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: desert
+          # 血に飢えた剣
+          - price: 42
+            sell: "mm:Nether_sword3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: savanna
+          # 血に飢えた鉈
+          - price: 44
+            sell: "mm:Nether_Axe1:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: savanna
+          # 狂戦士の大剣
+          - buy: ["mm:1EBc_hikikaekenn:34"]
+            sell: "mm:Curse_sword3:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: savanna
+          # 銀の剣
+          - price: 31
+            sell: "mm:Hy_sword3:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # 銀の斧
+          - price: 26
+            sell: "mm:Hy_Axe1:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
+          # はやぶさの篭手
+          - buy: ["mm:1EBc_hikikaekenn:37"]
+            sell: "mm:MagicShild3:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: snow
+          # イケてる剣
+          - price: 30
+            sell: "mm:Hy_sword2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: taiga
+          # ハイダイヤモンドスピア
+          - price: 27
+            sell: "mm:Craft_Highdiamond_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: taiga
+          # 流星の剣
+          - buy: ["mm:1EBc_hikikaekenn:35"]
+            sell: "mm:Great_sword4:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: taiga
+          # 獣の牙剣
+          - price: 25
+            sell: "mm:Hy_sword1:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: jungle
+          # ハイネザライトスピア
+          - price: 35
+            sell: "mm:Craft_Highnetherite_Spear:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: jungle
+          # 精霊の剣
+          - buy: ["mm:1EBc_hikikaekenn:26"]
+            sell: "mm:Magic_sword3:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: jungle
+          # バトルアックス
+          - price: 24
+            sell: "mm:Normal_Axe2:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: swamp
+          # ゼロソード
+          - price: 53
+            sell: "mm:Normal_sword10:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: swamp
+          # グレートソード
+          - buy: ["mm:1EBc_hikikaekenn:24"]
+            sell: "mm:Great_sword2:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: swamp
+          # 少女の剣
+          - price: 39
+            sell: "mm:Nether_sword1:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: warm_ocean
+          # 光の剣
+          - price: 45
+            sell: "mm:Nether_sword4:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: warm_ocean
+          # 幻想の剣
+          - buy: ["mm:1EBc_hikikaekenn:27"]
+            sell: "mm:Dragon_sword2:1"
+            max-uses: 1
+            xp: 10
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: warm_ocean
 
-    # 防具鍛冶: MythicMobs の防具・盾・アクセサリー(系統なし)
+    # 防具鍛冶(Excel の「防具鍛冶」シートから作成)
     armorer:
       1:
         trades:
@@ -1082,340 +1458,1259 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
-          - price: 3                      # 木のリボン
-            sell: "mm:Craft_Wooden_Helmet:1"
-            max-uses: 3
-            xp: 2
-          - price: 3                      # 木のチュニック
-            sell: "mm:Craft_Wooden_Chestplate:1"
-            max-uses: 3
-            xp: 2
-          - price: 3                      # 木のスカート
-            sell: "mm:Craft_Wooden_Leggings:1"
-            max-uses: 3
-            xp: 2
-          - price: 3                      # 木の靴
-            sell: "mm:Craft_Wooden_Boots:1"
-            max-uses: 3
-            xp: 2
-          - price: 4                      # ウールリボン
-            sell: "mm:Craft_Wool_Helmet:1"
-            max-uses: 3
-            xp: 2
-          - price: 4                      # ウールドレス
-            sell: "mm:Craft_Wool_Chestplate:1"
-            max-uses: 3
-            xp: 2
-          - price: 4                      # ウールスカート
-            sell: "mm:Craft_Wool_Leggings:1"
-            max-uses: 3
-            xp: 2
-          - price: 4                      # ウールブーツ
-            sell: "mm:Craft_Wool_Boots:1"
-            max-uses: 3
-            xp: 2
-          - price: 4                      # 石の盾
-            sell: "mm:Craft_Stone_Offhand6:1"
-            max-uses: 3
-            xp: 2
-          - price: 3                      # 皮の手袋
+          # 皮の手袋
+          - buy: [EMERALD:4]
             sell: "mm:Craft_Wooden_Offhand1:1"
             max-uses: 3
             xp: 2
-          - price: 3                      # 木の腕輪
+          # 木の腕輪
+          - buy: [EMERALD:4]
             sell: "mm:Craft_Wooden_Offhand3:1"
             max-uses: 3
             xp: 2
+          # バニラ
+          - buy: [EMERALD:5]
+            sell: IRON_HELMET:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:9]
+            sell: IRON_CHESTPLATE:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:7]
+            sell: IRON_LEGGINGS:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:4]
+            sell: IRON_BOOTS:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:5]
+            sell: SHIELD:1
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # 【例】暖かい海:カメのウロコを買い取る
+          - buy: [TURTLE_SCUTE:3]
+            sell: EMERALD:2
+            max-uses: 12
+            xp: 2
+            biome: warm_ocean
       2:
         trades:
           - buy: [IRON_INGOT:4]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
-          - price: 9                      # 厚手のリボン
-            sell: "mm:Craft_Thick_Helmet:1"
-            max-uses: 3
-            xp: 10
-          - price: 9                      # 厚手のドレス
-            sell: "mm:Craft_Thick_Chestplate:1"
-            max-uses: 3
-            xp: 10
-          - price: 9                      # 厚手のスカート
-            sell: "mm:Craft_Thick_Leggings:1"
-            max-uses: 3
-            xp: 10
-          - price: 9                      # 厚手の靴
-            sell: "mm:Craft_Thick_Boots:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # ファイバーグラス
-            sell: "mm:Craft_Fiberglass_Helmet:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # ファイバーベスト
-            sell: "mm:Craft_Fiberglass_Chestplate:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # ファイバーレッグ
-            sell: "mm:Craft_Fiberglass_Leggings:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # ファイバーブーツ
-            sell: "mm:Craft_Fiberglass_Boots:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # 鉄の盾
+          # 鉄の盾
+          - price: 12
             sell: "mm:Craft_Iron_Offhand6:1"
             max-uses: 3
             xp: 10
-          - price: 9                      # 骨の盾
-            sell: "mm:Craft_Bone_Offhand6:1"
+          # 鉄の手袋
+          - price: 12
+            sell: "mm:Craft_Iron_Offhand1:1"
             max-uses: 3
             xp: 10
-          - price: 12                     # 鉄の篭手
-            sell: "mm:Craft_Iron_Offhand2:1"
-            max-uses: 3
-            xp: 10
-          - price: 12                     # 鉄の指輪
+          # 鉄の指輪
+          - price: 12
             sell: "mm:Craft_Iron_Offhand4:1"
             max-uses: 3
             xp: 10
+          # バニラ
+          - buy: [EMERALD:1]
+            sell: CHAINMAIL_HELMET:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:4]
+            sell: CHAINMAIL_CHESTPLATE:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:3]
+            sell: CHAINMAIL_LEGGINGS:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+          # バニラ
+          - buy: [EMERALD:1]
+            sell: CHAINMAIL_BOOTS:1
+            max-uses: 12
+            xp: 5
+            price-multiplier: 0.2
+          # 【例】雪原:氷渡りの鉄のブーツ
+          - price: 12
+            sell: IRON_BOOTS:1
+            enchant: "frost_walker:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: snow
       3:
         trades:
           - buy: [LAVA_BUCKET:1]
             sell: EMERALD:1
             max-uses: 12
             xp: 20
-          - price: 27                     # ハイメタルヘルム
-            sell: "mm:Craft_Highiron_Helmet:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルプレート
-            sell: "mm:Craft_Highiron_Chestplate:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルレギンス
-            sell: "mm:Craft_Highiron_Leggings:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ハイメタルブーツ
-            sell: "mm:Craft_Highiron_Boots:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ルーンヘルメット
-            sell: "mm:Craft_Rune_Helmet:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ルーンベスト
-            sell: "mm:Craft_Rune_Chestplate:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ルーンレギンス
-            sell: "mm:Craft_Rune_Leggings:1"
-            max-uses: 2
-            xp: 20
-          - price: 27                     # ルーンブーツ
-            sell: "mm:Craft_Rune_Boots:1"
-            max-uses: 2
-            xp: 20
-          - price: 18                     # 金の盾
+          # 金の盾
+          - price: 18
             sell: "mm:Craft_Golden_Offhand6:1"
             max-uses: 2
             xp: 20
-          - price: 27                     # 珊瑚の盾
-            sell: "mm:Craft_Coral_Offhand6:1"
+          # ランダムなエンチャント(値段 8 + レベル)
+          - price: 8
+            sell: DIAMOND_HELMET:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 16 + レベル)
+          - price: 16
+            sell: DIAMOND_CHESTPLATE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 14 + レベル)
+          - price: 14
+            sell: DIAMOND_LEGGINGS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 8 + レベル)
+          - price: 8
+            sell: DIAMOND_BOOTS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # オブシディアンリボン
+          - price: 18
+            sell: "mm:Craft_Obsidian_Helmet:1"
             max-uses: 2
             xp: 20
-          - price: 27                     # 水晶の盾
+            biome: desert
+          # オブシディアンチュニック
+          - price: 27
+            sell: "mm:Craft_Obsidian_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: desert
+          # オブシディアンスカート
+          - price: 24
+            sell: "mm:Craft_Obsidian_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: desert
+          # オブシディアンブーツ
+          - price: 15
+            sell: "mm:Craft_Obsidian_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: desert
+          # オブシダンシールド
+          - price: 21
+            sell: "mm:Craft_Obsidian_Offhand6:1"
+            max-uses: 2
+            xp: 20
+            biome: desert
+          # 羽付きリボン
+          - price: 8
+            sell: "mm:Craft_Feather_Helmet:1"
+            max-uses: 2
+            xp: 20
+            biome: savanna
+          # 羽付きチェストプレート
+          - price: 16
+            sell: "mm:Craft_Feather_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: savanna
+          # 羽付きスカート
+          - price: 14
+            sell: "mm:Craft_Feather_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: savanna
+          # 羽付きブーツ
+          - price: 8
+            sell: "mm:Craft_Feather_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: savanna
+          # 青氷のリボン
+          - price: 18
+            sell: "mm:Craft_Ice_Helmet:1"
+            max-uses: 2
+            xp: 20
+            biome: snow
+          # 青氷のドレス
+          - price: 32
+            sell: "mm:Craft_Ice_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: snow
+          # 青氷のスカート
+          - price: 28
+            sell: "mm:Craft_Ice_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: snow
+          # 青氷のブーツ
+          - price: 18
+            sell: "mm:Craft_Ice_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: snow
+          # 青氷の盾
+          - price: 24
+            sell: "mm:Craft_Ice_Offhand6:1"
+            max-uses: 2
+            xp: 20
+            biome: snow
+          # なめし皮のリボン(【案】漆塗りは防具が無いので、なめし皮で代わり)
+          - price: 8
+            sell: "mm:Craft_Tanning_Helmet:1"
+            max-uses: 2
+            xp: 20
+            biome: taiga
+          # なめし皮のチェストプレート
+          - price: 16
+            sell: "mm:Craft_Tanning_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: taiga
+          # なめし皮のスカート
+          - price: 14
+            sell: "mm:Craft_Tanning_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: taiga
+          # なめし皮のブーツ
+          - price: 8
+            sell: "mm:Craft_Tanning_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: taiga
+          # 金の指輪
+          - price: 20
+            sell: "mm:Craft_Golden_Offhand4:1"
+            max-uses: 2
+            xp: 20
+            biome: taiga
+          # 金の腕輪
+          - price: 20
+            sell: "mm:Craft_Golden_Offhand3:1"
+            max-uses: 2
+            xp: 20
+            biome: taiga
+          # 大樹の兜
+          - price: 9
+            sell: "mm:Craft_Bigtree_Helmet:1"
+            max-uses: 2
+            xp: 20
+            biome: jungle
+          # 大樹の鎧
+          - price: 18
+            sell: "mm:Craft_Bigtree_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: jungle
+          # 大樹の膝当て
+          - price: 16
+            sell: "mm:Craft_Bigtree_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: jungle
+          # 大樹の靴
+          - price: 9
+            sell: "mm:Craft_Bigtree_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: jungle
+          # 大樹の盾
+          - price: 8
+            sell: "mm:Craft_Bigtree_Offhand6:1"
+            max-uses: 2
+            xp: 20
+            biome: jungle
+          # 大樹の指輪
+          - price: 8
+            sell: "mm:Craft_Bigtree_Offhand4:1"
+            max-uses: 2
+            xp: 20
+            biome: jungle
+          # 水晶の手袋
+          - price: 6
+            sell: "mm:Craft_Quartz_Offhand1:1"
+            max-uses: 2
+            xp: 20
+            biome: swamp
+          # 水晶の腕輪
+          - price: 6
+            sell: "mm:Craft_Quartz_Offhand3:1"
+            max-uses: 2
+            xp: 20
+            biome: swamp
+          # 水晶の盾
+          - price: 6
             sell: "mm:Craft_Quartz_Offhand6:1"
             max-uses: 2
             xp: 20
+            biome: swamp
+          # 水晶のヘルメット
+          - price: 5
+            sell: "mm:Craft_Quartz_Helmet:1"
+            max-uses: 2
+            xp: 20
+            biome: swamp
+          # 水晶のチェストプレート
+          - price: 9
+            sell: "mm:Craft_Quartz_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: swamp
+          # 水晶のレギンス
+          - price: 7
+            sell: "mm:Craft_Quartz_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: swamp
+          # 水晶のブーツ
+          - price: 4
+            sell: "mm:Craft_Quartz_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: swamp
+          # 珊瑚の指輪
+          - price: 8
+            sell: "mm:Craft_Coral_Offhand4:1"
+            max-uses: 2
+            xp: 20
+            biome: warm_ocean
+          # 珊瑚の盾
+          - price: 8
+            sell: "mm:Craft_Coral_Offhand6:1"
+            max-uses: 2
+            xp: 20
+            biome: warm_ocean
+          # 【例】暖かい海:カメの甲羅
+          - price: 20
+            sell: TURTLE_HELMET:1
+            max-uses: 2
+            xp: 20
+            price-multiplier: 0.2
+            biome: warm_ocean
+          # 珊瑚のリボン
+          - price: 6
+            sell: "mm:Craft_Coral_Helmet:1"
+            max-uses: 2
+            xp: 20
+            biome: warm_ocean
+          # 珊瑚のチュニック
+          - price: 11
+            sell: "mm:Craft_Coral_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            biome: warm_ocean
+          # 珊瑚のスカート
+          - price: 9
+            sell: "mm:Craft_Coral_Leggings:1"
+            max-uses: 2
+            xp: 20
+            biome: warm_ocean
+          # 珊瑚のブーツ
+          - price: 5
+            sell: "mm:Craft_Coral_Boots:1"
+            max-uses: 2
+            xp: 20
+            biome: warm_ocean
       4:
         trades:
           - buy: [DIAMOND:1]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
-          - price: 63                     # ハイダイヤモンドヘルム
-            sell: "mm:Craft_Highdiamond_Helmet:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # ハイダイヤモンドプレート
-            sell: "mm:Craft_Highdiamond_Chestplate:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # ハイダイヤモンドレギンス
-            sell: "mm:Craft_Highdiamond_Leggings:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # ハイダイヤモンドブーツ
-            sell: "mm:Craft_Highdiamond_Boots:1"
-            max-uses: 2
-            xp: 30
-          - price: 54                     # ケブラーヘルム
-            sell: "mm:Craft_Kevlar_Helmet:1"
-            max-uses: 2
-            xp: 30
-          - price: 54                     # ケブラーアーマー
-            sell: "mm:Craft_Kevlar_Chestplate:1"
-            max-uses: 2
-            xp: 30
-          - price: 54                     # ケブラーレギンス
-            sell: "mm:Craft_Kevlar_Leggings:1"
-            max-uses: 2
-            xp: 30
-          - price: 54                     # ケブラーブーツ
-            sell: "mm:Craft_Kevlar_Boots:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # 電動のヘルメット
-            sell: "mm:Craft_Electric_Helmet:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # 電動のチェストプレート
-            sell: "mm:Craft_Electric_Chestplate:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # 電動のレギンス
-            sell: "mm:Craft_Electric_Leggings:1"
-            max-uses: 2
-            xp: 30
-          - price: 72                     # 電動のブーツ
-            sell: "mm:Craft_Electric_Boots:1"
-            max-uses: 2
-            xp: 30
-          - price: 63                     # ダイヤモンドの盾
+          # ダイヤモンドの盾
+          - price: 15
             sell: "mm:Craft_Diamond_Offhand6:1"
             max-uses: 2
             xp: 30
-          - price: 63                     # オブシダンシールド
-            sell: "mm:Craft_Obsidian_Offhand6:1"
+          # エンチャント無し(エンチャント付きの元値の約1.1倍)
+          - price: 9
+            sell: DIAMOND_HELMET:1
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # エンチャント無し(エンチャント付きの元値の約1.1倍)
+          - price: 18
+            sell: DIAMOND_CHESTPLATE:1
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # エンチャント無し(エンチャント付きの元値の約1.1倍)
+          - price: 15
+            sell: DIAMOND_LEGGINGS:1
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # エンチャント無し(エンチャント付きの元値の約1.1倍)
+          - price: 9
+            sell: DIAMOND_BOOTS:1
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # 旅のヘアバンド
+          - price: 20
+            sell: "mm:Normal2_helmet1:1"
             max-uses: 2
             xp: 30
-          - price: 14                    # バニラ: エンチャント付きのダイヤのレギンス(14+5〜19)
-            sell: DIAMOND_LEGGINGS:1
+            biome: desert
+          # ブリガンダイン
+          - price: 30
+            sell: "mm:Normal2_chestplate1:1"
+            max-uses: 2
+            xp: 30
+            biome: desert
+          # 毛皮の腰巻
+          - price: 27
+            sell: "mm:Normal2_leggings1:1"
+            max-uses: 2
+            xp: 30
+            biome: desert
+          # フォレストウォーカー
+          - price: 18
+            sell: "mm:Normal2_boots1:1"
+            max-uses: 2
+            xp: 30
+            biome: desert
+          # ガーターベルト
+          - price: 24
+            sell: "mm:Normal_belt3:1"
+            max-uses: 2
+            xp: 30
+            biome: desert
+          # ハンターヘルム
+          - price: 18
+            sell: "mm:Normal_helmet1:1"
+            max-uses: 2
+            xp: 30
+            biome: savanna
+          # ハンターメイル
+          - price: 32
+            sell: "mm:Normal_chestplate1:1"
+            max-uses: 2
+            xp: 30
+            biome: savanna
+          # ハンターグリーヴ
+          - price: 28
+            sell: "mm:Normal_leggings1:1"
+            max-uses: 2
+            xp: 30
+            biome: savanna
+          # ハンターブーツ
+          - price: 18
+            sell: "mm:Normal_boots1:1"
+            max-uses: 2
+            xp: 30
+            biome: savanna
+          # アーメット
+          - price: 20
+            sell: "mm:Normal2_helmet2:1"
+            max-uses: 2
+            xp: 30
+            biome: snow
+          # プレートアーマー
+          - price: 30
+            sell: "mm:Normal2_chestplate2:1"
+            max-uses: 2
+            xp: 30
+            biome: snow
+          # プレートフォールド
+          - price: 27
+            sell: "mm:Normal2_leggings2:1"
+            max-uses: 2
+            xp: 30
+            biome: snow
+          # ソールレット
+          - price: 18
+            sell: "mm:Normal2_boots2:1"
+            max-uses: 2
+            xp: 30
+            biome: snow
+          # ツールベルト
+          - price: 24
+            sell: "mm:Normal_belt4:1"
+            max-uses: 2
+            xp: 30
+            biome: snow
+          # 強化されしヘルメット
+          - price: 28
+            sell: "mm:Normal_helmet4:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # 強化されしチェストプレート
+          - price: 28
+            sell: "mm:Normal_chestplate4:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # 強化されしレギンス
+          - price: 28
+            sell: "mm:Normal_leggings4:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # 強化されしブーツ
+          - price: 28
+            sell: "mm:Normal_boots4:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # 強化されし盾
+          - price: 20
+            sell: "mm:NormalShild2:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # ガレア
+          - buy: [EMERALD:8, DIAMOND_HELMET]
+            sell: "mm:Normal2_helmet3:1"
+            max-uses: 2
+            xp: 30
+            biome: jungle
+          # ロリカ・セグメンタタ
+          - buy: [EMERALD:8, DIAMOND_CHESTPLATE]
+            sell: "mm:Normal2_chestplate3:1"
+            max-uses: 2
+            xp: 30
+            biome: jungle
+          # グレアウェ
+          - buy: [EMERALD:8, DIAMOND_LEGGINGS]
+            sell: "mm:Normal2_leggings3:1"
+            max-uses: 2
+            xp: 30
+            biome: jungle
+          # カリガ
+          - buy: [EMERALD:8, DIAMOND_BOOTS]
+            sell: "mm:Normal2_boots3:1"
+            max-uses: 2
+            xp: 30
+            biome: jungle
+          # 戦士のベルト
+          - price: 25
+            sell: "mm:Normal_belt2:1"
+            max-uses: 2
+            xp: 30
+            biome: jungle
+          # スライムのヘルメット
+          - price: 8
+            sell: "mm:Craft_Slime_Helmet:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # スライムのチェストプレート
+          - price: 16
+            sell: "mm:Craft_Slime_Chestplate:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # スライムのレギンス
+          - price: 14
+            sell: "mm:Craft_Slime_Leggings:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # スライムのブーツ
+          - price: 8
+            sell: "mm:Craft_Slime_Boots:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # スライムの盾
+          - price: 21
+            sell: "mm:Craft_Slime_Offhand6:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # スライムの手袋
+          - price: 20
+            sell: "mm:Craft_Slime_Offhand1:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # 黒い帯
+          - price: 12
+            sell: "mm:Normal_belt1:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # プラスチックのヘルメット
+          - price: 8
+            sell: "mm:Normal2_helmet4:1"
+            max-uses: 2
+            xp: 30
+            biome: warm_ocean
+          # プラスチックのチェストプレート
+          - price: 16
+            sell: "mm:Normal2_chestplate4:1"
+            max-uses: 2
+            xp: 30
+            biome: warm_ocean
+          # プラスチックのグリーヴ
+          - price: 14
+            sell: "mm:Normal2_leggings4:1"
+            max-uses: 2
+            xp: 30
+            biome: warm_ocean
+          # プラスチックのブーツ
+          - price: 8
+            sell: "mm:Normal2_boots4:1"
+            max-uses: 2
+            xp: 30
+            biome: warm_ocean
+          # 黒い帯
+          - price: 24
+            sell: "mm:Normal_belt1:1"
+            max-uses: 2
+            xp: 30
+            biome: warm_ocean
+          # ランダムなエンチャント(値段 8 + レベル)
+          - price: 16
+            sell: NETHERITE_HELMET:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          - price: 8                     # バニラ: エンチャント付きのダイヤのブーツ(8+5〜19)
-            sell: DIAMOND_BOOTS:1
+          # ランダムなエンチャント(値段 16 + レベル)
+          - price: 32
+            sell: NETHERITE_CHESTPLATE:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 14 + レベル)
+          - price: 28
+            sell: NETHERITE_LEGGINGS:1
+            random-enchant: 5-19
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # ランダムなエンチャント(値段 8 + レベル)
+          - price: 16
+            sell: NETHERITE_BOOTS:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
       5:
         trades:
-          - price: 180                    # ハイネザライトヘルム
-            sell: "mm:Craft_Highnetherite_Helmet:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # ハイネザライトプレート
-            sell: "mm:Craft_Highnetherite_Chestplate:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # ハイネザライトレギンス
-            sell: "mm:Craft_Highnetherite_Leggings:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # ハイネザライトブーツ
-            sell: "mm:Craft_Highnetherite_Boots:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 隠者の兜
-            sell: "mm:Craft_Hermit_Helmet:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 隠者の鎧
-            sell: "mm:Craft_Hermit_Chestplate:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 隠者の腰当て
-            sell: "mm:Craft_Hermit_Leggings:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 隠者の靴
-            sell: "mm:Craft_Hermit_Boots:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 後戸の兜
-            sell: "mm:Craft_Backdoor_Helmet:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 後戸の鎧
-            sell: "mm:Craft_Backdoor_Chestplate:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 後戸の腰当て
-            sell: "mm:Craft_Backdoor_Leggings:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # 後戸の靴
-            sell: "mm:Craft_Backdoor_Boots:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 純潔の兜
-            sell: "mm:Craft_Purity_Helmet:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 純潔の鎧
-            sell: "mm:Craft_Purity_Chestplate:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 純潔の腰当て
-            sell: "mm:Craft_Purity_Leggings:1"
-            max-uses: 1
-            xp: 30
-          - price: 270                    # 純潔の靴
-            sell: "mm:Craft_Purity_Boots:1"
-            max-uses: 1
-            xp: 30
-          - price: 180                    # ネザライトの盾
+          # ネザライトの盾
+          - price: 32
             sell: "mm:Craft_Netherite_Offhand6:1"
             max-uses: 1
             xp: 30
-          - price: 180                    # ネザライトの指輪
+          # ネザライトの指輪
+          - price: 28
             sell: "mm:Craft_Netherite_Offhand4:1"
             max-uses: 1
             xp: 30
-          - price: 8                     # バニラ: エンチャント付きのダイヤのヘルメット(8+5〜19)
-            sell: DIAMOND_HELMET:1
-            random-enchant: 5-19
-            max-uses: 3
+          # 鋼の兜
+          - price: 8
+            sell: "mm:Normal_helmet2:1"
+            max-uses: 1
             xp: 30
-            price-multiplier: 0.2
-          - price: 16                    # バニラ: エンチャント付きのダイヤのチェストプレート(16+5〜19)
-            sell: DIAMOND_CHESTPLATE:1
-            random-enchant: 5-19
-            max-uses: 3
+          # 鋼の鎧
+          - price: 16
+            sell: "mm:Normal_chestplate2:1"
+            max-uses: 1
             xp: 30
-            price-multiplier: 0.2
+          # 鋼の腰当
+          - price: 14
+            sell: "mm:Normal_leggings2:1"
+            max-uses: 1
+            xp: 30
+          # 鋼の靴
+          - price: 8
+            sell: "mm:Normal_boots2:1"
+            max-uses: 1
+            xp: 30
+          # 鋼の盾
+          - price: 15
+            sell: "mm:NormalShild:1"
+            max-uses: 1
+            xp: 30
+          # 大地の兜
+          - price: 16
+            sell: "mm:Nether_helmet3:1"
+            max-uses: 1
+            xp: 30
+            biome: desert
+          # 大地の鎧
+          - price: 32
+            sell: "mm:Nether_chestplate3:1"
+            max-uses: 1
+            xp: 30
+            biome: desert
+          # 大地の腰巻
+          - price: 28
+            sell: "mm:Nether_leggings3:1"
+            max-uses: 1
+            xp: 30
+            biome: desert
+          # 大地の靴
+          - price: 16
+            sell: "mm:Nether_boots3:1"
+            max-uses: 1
+            xp: 30
+            biome: desert
+          # チャンピオンベルト
+          - price: 50
+            sell: "mm:Hy_belt2:1"
+            max-uses: 1
+            xp: 30
+            biome: desert
+          # 太陽の兜(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:18"]
+            sell: "mm:Ender_helmet2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: desert
+          # 太陽の鎧(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:32"]
+            sell: "mm:Ender_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: desert
+          # 太陽の腰当(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:27"]
+            sell: "mm:Ender_leggings2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: desert
+          # 太陽の靴(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:18"]
+            sell: "mm:Ender_boots2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: desert
+          # 太陽の盾(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:24"]
+            sell: "mm:EnderShild2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: desert
+          # 血に飢えた兜
+          - price: 18
+            sell: "mm:Nether_helmet2:1"
+            max-uses: 1
+            xp: 30
+            biome: savanna
+          # 血に飢えた鎧
+          - price: 35
+            sell: "mm:Nether_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            biome: savanna
+          # 血に飢えた腰当
+          - price: 31
+            sell: "mm:Nether_leggings2:1"
+            max-uses: 1
+            xp: 30
+            biome: savanna
+          # 血に飢えた靴
+          - price: 18
+            sell: "mm:Nether_boots2:1"
+            max-uses: 1
+            xp: 30
+            biome: savanna
+          # 血に飢えた盾
+          - price: 35
+            sell: "mm:NetherShild2:1"
+            max-uses: 1
+            xp: 30
+            biome: savanna
+          # レトロガーターベルト
+          - price: 50
+            sell: "mm:Hy_belt3:1"
+            max-uses: 1
+            xp: 30
+            biome: savanna
+          # 狂戦士の大兜(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:22"]
+            sell: "mm:Curse_helmet2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: savanna
+          # 狂戦士の甲冑(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:44"]
+            sell: "mm:Curse_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: savanna
+          # 狂戦士の脛当て(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:38"]
+            sell: "mm:Curse_leggings2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: savanna
+          # 狂戦士の長靴(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:22"]
+            sell: "mm:Curse_boots2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: savanna
+          # 狂戦士の盾(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:27"]
+            sell: "mm:CurseShild2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: savanna
+          # 銀の兜
+          - price: 16
+            sell: "mm:Hy_helmet2:1"
+            max-uses: 1
+            xp: 30
+            biome: snow
+          # 銀の鎧
+          - price: 32
+            sell: "mm:Hy_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            biome: snow
+          # 銀の腰当
+          - price: 28
+            sell: "mm:Hy_leggings2:1"
+            max-uses: 1
+            xp: 30
+            biome: snow
+          # 銀の靴
+          - price: 16
+            sell: "mm:Hy_boots2:1"
+            max-uses: 1
+            xp: 30
+            biome: snow
+          # 銀の盾
+          - price: 30
+            sell: "mm:HyShild2:1"
+            max-uses: 1
+            xp: 30
+            biome: snow
+          # ハイテクベルト
+          - price: 50
+            sell: "mm:Hy_belt4:1"
+            max-uses: 1
+            xp: 30
+            biome: snow
+          # はやぶさの兜(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:25"]
+            sell: "mm:Magic_helmet2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: snow
+          # はやぶさの鎧(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:50"]
+            sell: "mm:Magic_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: snow
+          # はやぶさの腰当(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:45"]
+            sell: "mm:Magic_leggings2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: snow
+          # はやぶさの靴(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:25"]
+            sell: "mm:Magic_boots2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: snow
+          # ハイダイヤモンドヘルム
+          - price: 60
+            sell: "mm:Craft_Highdiamond_Helmet:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # ハイダイヤモンドプレート
+          - price: 120
+            sell: "mm:Craft_Highdiamond_Chestplate:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # ハイダイヤモンドレギンス
+          - price: 100
+            sell: "mm:Craft_Highdiamond_Leggings:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # ハイダイヤモンドブーツ
+          - price: 50
+            sell: "mm:Craft_Highdiamond_Boots:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # イケてる帽子
+          - price: 21
+            sell: "mm:Hy_helmet3:1"
+            max-uses: 1
+            xp: 30
+            biome: taiga
+          # イケてる服
+          - price: 40
+            sell: "mm:Hy_chestplate3:1"
+            max-uses: 1
+            xp: 30
+            biome: taiga
+          # イケてるズボン
+          - price: 36
+            sell: "mm:Hy_leggings3:1"
+            max-uses: 1
+            xp: 30
+            biome: taiga
+          # イケてる靴
+          - price: 21
+            sell: "mm:Hy_boots3:1"
+            max-uses: 1
+            xp: 30
+            biome: taiga
+          # イケてる腕輪
+          - price: 38
+            sell: "mm:HyShild3:1"
+            max-uses: 1
+            xp: 30
+            biome: taiga
+          # 流星のヘルメット(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:23"]
+            sell: "mm:Great_helmet4:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: taiga
+          # 流星のチェストプレート(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:46"]
+            sell: "mm:Great_chestplate4:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: taiga
+          # 流星のレギンス(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:40"]
+            sell: "mm:Great_leggings4:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: taiga
+          # 流星のブーツ(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:23"]
+            sell: "mm:Great_boots4:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: taiga
+          # 流星の盾(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:36"]
+            sell: "mm:GreatShild2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: taiga
+          # ハイネザライトヘルム
+          - price: 120
+            sell: "mm:Craft_Highnetherite_Helmet:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # ハイネザライトプレート
+          - price: 240
+            sell: "mm:Craft_Highnetherite_Chestplate:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # ハイネザライトレギンス
+          - price: 200
+            sell: "mm:Craft_Highnetherite_Leggings:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # ハイネザライトブーツ
+          - price: 120
+            sell: "mm:Craft_Highnetherite_Boots:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # 獣皮のリボン
+          - price: 20
+            sell: "mm:Hy_helmet1:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # 獣皮のドレス
+          - price: 38
+            sell: "mm:Hy_chestplate1:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # 獣皮のスカート
+          - price: 34
+            sell: "mm:Hy_leggings1:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # 獣皮のブーツ
+          - price: 20
+            sell: "mm:Hy_boots1:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # 獣皮の手袋
+          - price: 27
+            sell: "mm:HyShild4:1"
+            max-uses: 1
+            xp: 30
+            biome: jungle
+          # 精霊の兜(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:17"]
+            sell: "mm:Magic_helmet3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: jungle
+          # 精霊の鎧(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:34"]
+            sell: "mm:Magic_chestplate3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: jungle
+          # 精霊の腰当(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:31"]
+            sell: "mm:Magic_leggings3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: jungle
+          # 精霊の靴(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:17"]
+            sell: "mm:Magic_boots3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: jungle
+          # 精霊の腕輪(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:23"]
+            sell: "mm:MagicShild4:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: jungle
+          # アロイヘルム
+          - price: 25
+            sell: "mm:MH_diamond_helmet:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # アロイメイル
+          - price: 50
+            sell: "mm:MH_diamond_chestplate:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # アロイコイル
+          - price: 45
+            sell: "mm:MH_diamond_leggings:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # アロイグリーヴ
+          - price: 25
+            sell: "mm:MH_diamond_boots:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # クロムメタルコイル
+          - price: 55
+            sell: "mm:MH_netherite_leggings:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # クロムメタルブーツ
+          - price: 30
+            sell: "mm:MH_netherite_boots:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # スカルヘッド
+          - price: 15
+            sell: "mm:MH_skeleton_skull:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # 古びた黒帯
+          - price: 50
+            sell: "mm:Hy_belt1:1"
+            max-uses: 1
+            xp: 30
+            biome: swamp
+          # グレートヘルム(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:15"]
+            sell: "mm:Great_helmet2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: swamp
+          # グレートプレート(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:30"]
+            sell: "mm:Great_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: swamp
+          # グレートレギンス(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:25"]
+            sell: "mm:Great_leggings2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: swamp
+          # グレートブーツ(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:15"]
+            sell: "mm:Great_boots2:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: swamp
+          # グレートシールド(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:20"]
+            sell: "mm:GreatShild:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: swamp
+          # 少女のリボン
+          - price: 21
+            sell: "mm:Nether_helmet1:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 少女のドレス
+          - price: 40
+            sell: "mm:Nether_chestplate1:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 少女のスカート
+          - price: 36
+            sell: "mm:Nether_leggings1:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 少女のブーツ
+          - price: 21
+            sell: "mm:Nether_boots1:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 少女のミトン
+          - price: 38
+            sell: "mm:NetherShild3:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 光のヘルメット
+          - price: 20
+            sell: "mm:Nether_helmet4:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 光のチェストプレート
+          - price: 38
+            sell: "mm:Nether_chestplate4:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 光のレギンス
+          - price: 34
+            sell: "mm:Nether_leggings4:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 光のブーツ
+          - price: 20
+            sell: "mm:Nether_boots4:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 光の盾
+          - price: 16
+            sell: "mm:NetherShild:1"
+            max-uses: 1
+            xp: 30
+            biome: warm_ocean
+          # 幻想の兎耳(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:18"]
+            sell: "mm:Dragon_helmet3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: warm_ocean
+          # 幻想の胸当て(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:32"]
+            sell: "mm:Dragon_chestplate3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: warm_ocean
+          # 幻想のドロワ(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:27"]
+            sell: "mm:Dragon_leggings3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: warm_ocean
+          # 幻想のヒール(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:18"]
+            sell: "mm:Dragon_boots3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: warm_ocean
+          # 幻想の指輪(レア枠)
+          - buy: ["mm:1EBc_hikikaekenn:24"]
+            sell: "mm:DragonShild3:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            biome: warm_ocean
 
-    # 例: 司書に MythicMobs のスマホを通貨で売らせ、本を買い取らせる
-    #     (使うときは先頭の # を外してください)
-    # librarian:
-    #   1:
-    #     trades:
-    #       - buy: [BOOK:4]
-    #         reward: 9                     # エメラルドブロック 1 個で買い取る
-    #       - price: 20
-    #         sell: "mm:smart_phone_red:1"  # エメラルド 20 個で売る
-    #   3:
-    #     pick: 1
-    #     trades:
-    #       - price: 200                    # エメラルド 20 個 + エメラルドペーパー 2 枚
-    #         sell: "mm:smart_phone_green:1"
-    #         max-uses: 3
-    #         xp: 15
-    #       - price: 900                    # エメラルドペーパー 10 枚
-    #         sell: "mm:smart_phone_indigo:1"
-    #         max-uses: 1
-    #         xp: 30
-    #         price-multiplier: 0
-
-    # 道具鍛冶: バニラの道具 + 回復薬・道具などの冒険用品(MythicMobs の mm:・Brewery の sell-brew)。
-    #   系統(group): ドラクエ系 / アトリエ系 / モンハン系(レベル 2 で引いた系統がレベル 4・5 で出やすい)
-    #   レベル 5 のエリトラ・ベルト・シュルカーの殻はエメラルドペーパーで払う、出にくい(weight)上位品です。
+    # 道具鍛冶(Excel の「道具鍛冶」シートから作成)
     toolsmith:
       1:
         trades:
@@ -1657,15 +2952,15 @@ trades:
           # ランダムなエンチャント(値段 4 + レベル)
           - price: 4
             sell: DIAMOND_HOE:1
-            random-enchant: 5-19
+            random-enchant: 15-30
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
             group: [ドラクエ系, アトリエ系, モンハン系]
           # ランダムなエンチャント(値段 12 + レベル)
-          - price: 12
+          - price: 13
             sell: DIAMOND_AXE:1
-            random-enchant: 5-19
+            random-enchant: 15-30
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
@@ -1673,7 +2968,7 @@ trades:
           # ランダムなエンチャント(値段 5 + レベル)
           - price: 5
             sell: DIAMOND_SHOVEL:1
-            random-enchant: 5-19
+            random-enchant: 15-30
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
@@ -1681,7 +2976,7 @@ trades:
           # ランダムなエンチャント(値段 13 + レベル)
           - price: 13
             sell: DIAMOND_PICKAXE:1
-            random-enchant: 5-19
+            random-enchant: 15-30
             max-uses: 3
             xp: 30
             price-multiplier: 0.2
@@ -1727,7 +3022,7 @@ trades:
             group: モンハン系
             weight: 0.1
 
-    # 司書: バニラと同じ取引。エンチャントの本はバニラと同じランダム(random-book)
+    # 司書(Excel の「司書」シートから作成)
     librarian:
       1:
         trades:
@@ -1739,6 +3034,7 @@ trades:
             sell: BOOKSHELF:1
             max-uses: 12
             xp: 1
+          # ランダムなエンチャントの本
           - buy: [BOOK:1]
             price: 2
             sell: ENCHANTED_BOOK:1
@@ -1756,6 +3052,7 @@ trades:
             sell: LANTERN:1
             max-uses: 12
             xp: 5
+          # ランダムなエンチャントの本
           - buy: [BOOK:1]
             price: 2
             sell: ENCHANTED_BOOK:1
@@ -1773,6 +3070,7 @@ trades:
             sell: GLASS:4
             max-uses: 12
             xp: 10
+          # ランダムなエンチャントの本
           - buy: [BOOK:1]
             price: 2
             sell: ENCHANTED_BOOK:1
@@ -1794,6 +3092,7 @@ trades:
             sell: COMPASS:1
             max-uses: 12
             xp: 15
+          # ランダムなエンチャントの本
           - buy: [BOOK:1]
             price: 2
             sell: ENCHANTED_BOOK:1
@@ -1808,7 +3107,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 製図家: バニラと同じ取引。探検家の地図は近くに未探索の構造物が無いと出ません
+    # 製図家(Excel の「製図家」シートから作成)
     cartographer:
       1:
         trades:
@@ -1826,6 +3125,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+          # 探検家の地図(近くに未探索の構造物が無ければ出ない)
           - buy: [EMERALD:13, COMPASS:1]
             explorer-map: monument
             max-uses: 12
@@ -1837,11 +3137,13 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 20
+          # 探検家の地図(近くに未探索の構造物が無ければ出ない)
           - buy: [EMERALD:14, COMPASS:1]
             explorer-map: mansion
             max-uses: 12
             xp: 10
             price-multiplier: 0.2
+          # 探検家の地図(近くに未探索の構造物が無ければ出ない)
           - buy: [EMERALD:12, COMPASS:1]
             explorer-map: trial_chambers
             max-uses: 12
@@ -1853,6 +3155,7 @@ trades:
             sell: ITEM_FRAME:1
             max-uses: 12
             xp: 15
+          # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BANNER:1
             random-color: true
@@ -1865,7 +3168,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 漁師: バニラと同じ取引
+    # 漁師(Excel の「漁師」シートから作成)
     fisherman:
       1:
         trades:
@@ -1885,6 +3188,12 @@ trades:
             sell: COD_BUCKET:1
             max-uses: 16
             xp: 1
+          # 【例】湿地:スイレンの葉
+          - buy: [EMERALD:1]
+            sell: LILY_PAD:4
+            max-uses: 12
+            xp: 1
+            biome: swamp
       2:
         trades:
           - buy: [COD:15]
@@ -1899,18 +3208,32 @@ trades:
             sell: CAMPFIRE:1
             max-uses: 12
             xp: 5
+          # 【例】暖かい海:熱帯魚入りバケツ
+          - buy: [EMERALD:3]
+            sell: TROPICAL_FISH_BUCKET:1
+            max-uses: 12
+            xp: 5
+            biome: warm_ocean
       3:
         trades:
           - buy: [SALMON:13]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+          # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
             sell: FISHING_ROD:1
             random-enchant: 5-19
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
+          # 【例】海(すべての海):オウムガイの殻
+          - buy: [EMERALD:8]
+            sell: NAUTILUS_SHELL:1
+            max-uses: 4
+            xp: 20
+            price-multiplier: 0.2
+            biome: ocean
       4:
         trades:
           - buy: [TROPICAL_FISH:6]
@@ -1927,8 +3250,15 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # 【例】暖かい海:海洋の心
+          - price: 64
+            sell: HEART_OF_THE_SEA:1
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: warm_ocean
 
-    # 矢師: バニラと同じ取引 + レベル 2 に原木の買い取りを 1 枠、レベル 3 にキノコ類の買い取りと販売を 1 枠ずつ(ランダム)。バニラの効果付きの矢(Lv5)は入れていません
+    # 矢師(Excel の「矢師」シートから作成)
     fletcher:
       1:
         trades:
@@ -1944,8 +3274,6 @@ trades:
             sell: FLINT:10
             max-uses: 12
             xp: 1
-      # レベル 2: バニラの 2 つ(always で必ず出る) + 原木の買い取りから 1 つをランダム
-      #   原木の個数は、苗木の手に入りやすさと育てやすさ・切りやすさで決めています
       2:
         pick: 3
         trades:
@@ -1959,68 +3287,66 @@ trades:
             max-uses: 12
             xp: 5
             always: true
-          # オークの原木: 大きく育つと回収が大変
+          # 原木の買い取り(1 枠ランダム): オークの原木
           - buy: [OAK_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # サクラの原木: 大きく育つと回収が大変
+          # 原木の買い取り(1 枠ランダム): サクラの原木
           - buy: [CHERRY_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # ポプラの原木: 大きく育つと回収が大変(26.3 以降のサーバーのみ。古いサーバーでは警告が出てこの候補は無視されます)
+          # 原木の買い取り(1 枠ランダム): ポプラの原木(26.3 以降のサーバーのみ)
           - buy: [POPLAR_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # トウヒの原木: 量が多くて集めやすい
+          # 原木の買い取り(1 枠ランダム): トウヒの原木
           - buy: [SPRUCE_LOG:22]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # シラカバの原木: 高さが一定で楽
+          # 原木の買い取り(1 枠ランダム): シラカバの原木
           - buy: [BIRCH_LOG:20]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # ダークオークの原木: 苗木 4 本(2×2)が必要
+          # 原木の買い取り(1 枠ランダム): ダークオークの原木
           - buy: [DARK_OAK_LOG:16]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # ペールオークの原木: 苗木 4 本(2×2)が必要
+          # 原木の買い取り(1 枠ランダム): ペールオークの原木
           - buy: [PALE_OAK_LOG:16]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # 真紅の幹: ネザーの土壌(真紅のナイリウム)が必要
+          # 原木の買い取り(1 枠ランダム): 真紅の幹
           - buy: [CRIMSON_STEM:15]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # 歪んだ幹: ネザーの土壌(歪んだナイリウム)が必要
+          # 原木の買い取り(1 枠ランダム): 歪んだ幹
           - buy: [WARPED_STEM:15]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # アカシアの原木: 斜めに生えて回収が大変
+          # 原木の買い取り(1 枠ランダム): アカシアの原木
           - buy: [ACACIA_LOG:13]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # マングローブの原木: 斜めに生える上に根が張る
+          # 原木の買い取り(1 枠ランダム): マングローブの原木
           - buy: [MANGROVE_LOG:12]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-          # ジャングルの原木: 苗木が希少
+          # 原木の買い取り(1 枠ランダム): ジャングルの原木
           - buy: [JUNGLE_LOG:10]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
-      # レベル 3: バニラの 2 つ(always) + キノコ類の買い取り(プレイヤーが売る)から 1 つ
-      #           + キノコ類の販売(プレイヤーが買う)から 1 つ。Brewery の材料。slot で「買い取り 1・販売 1」になる
       3:
         pick: 4
         trades:
@@ -2034,49 +3360,49 @@ trades:
             max-uses: 12
             xp: 10
             always: true
-          # 買い取り: 茶色のキノコ
+          # キノコの買い取り(1 枠ランダム): 茶色のキノコ
           - buy: [BROWN_MUSHROOM:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
-          # 買い取り: 赤色のキノコ
+          # キノコの買い取り(1 枠ランダム): 赤色のキノコ
           - buy: [RED_MUSHROOM:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
-          # 買い取り: 真紅のキノコ
+          # キノコの買い取り(1 枠ランダム): 真紅のキノコ
           - buy: [CRIMSON_FUNGUS:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
-          # 買い取り: 歪んだキノコ
+          # キノコの買い取り(1 枠ランダム): 歪んだキノコ
           - buy: [WARPED_FUNGUS:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
-          # 販売: 茶色のキノコ
+          # キノコの販売(1 枠ランダム): 茶色のキノコ
           - buy: [EMERALD:8]
             sell: BROWN_MUSHROOM:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
-          # 販売: 赤色のキノコ
+          # キノコの販売(1 枠ランダム): 赤色のキノコ
           - buy: [EMERALD:8]
             sell: RED_MUSHROOM:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
-          # 販売: 真紅のキノコ
+          # キノコの販売(1 枠ランダム): 真紅のキノコ
           - buy: [EMERALD:13]
             sell: CRIMSON_FUNGUS:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
-          # 販売: 歪んだキノコ
+          # キノコの販売(1 枠ランダム): 歪んだキノコ
           - buy: [EMERALD:13]
             sell: WARPED_FUNGUS:1
             max-uses: 12
@@ -2088,6 +3414,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+          # ランダムなエンチャント(値段 2 + レベル)
           - price: 2
             sell: BOW:1
             random-enchant: 5-19
@@ -2100,6 +3427,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
             sell: CROSSBOW:1
             random-enchant: 5-19
@@ -2107,7 +3435,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
 
-    # 聖職者: バニラと同じ取引
+    # 聖職者(Excel の「聖職者」シートから作成)
     cleric:
       1:
         trades:
@@ -2164,7 +3492,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 羊飼い: バニラと同じ取引。羊毛・カーペット・ベッド・旗の色はバニラと同じく村人ごとにランダム(random-color)
+    # 羊飼い(Excel の「羊飼い」シートから作成)
     shepherd:
       1:
         trades:
@@ -2210,11 +3538,13 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+          # 色は村人ごとにランダム
           - buy: [EMERALD:1]
             sell: WHITE_WOOL:1
             random-color: true
             max-uses: 16
             xp: 5
+          # 色は村人ごとにランダム
           - buy: [EMERALD:1]
             sell: WHITE_CARPET:4
             random-color: true
@@ -2242,6 +3572,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+          # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BED:1
             random-color: true
@@ -2273,6 +3604,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+          # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BANNER:1
             random-color: true
@@ -2285,7 +3617,7 @@ trades:
             max-uses: 12
             xp: 30
 
-    # 革細工師: バニラと同じ取引。革の防具はバニラと同じランダムな色(random-dye)
+    # 革細工師(Excel の「革細工師」シートから作成)
     leatherworker:
       1:
         trades:
@@ -2293,42 +3625,127 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:3]
             sell: LEATHER_LEGGINGS:1
             random-dye: true
             max-uses: 12
             xp: 1
             price-multiplier: 0.2
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:7]
             sell: LEATHER_CHESTPLATE:1
             random-dye: true
             max-uses: 12
             xp: 1
             price-multiplier: 0.2
+          # 木のリボン
+          - price: 3
+            sell: "mm:Craft_Wooden_Helmet:1"
+            max-uses: 3
+            xp: 2
+          # 木のチュニック
+          - price: 3
+            sell: "mm:Craft_Wooden_Chestplate:1"
+            max-uses: 3
+            xp: 2
+          # 木のスカート
+          - price: 3
+            sell: "mm:Craft_Wooden_Leggings:1"
+            max-uses: 3
+            xp: 2
+          # 木の靴
+          - price: 3
+            sell: "mm:Craft_Wooden_Boots:1"
+            max-uses: 3
+            xp: 2
+          # ウールリボン
+          - price: 4
+            sell: "mm:Craft_Wool_Helmet:1"
+            max-uses: 3
+            xp: 2
+          # ウールドレス
+          - price: 4
+            sell: "mm:Craft_Wool_Chestplate:1"
+            max-uses: 3
+            xp: 2
+          # ウールスカート
+          - price: 4
+            sell: "mm:Craft_Wool_Leggings:1"
+            max-uses: 3
+            xp: 2
+          # ウールブーツ
+          - price: 4
+            sell: "mm:Craft_Wool_Boots:1"
+            max-uses: 3
+            xp: 2
       2:
         trades:
           - buy: [FLINT:26]
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:5]
             sell: LEATHER_HELMET:1
             random-dye: true
             max-uses: 12
             xp: 5
             price-multiplier: 0.2
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:4]
             sell: LEATHER_BOOTS:1
             random-dye: true
             max-uses: 12
             xp: 5
             price-multiplier: 0.2
+          # 厚手のリボン
+          - price: 9
+            sell: "mm:Craft_Thick_Helmet:1"
+            max-uses: 3
+            xp: 10
+          # 厚手のドレス
+          - price: 9
+            sell: "mm:Craft_Thick_Chestplate:1"
+            max-uses: 3
+            xp: 10
+          # 厚手のスカート
+          - price: 9
+            sell: "mm:Craft_Thick_Leggings:1"
+            max-uses: 3
+            xp: 10
+          # 厚手の靴
+          - price: 9
+            sell: "mm:Craft_Thick_Boots:1"
+            max-uses: 3
+            xp: 10
+          # ファイバーグラス
+          - price: 12
+            sell: "mm:Craft_Fiberglass_Helmet:1"
+            max-uses: 3
+            xp: 10
+          # ファイバーベスト
+          - price: 12
+            sell: "mm:Craft_Fiberglass_Chestplate:1"
+            max-uses: 3
+            xp: 10
+          # ファイバーレッグ
+          - price: 12
+            sell: "mm:Craft_Fiberglass_Leggings:1"
+            max-uses: 3
+            xp: 10
+          # ファイバーブーツ
+          - price: 12
+            sell: "mm:Craft_Fiberglass_Boots:1"
+            max-uses: 3
+            xp: 10
       3:
         trades:
           - buy: [RABBIT_HIDE:9]
             sell: EMERALD:1
             max-uses: 12
             xp: 20
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:7]
             sell: LEATHER_CHESTPLATE:1
             random-dye: true
@@ -2341,14 +3758,36 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:6]
             sell: LEATHER_HORSE_ARMOR:1
             random-dye: true
             max-uses: 12
             xp: 15
             price-multiplier: 0.2
+          # ケブラーヘルム
+          - price: 54
+            sell: "mm:Craft_Kevlar_Helmet:1"
+            max-uses: 2
+            xp: 30
+          # ケブラーアーマー
+          - price: 54
+            sell: "mm:Craft_Kevlar_Chestplate:1"
+            max-uses: 2
+            xp: 30
+          # ケブラーレギンス
+          - price: 54
+            sell: "mm:Craft_Kevlar_Leggings:1"
+            max-uses: 2
+            xp: 30
+          # ケブラーブーツ
+          - price: 54
+            sell: "mm:Craft_Kevlar_Boots:1"
+            max-uses: 2
+            xp: 30
       5:
         trades:
+          # ランダムな色に染めた革装備
           - buy: [EMERALD:5]
             sell: LEATHER_HELMET:1
             random-dye: true
@@ -2361,7 +3800,7 @@ trades:
             xp: 30
             price-multiplier: 0.2
 
-    # 石工: バニラと同じ取引
+    # 石工(Excel の「石工」シートから作成)
     mason:
       1:
         trades:
@@ -2458,7 +3897,6 @@ trades:
     # 明かり・レア・卵・旅の品の 4 つの枠(slot)から 1 つずつ。使わない候補は消すか、枠ごと消せば pick も減らしてください
     pick: 4
     trades:
-      # ---- 明かり枠 ----
       # 真珠色のフロッグライト
       - price: 20
         sell: PEARLESCENT_FROGLIGHT:1
@@ -2479,19 +3917,22 @@ trades:
         sell: SEA_LANTERN:1
         max-uses: 12
         slot: 明かり
-      # ---- レア枠 ----
+      # スニッファーの卵
       - price: 1
         sell: COAL:4
         max-uses: 20
         slot: レア
+      # スニッファーの卵
       - price: 1
         sell: IRON_INGOT:1
         max-uses: 20
         slot: レア
+      # スニッファーの卵
       - price: 1
         sell: FLINT:4
         max-uses: 20
         slot: レア
+      # スニッファーの卵
       - price: 20
         sell: DIAMOND:1
         max-uses: 12
@@ -2603,7 +4044,6 @@ trades:
         sell: TRIAL_KEY:1
         max-uses: 3
         slot: レア
-      # ---- 卵枠 ----
       # 村人
       - buy: [EMERALD_BLOCK:10]
         sell: VILLAGER_SPAWN_EGG:1
@@ -2684,7 +4124,6 @@ trades:
         sell: PARROT_SPAWN_EGG:1
         max-uses: 1
         slot: 卵
-      # ---- 旅の品枠 ----
       # food_magic_cake(農民の上位品 27 の 1.5 倍)
       - price: 40
         sell: "mm:food_magic_cake:1"

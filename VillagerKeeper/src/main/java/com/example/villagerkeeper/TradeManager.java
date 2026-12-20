@@ -254,9 +254,10 @@ final class TradeManager {
         List<String> remaining = new ArrayList<>(pool.offers.keySet());
         Set<String> held = new HashSet<>();
         Set<String> slots = new HashSet<>();
+        Set<String> here = BiomeTags.of(trader);
         List<MerchantRecipe> added = new ArrayList<>();
         while (added.size() < target) {
-            String next = pickWeighted(pool, remaining, held, slots);
+            String next = pickWeighted(pool, remaining, held, slots, here);
             if (next == null) break;
             remaining.remove(next);
             PickRule rule = pool.rules.get(next);
@@ -383,6 +384,7 @@ final class TradeManager {
         boolean mapsChanged = false;
 
         // 1) 現在のレベルまで、候補の選択をそろえる
+        Set<String> here = null;   // 村人のバイオームの印(biome を書いた候補の判定用。必要になったら調べる)
         for (int lv = 1; lv <= level; lv++) {
             Pool pool = levels.get(lv);
             if (pool == null) {
@@ -402,8 +404,9 @@ final class TradeManager {
                     PickRule r = pool.rules.get(id);
                     if (r != null && r.slot != null) slots.add(r.slot);
                 }
+                if (here == null) here = BiomeTags.of(villager);
                 while (chosen.size() < target) {
-                    String next = pickWeighted(pool, remaining, held, slots);
+                    String next = pickWeighted(pool, remaining, held, slots, here);
                     if (next == null) break;
                     remaining.remove(next);
                     TradeOffer cand = pool.offers.get(next);
@@ -569,10 +572,11 @@ final class TradeManager {
      *   slot が同じ候補は、このレベルで 1 つまで(slots = すでに埋まった slot)
      * 選べる候補がなければ null。
      */
-    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots) {
+    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots, Set<String> here) {
         for (String id : remaining) {
             PickRule r = pool.rules.get(id);
             if (r == null || !r.always) continue;
+            if (!r.biomeMatches(here)) continue;
             if (r.slot != null && slots.contains(r.slot)) continue;
             if (r.followOnly && !holdsAny(r, held)) continue;
             return id;
@@ -584,6 +588,7 @@ final class TradeManager {
             PickRule r = pool.rules.get(id);
             double wgt = 1;
             if (r != null) {
+                if (!r.biomeMatches(here)) continue;
                 if (r.slot != null && slots.contains(r.slot)) continue;
                 boolean match = holdsAny(r, held);
                 if (r.followOnly && !match) continue;
@@ -1044,14 +1049,37 @@ final class TradeManager {
      *   always:      true なら、ランダムより先に必ず選ぶ(pick の数に含む)。残りの枠をほかの候補からランダムに選ぶ
      *   slot:        枠の名前。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
      */
-    record PickRule(Set<String> groups, double weight, boolean followOnly, boolean always, String slot) {
+    record PickRule(Set<String> groups, double weight, boolean followOnly, boolean always, String slot, Set<String> biomes) {
+
+        /** biome を書いていなければどこでも。書いていれば、村人・行商人の印のどれかが合うときだけ */
+        boolean biomeMatches(Set<String> here) {
+            if (biomes.isEmpty()) return true;
+            if (here == null) return false;
+            for (String b : biomes) if (here.contains(b)) return true;
+            return false;
+        }
+
         static PickRule parse(Map<?, ?> raw, String where, Warner w) {
             Object g = raw.get("group");
             Object wt = raw.get("weight");
             Object fo = raw.get("follow-only");
             Object al = raw.get("always");
             Object sl = raw.get("slot");
-            if (g == null && wt == null && fo == null && al == null && sl == null) return null;
+            Object bi = raw.get("biome");
+            if (g == null && wt == null && fo == null && al == null && sl == null && bi == null) return null;
+            Set<String> biomes = new HashSet<>();
+            if (bi != null) {
+                List<?> list = bi instanceof List<?> l ? l : List.of(bi.toString().split(","));
+                for (Object o : list) {
+                    String b = o == null ? "" : o.toString().trim().toLowerCase(Locale.ROOT);
+                    if (b.isEmpty()) continue;
+                    if (!BiomeTags.KNOWN.contains(b)) {
+                        w.warn(where + ": biome「" + b + "」は使えません(使えるのは " + String.join(", ", new java.util.TreeSet<>(BiomeTags.KNOWN)) + ")");
+                        continue;
+                    }
+                    biomes.add(b);
+                }
+            }
             Set<String> groups = new HashSet<>();
             if (g instanceof List<?> list) {
                 for (Object o : list) if (o != null) groups.add(o.toString().trim().toLowerCase(Locale.ROOT));
@@ -1074,7 +1102,7 @@ final class TradeManager {
             boolean always = al != null && Boolean.parseBoolean(al.toString().trim());
             String slot = sl == null ? null : sl.toString().trim().toLowerCase(Locale.ROOT);
             if (slot != null && slot.isEmpty()) slot = null;
-            return new PickRule(groups, Math.max(0, weight), followOnly, always, slot);
+            return new PickRule(groups, Math.max(0, weight), followOnly, always, slot, Set.copyOf(biomes));
         }
     }
 

@@ -1,15 +1,16 @@
-# VillagerKeeper 1.13.0
+# VillagerKeeper 1.14.0
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.13.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.14.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
 1.1.0 以前から更新する場合、古い config.yml は取引の書き方が違うため、いったん削除して新しいものを作り直してください。1.2.0・1.3.0 からの場合も、通貨(currency)と respawn の設定が増えたので作り直しをおすすめします。
+1.13.0 以前からの場合は、同梱の config.yml の `trades.professions` と `trades.wandering-trader` を、サーバーの config.yml にそのまま貼り替えてください(Excel「VillagerKeeper_取引設定.xlsx」の全シートから作り直したもので、`biome:` を使っています)。
 1.12.0 以前からの場合は、config.yml の `leveling` に `levels-per-player: 1` を足すと、1 人が 1 体の村人を上げられるのが 1 レベルまでになります(無ければ制限なし)。
 1.11.0 以前からの場合は、config.yml の `trades` に `price-variance: 0.2` を足すと値段のばらつきが有効になります(無ければばらつきなし)。既存の村人も、次に取引画面を開いたときにばらついた値段になります。
 1.8.0 からの場合は、config.yml の `trades.default-pick` を 3 にし、`trades.group-bonus` と `custom-items` セクションを足してください(農民・肉屋の候補は新しい config.yml の例を参考に)。既存の村人は、次に取引画面を開いたときに各レベルの取引が 3 つになるまで追加されます。
@@ -69,6 +70,20 @@ trades:
   - 買い取り(プレイヤーが売る): 茶色・赤色のキノコ 6 個、真紅・歪んだキノコ 4 個 → エメラルド 1(在庫 16)
   - 販売(プレイヤーが買う): エメラルド 8 → 茶色・赤色のキノコ 1 個、13 → 真紅・歪んだキノコ 1 個(在庫 12)
   - すでにレベル 3 以上の矢師は、次に取引画面を開いたときにキノコの取引が 2 つ追加される
+
+## バイオーム別の候補
+
+```yaml
+          - price: 18
+            sell: "mm:Craft_Obsidian_Chestplate:1"
+            biome: desert            # 砂漠の村人にだけ出る。複数は [swamp, jungle]
+```
+
+- `plains` `desert` `savanna` `snow` `taiga` `jungle` `swamp` は村人の種類(姿)で判定する。行商人は立っている場所のバイオームから同じ 7 種のどれかに決める
+- `ocean`(海すべて)・`warm_ocean`(暖かい海・ぬるい海・深いぬるい海)は、取引が決まるときに立っている場所のバイオームで判定する(海には村人の姿が無いため)
+- biome を書いた候補は、合う村人にだけ候補として加わる。選ぶ数・重み・枠・必ず出る・系統はほかの候補と同じに効く
+- すでに選ばれている取引は変わらない(次のレベルアップや引き直しから効く)
+- 使えない値を書くと起動時に警告が出て、その値は無視される
 
 ## 値段のばらつき
 
@@ -303,7 +318,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.13.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.14.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 
