@@ -92,8 +92,9 @@ final class RespawnManager implements Listener {
         LivingEntity entity = event.getEntity();
         if (entity instanceof ZombieVillager zombie) {
             // 治療されないままゾンビ村人が倒された: バニラどおり、元の村人は戻らない
-            if (plugin.store().takeZombie(zombie.getUniqueId()) != null && log) {
-                plugin.getLogger().info("ゾンビ村人が治療されないまま倒されたため、元の村人は戻りません");
+            if (plugin.store().takeZombie(zombie.getUniqueId()) != null) {
+                plugin.store().recordDeath(zombie.getUniqueId(), "ゾンビ村人のまま倒された");
+                if (log) plugin.getLogger().info("ゾンビ村人が治療されないまま倒されたため、元の村人は戻りません");
             }
             return;
         }
@@ -104,6 +105,9 @@ final class RespawnManager implements Listener {
         if (plugin.npcs().isExternalNpc(villager)) return;
 
         Player killer = findPlayerKiller(villager);
+        if (plugin.store().isRegistered(id)) {
+            plugin.store().recordDeath(id, killer != null ? "プレイヤー " + killer.getName() + " に倒された" : causeName(villager));
+        }
         if (killer != null) {
             plugin.store().remove(id);
             if (log) plugin.getLogger().info(killer.getName() + " が村人を倒したため、リスポーンしません");
@@ -143,7 +147,13 @@ final class RespawnManager implements Listener {
             cancel(id);
             plugin.store().removePending(id);
             // ゾンビ村人になった場合は、治療されたときのために登録を引き継いでおく
+            if (plugin.store().isRegistered(id)) plugin.store().recordDeath(id, switch (reason) {
+                case "INFECTION" -> "ゾンビ村人になった";
+                case "LIGHTNING" -> "雷で魔女になった";
+                default -> "姿が変わった (" + reason + ")";
+            });
             if ("INFECTION".equals(reason) && event.getTransformedEntity() != null && isEligible(villager)) {
+                plugin.store().link(id, event.getTransformedEntity().getUniqueId());
                 plugin.trades().restoreCurrency(villager);
                 plugin.trades().sync(villager);
                 plugin.store().putZombie(event.getTransformedEntity().getUniqueId(),
@@ -170,6 +180,7 @@ final class RespawnManager implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (!cured.isValid()) return;
             if (saved != null) saved.applyPdcTo(cured);
+            plugin.store().link(zombie.getUniqueId(), cured.getUniqueId());
             if (saved != null || TradeManager.isEmployed(cured)) {
                 plugin.saveState(cured);
                 if (log) plugin.getLogger().info("ゾンビ村人が治療され、村人として登録し直しました");
@@ -251,6 +262,7 @@ final class RespawnManager implements Listener {
         }
         // 新しい UUID で登録し直す
         plugin.saveState(v);
+        plugin.store().link(id, v.getUniqueId());
         plugin.store().removePending(id);
         if (log) {
             String prof = TradeManager.professionKey(v);
@@ -308,7 +320,7 @@ final class RespawnManager implements Listener {
     }
 
     /** 足元と頭の位置が、埋まる・燃えるブロックでなく、ワールドの高さの範囲内か。 */
-    private static boolean isSafe(Location loc) {
+    static boolean isSafe(Location loc) {
         World w = loc.getWorld();
         if (w == null) return false;
         int y = loc.getBlockY();

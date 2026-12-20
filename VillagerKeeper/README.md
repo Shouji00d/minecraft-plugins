@@ -24,6 +24,7 @@ Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 - カスタムアイテム: RecipeManager の料理のような「素材 + 名前 + カスタムモデルデータ」のアイテムを `custom-items` に定義し、`custom:名前:個数` で使える(下の「カスタムアイテム」)
 - 登録: 村人は就職した時点で登録され、`plugins/VillagerKeeper/villagers.yml` に保存される。引き直し・レベルアップ・在庫補充のたびに更新
 - 復活: 登録済みの村人が、プレイヤー以外の原因(襲撃者・ゾンビ・窒息・void・圧死など)で死ぬと復活する。復活待ちもファイルに保存されるので、サーバーが落ちても次の起動で復活する
+- バックアップ: サーバーの起動時に、レベル 2 以上の村人の状態と位置を `plugins/VillagerKeeper/backups/` に保存する。プレイヤーがうっかり倒した村人なども、管理者が `/vk backup restore` で戻せる(下の「バックアップと復帰」)
 - ゾンビ化: バニラどおり。治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない
 - MythicMobs: 取引のアイテムに `mm:アイテム名:個数` と書ける(MythicMobs が必要)
 - Brewery: お酒を `brew:レシピ名:品質` と書いて売らせられる(Brewery・BreweryX・TheBrewingProject のどれか)
@@ -299,6 +300,23 @@ Jobs が入っていれば自動で連携する(Jobs の jar はビルドに不�
 - Jobs レベルで取引の経験値にボーナス: `level-bonus.jobs` に書いた Jobs の職業(同梱の設定では 農民・錬金術師・ホモビ)のレベルが高いほど、村人・プレイヤーが取引で得る経験値が増える(倍率 = 1 + per-level × レベル、max まで。評判の倍率に掛け算)。複数の職業に就いていれば一番高いレベルを使う。jobs が空なら使わない
 - Jobs の VTrade の報酬は取引の成立で出るので、経験値の処理を VillagerKeeper が受け持っても、Jobs の報酬はこれまでどおり出る
 
+## バックアップと復帰
+
+不慮の事故(プレイヤーがうっかり倒した・復活に失敗した・消えてしまった など)に備えて、サーバーの起動時に、レベル `backup.min-level`(既定 2)以上の村人の状態(職業・レベル・経験値・取引・名前・取引の選択)と最後に確認した位置を、`plugins/VillagerKeeper/backups/villagers-日付-時刻.yml` に 1 世代ずつ保存する。`backup.keep`(既定 14)世代を超えると古いものから消える。
+
+位置は、村人の状態を保存するとき(取引・レベルアップ・在庫補充など)と、チャンクが読み込まれなくなるときに記録する。1.14.0 以前の villagers.yml から読んだ村人は、一度どれかが起きるまで位置がない(その場合は `here` で戻す)。
+
+- `/vk backup list` 近く(半径 64)にいたバックアップの村人と、今どうなっているか。`near 半径`・`lost`(戻せる村人だけ、場所を問わず)・`all`、ページ番号、`@2`(1 つ前の世代)を付けられる
+  - 今の状態: 生きている / ゾンビ化中 / 自動で復活する予定 / 登録あり(未確認) / 見当たらない / いない(死因と日時が分かれば表示)
+  - 自動で復活・治療・復帰した村人は同じ村人としてたどるので、「生きている」と表示される
+  - 戻せる村人の行には `[戻す]` が付き、クリックするとコマンドが入力欄に入る
+- `/vk backup restore <番号>` バックアップの位置に戻す。`here` を付けると自分の位置に戻す
+  - 生きている・ゾンビ化中・自動で復活する予定の村人は、二重にならないよう戻せない
+  - チャンクが読み込まれていなくて確かめられない村人は、近くに行くか `force` を付ける(二重になることがある)
+  - バックアップの位置が埋まる・溶岩などの危険な場所なら戻さない(`here` を使う)
+- `/vk backup now` 今すぐバックアップを作る
+- `/vk backup files` 世代の一覧(`@1` が最新)
+
 ## Excel での管理
 
 `docs/VillagerKeeper_取引設定.xlsx` に、13 職業の取引候補・カスタムアイテム・全体設定をシートごとにまとめてある。Excel を編集し、AI に config.yml へ反映してもらう運用(プラグインは Excel を読まない。config.yml が正本)。各取引シートの 2 行目が config.yml のキー名。13 職業すべて config.yml に入っている。`docs/gen_trades_xlsx.py` は config.yml から Excel を作り直すスクリプト。
@@ -309,6 +327,7 @@ Jobs が入っていれば自動で連携する(Jobs の jar はビルドに不�
 - `/vk status` 状態の表示(取引を差し替える職業・買い取るお酒・登録数・復活待ち数)
 - `/vk info` 見ている村人からの評判・取引の経験値の倍率・レベルの進み具合
 - `/vk save` villagers.yml を今すぐ保存
+- `/vk backup` 村人のバックアップの一覧・復帰(上の「バックアップと復帰」)
 
 ## ビルド
 
@@ -318,7 +337,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.14.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.15.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 
@@ -343,6 +362,7 @@ VillagerKeeper/
     VillagerState.java          村人 1 体の状態(保存と復元)
     VillagerStore.java          villagers.yml への登録・復活待ちの保存
     RespawnManager.java         死亡・変身イベントとリスポーン
+    BackupManager.java          起動時のバックアップと、管理者による復帰
     NpcFilter.java              Shopkeepers / Citizens の NPC 判定
     KeeperCommand.java          /vk コマンド
   src/main/resources/

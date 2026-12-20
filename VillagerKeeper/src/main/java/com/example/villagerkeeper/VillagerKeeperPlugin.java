@@ -15,6 +15,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     private LevelManager levelManager;
     private GossipSettings gossip;
     private JobsBridge jobs;
+    private BackupManager backupManager;
 
     @Override
     public void onEnable() {
@@ -48,8 +49,14 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         respawnManager = new RespawnManager(this);
         respawnManager.load();
 
+        // 不慮の事故に備えて、起動時にレベル 2 以上(backup.min-level)の村人をバックアップする
+        backupManager = new BackupManager(this);
+        backupManager.load();
+        backupManager.backupOnStartup();
+
         getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
         getServer().getPluginManager().registerEvents(respawnManager, this);
+        getServer().getPluginManager().registerEvents(backupManager, this);
         getServer().getPluginManager().registerEvents(levelManager, this);
         getServer().getPluginManager().registerEvents(spreader, this);
         levelManager.start();
@@ -97,6 +104,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         jobs.load();
         levelManager.load();
         respawnManager.load();
+        backupManager.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
     }
 
@@ -120,6 +128,10 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
 
     TradeManager trades() {
         return tradeManager;
+    }
+
+    BackupManager backups() {
+        return backupManager;
     }
 
     RespawnManager respawns() {
