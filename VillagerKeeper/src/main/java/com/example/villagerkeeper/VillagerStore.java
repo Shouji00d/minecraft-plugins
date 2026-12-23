@@ -44,8 +44,39 @@ final class VillagerStore {
         }
     }
 
+    /** 最後に確認した位置(バックアップからの復帰に使う) */
+    record Loc(String world, double x, double y, double z, float yaw) {
+        static Loc of(org.bukkit.Location l) {
+            return l == null || l.getWorld() == null ? null
+                    : new Loc(l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), l.getYaw());
+        }
+
+        void save(ConfigurationSection s) {
+            s.set("world", world);
+            s.set("x", x);
+            s.set("y", y);
+            s.set("z", z);
+            s.set("yaw", (double) yaw);
+        }
+
+        static Loc load(ConfigurationSection s) {
+            if (s == null || s.getString("world") == null) return null;
+            return new Loc(s.getString("world"), s.getDouble("x"), s.getDouble("y"), s.getDouble("z"), (float) s.getDouble("yaw"));
+        }
+    }
+
+    /** 死亡の記録(バックアップの一覧で、なぜいなくなったかを表示する) */
+    record Death(long at, String cause) {
+    }
+
+    private static final long DEATH_RECORD_DAYS = 90L;
+
     private final VillagerKeeperPlugin plugin;
     private final File file;
+    private final Map<UUID, Loc> locations = new HashMap<>();
+    /** 復活・ゾンビ化・治療・復帰で UUID が変わったときの、古い UUID → 新しい UUID */
+    private final Map<UUID, UUID> successors = new HashMap<>();
+    private final Map<UUID, Death> deaths = new HashMap<>();
     private final Map<UUID, VillagerState> registered = new HashMap<>();
     private final Map<UUID, Long> updatedAt = new HashMap<>();
     private final Map<UUID, Pending> pending = new HashMap<>();
@@ -71,6 +102,9 @@ final class VillagerStore {
         updatedAt.clear();
         pending.clear();
         zombies.clear();
+        locations.clear();
+        successors.clear();
+        deaths.clear();
         if (!file.exists()) return;
         YamlConfiguration y = new YamlConfiguration();
         try {
@@ -92,6 +126,8 @@ final class VillagerStore {
                 if (id == null || s == null) continue;
                 registered.put(id, VillagerState.load(s));
                 updatedAt.put(id, s.getLong("updated", 0L));
+                Loc loc = Loc.load(s.getConfigurationSection("location"));
+                if (loc != null) locations.put(id, loc);
             }
         }
         ConfigurationSection pend = y.getConfigurationSection("pending");
@@ -113,6 +149,23 @@ final class VillagerStore {
                 UUID id = uuid(k);
                 ConfigurationSection s = zs.getConfigurationSection(k);
                 if (id != null && s != null) zombies.put(id, VillagerState.load(s));
+            }
+        }
+        ConfigurationSection succ = y.getConfigurationSection("successors");
+        if (succ != null) {
+            for (String k : succ.getKeys(false)) {
+                UUID from = uuid(k), to = uuid(succ.getString(k, ""));
+                if (from != null && to != null) successors.put(from, to);
+            }
+        }
+        ConfigurationSection ds = y.getConfigurationSection("deaths");
+        if (ds != null) {
+            long cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(DEATH_RECORD_DAYS);
+            for (String k : ds.getKeys(false)) {
+                UUID id = uuid(k);
+                ConfigurationSection s = ds.getConfigurationSection(k);
+                if (id == null || s == null || s.getLong("at") < cutoff) continue;
+                deaths.put(id, new Death(s.getLong("at"), s.getString("cause", "?")));
             }
         }
         plugin.getLogger().info("登録済みの村人 " + registered.size() + " 体、復活待ち " + pending.size()
@@ -153,14 +206,72 @@ final class VillagerStore {
     void put(Villager v, VillagerState state) {
         registered.put(v.getUniqueId(), state);
         updatedAt.put(v.getUniqueId(), System.currentTimeMillis());
+        Loc loc = Loc.of(v.getLocation());
+        if (loc != null) locations.put(v.getUniqueId(), loc);
         dirty = true;
     }
 
     void remove(UUID id) {
         if (registered.remove(id) != null) {
             updatedAt.remove(id);
+            locations.remove(id);
             dirty = true;
         }
+    }
+
+    Map<UUID, VillagerState> registeredView() {
+        return new HashMap<>(registered);
+    }
+
+    Loc locationOf(UUID id) {
+        return locations.get(id);
+    }
+
+    Map<UUID, VillagerState> zombiesView() {
+        return new HashMap<>(zombies);
+    }
+
+    boolean isZombie(UUID id) {
+        return zombies.containsKey(id);
+    }
+
+    // ------------------------------------------------------------------ history
+
+    /** UUID が変わった(復活・ゾンビ化・治療・復帰)ことを記録する。 */
+    void link(UUID from, UUID to) {
+        if (from == null || to == null || from.equals(to)) return;
+        successors.put(from, to);
+        dirty = true;
+    }
+
+    /** 古い UUID から、今のその村人の UUID をたどる。 */
+    UUID resolve(UUID id) {
+        UUID cur = id;
+        for (int i = 0; i < 1000; i++) {
+            UUID next = successors.get(cur);
+            if (next == null) return cur;
+            cur = next;
+        }
+        return cur;
+    }
+
+    /** 残しているバックアップに出てくる村人(roots)のたどり道だけを残し、それ以外の記録を消す。 */
+    void pruneHistory(java.util.Set<UUID> roots) {
+        java.util.Set<UUID> keep = new java.util.HashSet<>();
+        for (UUID r : roots) {
+            UUID cur = r;
+            for (int i = 0; i < 1000 && successors.containsKey(cur) && keep.add(cur); i++) cur = successors.get(cur);
+        }
+        if (successors.keySet().retainAll(keep)) dirty = true;
+    }
+
+    void recordDeath(UUID id, String cause) {
+        deaths.put(id, new Death(System.currentTimeMillis(), cause));
+        dirty = true;
+    }
+
+    Death deathOf(UUID id) {
+        return deaths.get(id);
     }
 
     // ------------------------------------------------------------------ pending
@@ -223,6 +334,8 @@ final class VillagerStore {
         for (Map.Entry<UUID, VillagerState> e : registered.entrySet()) {
             ConfigurationSection s = reg.createSection(e.getKey().toString());
             s.set("updated", updatedAt.getOrDefault(e.getKey(), 0L));
+            Loc loc = locations.get(e.getKey());
+            if (loc != null) loc.save(s.createSection("location"));
             e.getValue().save(s);
         }
         ConfigurationSection pend = y.createSection("pending");
@@ -240,6 +353,14 @@ final class VillagerStore {
         ConfigurationSection zs = y.createSection("zombies");
         for (Map.Entry<UUID, VillagerState> e : zombies.entrySet()) {
             e.getValue().save(zs.createSection(e.getKey().toString()));
+        }
+        ConfigurationSection succ = y.createSection("successors");
+        for (Map.Entry<UUID, UUID> e : successors.entrySet()) succ.set(e.getKey().toString(), e.getValue().toString());
+        ConfigurationSection ds = y.createSection("deaths");
+        for (Map.Entry<UUID, Death> e : deaths.entrySet()) {
+            ConfigurationSection s = ds.createSection(e.getKey().toString());
+            s.set("at", e.getValue().at());
+            s.set("cause", e.getValue().cause());
         }
         return y.saveToString();
     }
@@ -260,7 +381,7 @@ final class VillagerStore {
         }
     }
 
-    private static UUID uuid(String s) {
+    static UUID uuid(String s) {
         try {
             return UUID.fromString(s);
         } catch (IllegalArgumentException ex) {
