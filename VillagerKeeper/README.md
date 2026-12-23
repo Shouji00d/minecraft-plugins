@@ -1,11 +1,11 @@
-# VillagerKeeper 1.15.1
+# VillagerKeeper 1.15.2
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.15.1.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.15.2.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
@@ -20,6 +20,7 @@ Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 ## 動き
 
 - 取引: 職業レベルごとの候補から pick 個(既定 3)をランダムに選ぶ。レベルアップで追加、職業ブロックの置き直しで引き直し
+- 同じ品は 1 回まで: 村人がすでに持っている取引(前のレベルの分も含む)と同じ品物の候補は、次からは選ばれない。行商人も同じ。エンチャント付きと無し(例 レベル 3 のエンチャント付きダイヤのヘルメットとレベル 4 のエンチャント無し)は別の品として扱う。ランダムな本・探検家の地図・品質の範囲が違うお酒は対象外。すでに選ばれている取引は変わらない
 - 系統と育ち方: 候補に `group` を書くと、村人がすでに持っている系統の候補が次のレベルで出やすくなる(下の「取引の系統」)
 - カスタムアイテム: RecipeManager の料理のような「素材 + 名前 + カスタムモデルデータ」のアイテムを `custom-items` に定義し、`custom:名前:個数` で使える(下の「カスタムアイテム」)
 - 登録: 村人は就職した時点で登録され、`plugins/VillagerKeeper/villagers.yml` に保存される。引き直し・レベルアップ・在庫補充のたびに更新
@@ -338,7 +339,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.15.1.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.15.2.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 

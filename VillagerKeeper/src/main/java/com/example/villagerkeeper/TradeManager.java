@@ -256,10 +256,12 @@ final class TradeManager {
         Set<String> slots = new HashSet<>();
         Set<String> here = BiomeTags.of(trader);
         List<MerchantRecipe> added = new ArrayList<>();
+        List<TradeOffer> taken = new ArrayList<>();
         while (added.size() < target) {
-            String next = pickWeighted(pool, remaining, held, slots, here);
+            String next = pickWeighted(pool, remaining, held, slots, here, taken);
             if (next == null) break;
             remaining.remove(next);
+            taken.add(pool.offers.get(next));
             PickRule rule = pool.rules.get(next);
             if (rule != null) {
                 held.addAll(rule.groups);
@@ -405,8 +407,19 @@ final class TradeManager {
                     if (r != null && r.slot != null) slots.add(r.slot);
                 }
                 if (here == null) here = BiomeTags.of(villager);
+                List<TradeOffer> taken = new ArrayList<>();
+                for (Map.Entry<Integer, List<String>> e : picks.entrySet()) {
+                    if (e.getKey() >= lv) continue;
+                    Pool p = levels.get(e.getKey());
+                    if (p == null) continue;
+                    for (String id : e.getValue()) {
+                        TradeOffer t = p.offers.get(id);
+                        if (t != null) taken.add(t);
+                    }
+                }
+                for (String id : chosen) taken.add(pool.offers.get(id));
                 while (chosen.size() < target) {
-                    String next = pickWeighted(pool, remaining, held, slots, here);
+                    String next = pickWeighted(pool, remaining, held, slots, here, taken);
                     if (next == null) break;
                     remaining.remove(next);
                     TradeOffer cand = pool.offers.get(next);
@@ -418,6 +431,7 @@ final class TradeManager {
                         mapsChanged = true;
                     }
                     chosen.add(next);
+                    taken.add(cand);
                     PickRule r = pool.rules.get(next);
                     if (r != null) {
                         held.addAll(r.groups);
@@ -570,13 +584,16 @@ final class TradeManager {
      *   follow-only の候補は、その系統をすでに持っているときだけ選ばれる
      *   always の候補は、ランダムより先に必ず選ばれる(書いた順)
      *   slot が同じ候補は、このレベルで 1 つまで(slots = すでに埋まった slot)
+     *   すでに持っている取引(taken。前のレベルの分も含む)と同じ品物の候補は選ばない
      * 選べる候補がなければ null。
      */
-    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots, Set<String> here) {
+    private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots, Set<String> here,
+                                List<TradeOffer> taken) {
         for (String id : remaining) {
             PickRule r = pool.rules.get(id);
             if (r == null || !r.always) continue;
             if (!r.biomeMatches(here)) continue;
+            if (alreadyTaken(pool.offers.get(id), taken)) continue;
             if (r.slot != null && slots.contains(r.slot)) continue;
             if (r.followOnly && !holdsAny(r, held)) continue;
             return id;
@@ -585,6 +602,7 @@ final class TradeManager {
         List<Double> weights = new ArrayList<>();
         double total = 0;
         for (String id : remaining) {
+            if (alreadyTaken(pool.offers.get(id), taken)) continue;
             PickRule r = pool.rules.get(id);
             double wgt = 1;
             if (r != null) {
@@ -606,6 +624,13 @@ final class TradeManager {
             if (x < 0) return ids.get(i);
         }
         return ids.get(ids.size() - 1);
+    }
+
+    /** 同じ品物の取引を、この村人・行商人がすでに持っているか(TradeOffer.sameGoods) */
+    private boolean alreadyTaken(TradeOffer o, List<TradeOffer> taken) {
+        if (o == null) return false;
+        for (TradeOffer t : taken) if (o.sameGoods(t, currency)) return true;
+        return false;
     }
 
     private static boolean holdsAny(PickRule r, Set<String> held) {
@@ -1187,6 +1212,56 @@ final class TradeManager {
 
         boolean isBuyBrew() {
             return brewRecipe != null;
+        }
+
+        /**
+         * 同じ品物の取引か(1 体の村人・行商人に同じ品を 2 回出さないための判定)。
+         *   売る取引どうし: sell が同じアイテム(個数は見ない)で、エンチャントの有無も同じ
+         *     (エンチャント付き・無しのダイヤの防具のように、エンチャントの有無が違えば別の品とみなす)
+         *   買い取る取引どうし: buy の 1 つ目が同じアイテム
+         *   お酒: 同じお酒で、品質の範囲も同じ
+         *   ランダムな本(random-book)・探検家の地図(explorer-map)は対象外(中身が取引ごとに違うため)
+         */
+        boolean sameGoods(TradeOffer o, Currency cur) {
+            if (o == this) return true;
+            if (randomBook() || o.randomBook() || explorerMap != null || o.explorerMap != null) return false;
+            if (isSellBrew() || o.isSellBrew()) {
+                return isSellBrew() && o.isSellBrew() && sellBrew.equals(o.sellBrew)
+                        && qualityMin == o.qualityMin && qualityMax == o.qualityMax;
+            }
+            if (isBuyBrew() || o.isBuyBrew()) {
+                return isBuyBrew() && o.isBuyBrew() && brewRecipe.equals(o.brewRecipe)
+                        && qualityMin == o.qualityMin && qualityMax == o.qualityMax;
+            }
+            boolean sells = sellsGoods(cur), oSells = o.sellsGoods(cur);
+            if (sells != oSells) return false;
+            if (sells) {
+                return similar(sell, o.sell) && randomEnchanted() == o.randomEnchanted();
+            }
+            ItemStack a = buy.isEmpty() ? null : buy.get(0);
+            ItemStack b = o.buy.isEmpty() ? null : o.buy.get(0);
+            return a != null && b != null && similar(a, b);
+        }
+
+        /** 品物を売る取引か(sell が通貨でも reward でもない) */
+        private boolean sellsGoods(Currency cur) {
+            return sell != null && rewardValue <= 0 && cur.unitValue(sell) == 0;
+        }
+
+        private boolean randomBook() {
+            return randomEnchant != null && randomEnchant.book();
+        }
+
+        private boolean randomEnchanted() {
+            return randomEnchant != null && randomEnchant.levelMin() > 0;
+        }
+
+        private static boolean similar(ItemStack a, ItemStack b) {
+            if (a == null || b == null) return a == b;
+            ItemStack x = a.clone(), y = b.clone();
+            x.setAmount(1);
+            y.setAmount(1);
+            return x.isSimilar(y);
         }
 
         boolean isSellBrew() {
