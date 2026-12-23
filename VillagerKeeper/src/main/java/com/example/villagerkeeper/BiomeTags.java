@@ -13,6 +13,8 @@ import java.util.Set;
  *   行商人: 立っている場所のバイオームから、同じ 7 種のどれかを決める
  *   どちらも、取引が決まるときに海のバイオームにいれば ocean、暖かい海・ぬるい海なら warm_ocean も付く
  *           (海には村人の姿が無いため)
+ *   例外:   暗い森(dark_forest)・ペールガーデン(pale_garden)にいるときは、姿に関係なく jungle として扱う
+ *           (バニラではこの 2 つの村人は平原の姿になるため)
  */
 final class BiomeTags {
 
@@ -29,7 +31,9 @@ final class BiomeTags {
             biome = entity.getLocation().getBlock().getBiome().getKey().getKey().toLowerCase(Locale.ROOT);
         } catch (RuntimeException | LinkageError ignored) {
         }
-        if (entity instanceof Villager villager) {
+        if (isJungleLike(biome)) {
+            tags.add("jungle");
+        } else if (entity instanceof Villager villager) {
             try {
                 tags.add(villager.getVillagerType().getKey().getKey().toLowerCase(Locale.ROOT));
             } catch (RuntimeException | LinkageError ex) {
@@ -45,6 +49,11 @@ final class BiomeTags {
         return tags;
     }
 
+    /** 村人の姿に関係なく jungle として扱うバイオーム(暗い森・ペールガーデン) */
+    static boolean isJungleLike(String b) {
+        return b.equals("dark_forest") || b.equals("pale_garden");
+    }
+
     /** バイオーム名から村人の種類を決める(バニラの村人の姿の割り当てに近い形) */
     static String typeFromBiome(String b) {
         if (b.contains("desert")) return "desert";
@@ -52,7 +61,7 @@ final class BiomeTags {
         if (b.contains("snow") || b.contains("frozen") || b.contains("ice") || b.contains("grove")
                 || b.contains("jagged_peaks")) return "snow";
         if (b.contains("taiga") || b.contains("windswept")) return "taiga";
-        if (b.contains("jungle") || b.contains("bamboo")) return "jungle";
+        if (b.contains("jungle") || b.contains("bamboo") || isJungleLike(b)) return "jungle";
         if (b.contains("swamp") || b.contains("mangrove")) return "swamp";
         return "plains";
     }

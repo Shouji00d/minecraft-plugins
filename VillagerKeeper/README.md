@@ -1,11 +1,11 @@
-# VillagerKeeper 1.14.0
+# VillagerKeeper 1.15.1
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.14.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.15.1.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
@@ -81,6 +81,7 @@ trades:
 ```
 
 - `plains` `desert` `savanna` `snow` `taiga` `jungle` `swamp` は村人の種類(姿)で判定する。行商人は立っている場所のバイオームから同じ 7 種のどれかに決める
+- 暗い森(dark_forest)・ペールガーデン(pale_garden)では、村人の姿に関係なく `jungle` として扱う(取引が決まるときに立っている場所で判定。バニラではこの 2 つの村人は平原の姿になるため)
 - `ocean`(海すべて)・`warm_ocean`(暖かい海・ぬるい海・深いぬるい海)は、取引が決まるときに立っている場所のバイオームで判定する(海には村人の姿が無いため)
 - biome を書いた候補は、合う村人にだけ候補として加わる。選ぶ数・重み・枠・必ず出る・系統はほかの候補と同じに効く
 - すでに選ばれている取引は変わらない(次のレベルアップや引き直しから効く)
@@ -337,7 +338,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.15.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.15.1.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 

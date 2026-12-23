@@ -343,6 +343,7 @@ trades:
   #                      例: pick: 3 で always を 2 つ書くと「決まった 2 つ + ランダムに 1 つ」
   #   biome:             この候補を出すバイオーム(省略可。省略するとどこでも)。複数は [swamp, jungle]
   #                      plains / desert / savanna / snow / taiga / jungle / swamp … 村人の種類(姿)で判定
+  #                      暗い森・ペールガーデンにいる村人は、姿に関係なく jungle として扱う
   #                      ocean(海すべて)/ warm_ocean(暖かい海・ぬるい海) … 取引が決まるときに村人が立っている場所で判定
   #                      行商人は立っている場所のバイオームで判定。すでに選ばれている取引は変わりません(次に選ぶときから効く)
   #   price-variance:    この取引だけの値段のばらつきの幅(省略時 trades.price-variance)。0 でばらつかせない
