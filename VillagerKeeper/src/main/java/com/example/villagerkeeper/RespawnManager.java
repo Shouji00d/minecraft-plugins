@@ -39,6 +39,7 @@ import java.util.UUID;
 /**
  * 登録済み(就職したことがある)村人が、プレイヤー以外の原因で死んだとき、
  * 死亡時の状態を引き継いで復活させる。復活待ちは villagers.yml に保存し、再起動をまたいでも失われない。
+ * no-respawn-causes に書いた死因(既定は圧死)は、プレイヤーに倒されたときと同じく復活させない。
  */
 final class RespawnManager implements Listener {
 
@@ -49,6 +50,8 @@ final class RespawnManager implements Listener {
     private long delayTicks;
     private List<String> locationOrder;
     private Set<String> unsafeCauses;
+    /** この死因で死んだ村人は復活させない */
+    private Set<String> noRespawnCauses;
     private boolean preventZombie;
     private boolean preventWitch;
     private boolean keepProfession;
@@ -75,6 +78,8 @@ final class RespawnManager implements Listener {
         if (locationOrder.isEmpty()) locationOrder = List.of("death", "bed", "job_site", "world_spawn");
         unsafeCauses = new HashSet<>();
         for (String s : c.getStringList("respawn.unsafe-death-causes")) unsafeCauses.add(s.trim().toUpperCase(Locale.ROOT));
+        noRespawnCauses = new HashSet<>();
+        for (String s : c.getStringList("respawn.no-respawn-causes")) noRespawnCauses.add(s.trim().toUpperCase(Locale.ROOT));
         preventZombie = c.getBoolean("respawn.prevent-zombie-conversion", false);
         preventWitch = c.getBoolean("respawn.prevent-witch-conversion", true);
         keepProfession = c.getBoolean("respawn.keep-profession", true);
@@ -114,7 +119,13 @@ final class RespawnManager implements Listener {
             return;
         }
         if (!enabled) return;
-        schedule(villager, causeName(villager));
+        String cause = causeName(villager);
+        if (noRespawnCauses.contains(cause)) {
+            plugin.store().remove(id);
+            if (log) plugin.getLogger().info("村人が " + cause + " で死んだため、リスポーンしません (" + describe(villager) + ")");
+            return;
+        }
+        schedule(villager, cause);
     }
 
     /** ゾンビ化・魔女化を止める(止めた場合、ゾンビに倒された村人はリスポーン対象になる)。 */
@@ -265,11 +276,16 @@ final class RespawnManager implements Listener {
         plugin.store().link(id, v.getUniqueId());
         plugin.store().removePending(id);
         if (log) {
-            String prof = TradeManager.professionKey(v);
-            plugin.getLogger().info(String.format("村人をリスポーンしました (%s / Lv%d) %s %d,%d,%d",
-                    prof.isEmpty() ? "?" : prof, v.getVillagerLevel(), world.getName(),
-                    loc.getBlockX(), loc.getBlockY(), loc.getBlockZ()));
+            plugin.getLogger().info("村人をリスポーンしました (" + describe(v) + ")");
         }
+    }
+
+    /** ログ用: 職業・レベル・場所。 */
+    private static String describe(Villager v) {
+        String prof = TradeManager.professionKey(v);
+        Location loc = v.getLocation();
+        return String.format("%s / Lv%d / %s %d,%d,%d", prof.isEmpty() ? "?" : prof, v.getVillagerLevel(),
+                v.getWorld().getName(), loc.getBlockX(), loc.getBlockY(), loc.getBlockZ());
     }
 
     private void cancel(UUID id) {
