@@ -1,15 +1,16 @@
-# VillagerKeeper 1.15.2
+# VillagerKeeper 1.16.0
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.15.2.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.16.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
 1.1.0 以前から更新する場合、古い config.yml は取引の書き方が違うため、いったん削除して新しいものを作り直してください。1.2.0・1.3.0 からの場合も、通貨(currency)と respawn の設定が増えたので作り直しをおすすめします。
+1.15.2 以前からの場合、`respawn.no-respawn-causes` が config.yml に無くても、圧死した村人は復活しなくなります(変えたいときだけ書き足してください)。
 1.13.0 以前からの場合は、同梱の config.yml の `trades.professions` と `trades.wandering-trader` を、サーバーの config.yml にそのまま貼り替えてください(Excel「VillagerKeeper_取引設定.xlsx」の全シートから作り直したもので、`biome:` を使っています)。
 1.12.0 以前からの場合は、config.yml の `leveling` に `levels-per-player: 1` を足すと、1 人が 1 体の村人を上げられるのが 1 レベルまでになります(無ければ制限なし)。
 1.11.0 以前からの場合は、config.yml の `trades` に `price-variance: 0.2` を足すと値段のばらつきが有効になります(無ければばらつきなし)。既存の村人も、次に取引画面を開いたときにばらついた値段になります。
@@ -24,7 +25,8 @@ Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 - 系統と育ち方: 候補に `group` を書くと、村人がすでに持っている系統の候補が次のレベルで出やすくなる(下の「取引の系統」)
 - カスタムアイテム: RecipeManager の料理のような「素材 + 名前 + カスタムモデルデータ」のアイテムを `custom-items` に定義し、`custom:名前:個数` で使える(下の「カスタムアイテム」)
 - 登録: 村人は就職した時点で登録され、`plugins/VillagerKeeper/villagers.yml` に保存される。引き直し・レベルアップ・在庫補充のたびに更新
-- 復活: 登録済みの村人が、プレイヤー以外の原因(襲撃者・ゾンビ・窒息・void・圧死など)で死ぬと復活する。復活待ちもファイルに保存されるので、サーバーが落ちても次の起動で復活する
+- 復活: 登録済みの村人が、プレイヤー以外の原因(襲撃者・ゾンビ・窒息・void など)で死ぬと復活する。復活待ちもファイルに保存されるので、サーバーが落ちても次の起動で復活する
+- 復活しない死因: プレイヤーに倒されたときと、`respawn.no-respawn-causes` に書いた死因(既定は `CRAMMING` = 詰め込みすぎによる圧死)。圧死は、いらない村人の処分方法として使える。圧死でも復活させるなら `no-respawn-causes: []` にする
 - バックアップ: サーバーの起動時に、レベル 2 以上の村人の状態と位置を `plugins/VillagerKeeper/backups/` に保存する。プレイヤーがうっかり倒した村人なども、管理者が `/vk backup restore` で戻せる(下の「バックアップと復帰」)
 - ゾンビ化: バニラどおり。治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない
 - MythicMobs: 取引のアイテムに `mm:アイテム名:個数` と書ける(MythicMobs が必要)
@@ -339,7 +341,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.15.2.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.16.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 
