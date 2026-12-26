@@ -261,6 +261,171 @@ custom-items:
     material: COOKED_CHICKEN
     name: "§fチキンナゲット§f"
     model: 2
+  海鮮サンド:
+    material: PUMPKIN_PIE
+    name: "§f海鮮サンド§f"
+    model: 1
+  ピンクアイスバー:
+    material: PUMPKIN_PIE
+    name: "§fピンクアイスバー§f"
+    model: 31
+  チョコアイスバー:
+    material: PUMPKIN_PIE
+    name: "§fチョコアイスバー§f"
+    model: 32
+  ブルーアイスバー:
+    material: PUMPKIN_PIE
+    name: "§fブルーアイスバー§f"
+    model: 33
+  ビーツの甘酢漬け:
+    material: RABBIT_STEW
+    name: "§fビーツの甘酢漬け§f"
+    model: 6
+  雑魚のグラタン:
+    material: RABBIT_STEW
+    name: "§f雑魚のグラタン§f"
+    model: 11
+  ゾウモツの腸詰:
+    material: RABBIT_STEW
+    name: "§fゾウモツの腸詰§f"
+    model: 0
+  チーズオムレツ:
+    material: RABBIT_STEW
+    name: "§fチーズオムレツ§f"
+    model: 3
+  タコス:
+    material: PUMPKIN_PIE
+    name: "§fタコス§f"
+    model: 1200
+  ポークカレー:
+    material: RABBIT_STEW
+    name: "§fポークカレー§f"
+    model: 9
+  スパゲッティ:
+    material: RABBIT_STEW
+    name: "§fスパゲッティ§f"
+    model: 4
+  ポテトコロッケ:
+    material: RABBIT_STEW
+    name: "§fポテトコロッケ§f"
+    model: 8
+  かぼちゃコロッケ:
+    material: RABBIT_STEW
+    name: "§fかぼちゃコロッケ§f"
+    model: 8
+  ポークコロッケ:
+    material: RABBIT_STEW
+    name: "§fポークコロッケ§f"
+    model: 8
+  ビーフコロッケ:
+    material: RABBIT_STEW
+    name: "§fビーフコロッケ§f"
+    model: 8
+  フグの刺し身:
+    material: RABBIT_STEW
+    name: "§fフグの刺し身§f"
+    model: 7
+  カツオの叩き:
+    material: RABBIT_STEW
+    name: "§fカツオの叩き§f"
+    model: 101
+  鮭のムニエル:
+    material: RABBIT_STEW
+    name: "§f鮭のムニエル§f"
+    model: 10
+  魚ソテー皇帝風:
+    material: RABBIT_STEW
+    name: "§f魚ソテー皇帝風§f"
+    model: 10
+  コンブサラダ:
+    material: RABBIT_STEW
+    name: "§fコンブサラダ§f"
+    model: 6
+  魚介スープ:
+    material: MUSHROOM_STEW
+    name: "§f魚介スープ§f"
+    model: 0
+  雑草のブドウ糖煮:
+    material: MUSHROOM_STEW
+    name: "§f雑草のブドウ糖煮§f"
+    model: 0
+  ハーブの和え物:
+    material: MUSHROOM_STEW
+    name: "§fハーブの和え物§f"
+    model: 0
+  山菜の天ぷら:
+    material: MUSHROOM_STEW
+    name: "§f山菜の天ぷら§f"
+    model: 0
+  カボチャの天ぷら:
+    material: MUSHROOM_STEW
+    name: "§fカボチャの天ぷら§f"
+    model: 0
+  卵焼き:
+    material: MUSHROOM_STEW
+    name: "§f卵焼き§f"
+    model: 0
+  野菜炒め:
+    material: MUSHROOM_STEW
+    name: "§f野菜炒め§f"
+    model: 0
+  ウミガメのスープ:
+    material: RABBIT_STEW
+    name: "§fウミガメのスープ§f"
+    model: 0
+  肉じゃが:
+    material: RABBIT_STEW
+    name: "§f肉じゃが§f"
+    model: 0
+  豚しゃぶ:
+    material: RABBIT_STEW
+    name: "§f豚しゃぶ§f"
+    model: 0
+  牛しゃぶ:
+    material: RABBIT_STEW
+    name: "§f牛しゃぶ§f"
+    model: 0
+  羊しゃぶ:
+    material: RABBIT_STEW
+    name: "§f羊しゃぶ§f"
+    model: 0
+  チョコパイ:
+    material: PUMPKIN_PIE
+    name: "§fチョコパイ§f"
+    model: 0
+  ニンジンパイ:
+    material: PUMPKIN_PIE
+    name: "§fニンジンパイ§f"
+    model: 0
+    lore: ["§3ウマ娘も喜ぶ"]
+  コーラスパイ:
+    material: PUMPKIN_PIE
+    name: "§fコーラスパイ§f"
+    model: 0
+  アップルパイ:
+    material: PUMPKIN_PIE
+    name: "§fアップルパイ§f"
+    model: 0
+  ベリーパイ:
+    material: PUMPKIN_PIE
+    name: "§fベリーパイ§f"
+    model: 0
+  魚のパイ包み:
+    material: PUMPKIN_PIE
+    name: "§f魚のパイ包み§f"
+    model: 0
+  カラアゲパイ:
+    material: PUMPKIN_PIE
+    name: "§fカラアゲパイ§f"
+    model: 0
+  ベリーパン:
+    material: BREAD
+    name: "§fベリーパン§f"
+    model: 0
+  コンブパン:
+    material: BREAD
+    name: "§fコンブパン§f"
+    model: 0
 
 # ---------------------------------------------------------------------
 #  取引
@@ -404,43 +569,6 @@ trades:
             sell: BREAD:6
             max-uses: 16
             xp: 1
-            group: パン
-          # 玉子サンド
-          - price: 2
-            sell: "custom:玉子サンド:3"
-            max-uses: 12
-            xp: 2
-            group: パン
-          # フルーツサンド
-          - price: 2
-            sell: "custom:フルーツサンド:3"
-            max-uses: 12
-            xp: 2
-            group: パン
-          # ドーナッツ
-          - price: 2
-            sell: "custom:ドーナッツ:2"
-            max-uses: 12
-            xp: 2
-            group: 甘味
-          # 飴
-          - price: 1
-            sell: "custom:飴:4"
-            max-uses: 16
-            xp: 1
-            group: 甘味
-          - price: 3
-            sell-brew: リンゴジュース
-            quality: 1-6
-            max-uses: 8
-            xp: 2
-            group: ジュース
-          # 【例】ジャングル:カカオ豆を買い取る
-          - buy: [COCOA_BEANS:22]
-            sell: EMERALD:1
-            max-uses: 16
-            xp: 2
-            biome: jungle
       2:
         trades:
           - buy: [PUMPKIN:6]
@@ -455,61 +583,36 @@ trades:
             sell: PUMPKIN_PIE:4
             max-uses: 12
             xp: 5
-            group: 甘味
-          # ポテトサンド
-          - price: 3
-            sell: "custom:ポテトサンド:3"
-            max-uses: 12
-            xp: 5
-            group: パン
-          # ピザまん
-          - price: 4
-            sell: "custom:ピザまん:3"
-            max-uses: 12
-            xp: 5
-            group: パン
-          # いちごクレープ
-          - price: 4
-            sell: "custom:いちごクレープ:3"
-            max-uses: 12
-            xp: 5
-            group: 甘味
-          # チョコクレープ
-          - price: 4
-            sell: "custom:チョコクレープ:3"
-            max-uses: 12
-            xp: 5
-            group: 甘味
-          # アップルグミ
-          - price: 3
-            sell: "mm:food_gumi_apple:4"
-            max-uses: 12
-            xp: 5
-            group: 甘味
-          # 甘露煮野菜
-          - price: 2
-            sell: "custom:甘露煮野菜:1"
-            max-uses: 12
-            xp: 5
-            group: 野菜料理
-          - price: 4
-            sell-brew: ニンジンジュース
-            quality: 2-7
-            max-uses: 8
-            xp: 5
-            group: ジュース
-          # 【例】タイガ:スイートベリー
-          - buy: [EMERALD:1]
-            sell: SWEET_BERRIES:10
-            max-uses: 16
+          # スイートベリー
+          - buy: [SWEET_BERRIES:11]
+            sell: EMERALD:1
+            max-uses: 32
             xp: 5
             biome: taiga
-          # 【例】湿地・ジャングル:キノコを買い取る(複数バイオームの例)
-          - buy: [RED_MUSHROOM:12]
+          # グロウベリー
+          - buy: [GLOW_BERRIES:11]
             sell: EMERALD:1
-            max-uses: 12
-            xp: 10
-            biome: [swamp, jungle]
+            max-uses: 32
+            xp: 5
+            biome: savanna
+          # コーラスフルーツ
+          - buy: [CHORUS_FRUIT:5]
+            sell: EMERALD:1
+            max-uses: 32
+            xp: 5
+            biome: desert
+          # カカオ豆
+          - buy: [COCOA_BEANS:22]
+            sell: EMERALD:1
+            max-uses: 32
+            xp: 5
+            biome: jungle
+          # ハニカム
+          - buy: [HONEYCOMB:10]
+            sell: EMERALD:1
+            max-uses: 32
+            xp: 5
+            biome: swamp
       3:
         trades:
           - buy: [MELON:4]
@@ -520,100 +623,65 @@ trades:
             sell: COOKIE:18
             max-uses: 12
             xp: 10
-            group: 甘味
-          # チーズまん
-          - price: 5
-            sell: "custom:チーズまん:3"
+          # 注射器
+          - buy: [EMERALD:3]
+            sell: "mm:renkin_battle_items028:1"
             max-uses: 12
             xp: 10
-            group: パン
-          # チョコサンド
-          - price: 5
-            sell: "custom:チョコサンド:3"
+          # スイートベリー
+          - buy: [EMERALD:1]
+            sell: SWEET_BERRIES:4
+            max-uses: 16
+            xp: 5
+            biome: taiga
+          # グロウベリー
+          - buy: [EMERALD:1]
+            sell: GLOW_BERRIES:2
+            max-uses: 16
+            xp: 5
+            biome: savanna
+          # コーラスフルーツ
+          - buy: [EMERALD:2]
+            sell: CHORUS_FRUIT:1
+            max-uses: 16
+            xp: 5
+            biome: desert
+          # カカオ豆
+          - buy: [EMERALD:1]
+            sell: COCOA_BEANS:2
+            max-uses: 16
+            xp: 5
+            biome: jungle
+          # ハニカム
+          - buy: [EMERALD:1]
+            sell: HONEYCOMB:1
             max-uses: 12
             xp: 10
-            group: パン
-          # アイスクリーム
-          - price: 6
-            sell: "custom:アイスクリーム:4"
-            max-uses: 12
-            xp: 10
-            group: 甘味
-          # わたあめ
-          - price: 4
-            sell: "custom:わたあめ:4"
-            max-uses: 12
-            xp: 10
-            group: 甘味
-          # 山盛り野菜サラダ
-          - price: 4
-            sell: "custom:山盛り野菜サラダ:1"
-            max-uses: 12
-            xp: 10
-            group: 野菜料理
-          # 山菜のポトフ
-          - price: 4
-            sell: "custom:山菜のポトフ:1"
-            max-uses: 12
-            xp: 10
-            group: 野菜料理
-          - price: 6
-            sell-brew: シードル
-            quality: 3-8
-            max-uses: 8
-            xp: 10
-            group: ジュース
+            biome: swamp
       4:
         trades:
           - buy: [EMERALD:1]
             sell: CAKE:1
             max-uses: 12
             xp: 15
-            group: 甘味
-          # チョココロネ
-          - price: 9
-            sell: "custom:チョココロネ:3"
-            max-uses: 8
-            xp: 15
-            group: パン
+          # 成長ホルモン
+          - price: 27
+            sell: "mm:renkin_battle_items028animal:1"
+            max-uses: 4
+            xp: 30
             follow-only: true
-          # チョコバナナ
-          - price: 6
-            sell: "custom:チョコバナナ:4"
-            max-uses: 12
-            xp: 15
-            group: 甘味
-          # 三色団子
-          - price: 6
-            sell: "mm:food_dango:3"
-            max-uses: 12
-            xp: 15
-            group: 甘味
-          # ポテトグラタン
-          - price: 6
-            sell: "custom:ポテトグラタン:1"
-            max-uses: 12
-            xp: 15
-            group: 野菜料理
-          # かぼちゃグラタン
-          - price: 6
-            sell: "custom:かぼちゃグラタン:1"
-            max-uses: 12
-            xp: 15
-            group: 野菜料理
-          # フルーツサラダ
-          - price: 5
-            sell: "custom:フルーツサラダ:1"
-            max-uses: 12
-            xp: 15
-            group: [野菜料理, 甘味]
-          - price: 9
-            sell-brew: ベリークワス
-            quality: 4-9
-            max-uses: 6
-            xp: 15
-            group: ジュース
-            follow-only: true
+          # サボテン
+          - buy: [CACTUS:6]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 5
+            biome: desert
+          # ツタ
+          - buy: [VINE:11]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 5
+            biome: [jungle, swamp]
       5:
         trades:
           - buy: [EMERALD:3]
@@ -624,286 +692,2759 @@ trades:
             sell: GLISTERING_MELON_SLICE:3
             max-uses: 12
             xp: 30
-          # キノコピザ
-          - price: 9
-            sell: "custom:キノコピザ:1"
-            max-uses: 8
+          - buy: [EMERALD_BLOCK:3]
+            sell: GOLDEN_APPLE:1
+            max-uses: 12
             xp: 30
-            group: [パン, 野菜料理]
-          # 野菜カレー
-          - price: 9
-            sell: "custom:野菜カレー:1"
-            max-uses: 8
-            xp: 30
-            group: 野菜料理
-          # 手乗りケーキ
+          # 強化ホルモン
           - price: 27
-            sell: "mm:food_magic_cake:1"
-            max-uses: 4
+            sell: "mm:renkin_battle_items028animal_horse:1"
+            max-uses: 1
             xp: 30
-            group: 甘味
-            follow-only: true
-          # ランランサラダ
+          # テラフォーマー肥料
           - price: 27
-            sell: "mm:food_magic_rabbit_stew_salad:1"
-            max-uses: 4
+            sell: "mm:renkin_battle_items016:1"
+            max-uses: 1
             xp: 30
-            group: 野菜料理
-            follow-only: true
-          - price: 3
-            sell-brew: リンゴジュース
-            quality: 8-10
-            max-uses: 8
-            xp: 30
-            group: ジュース
-            follow-only: true
-            id: sellbrew_applejuice_premium
 
     # 肉屋(Excel の「肉屋」シートから作成)
     butcher:
       1:
+        pick: 3
         trades:
           - buy: [CHICKEN:14]
             sell: EMERALD:1
             max-uses: 16
+            xp: 2
+            group: 通常取引
           - buy: [PORKCHOP:7]
             sell: EMERALD:1
             max-uses: 16
+            xp: 2
+            group: 通常取引
           - buy: [RABBIT:4]
             sell: EMERALD:1
             max-uses: 16
-          - buy: [EMERALD:1]
-            sell: RABBIT_STEW:1
-            max-uses: 12
-            xp: 1
-            group: 肉料理
-          # ソーセージ
-          - price: 2
-            sell: "custom:ソーセージ:4"
+            xp: 2
+            group: 通常取引
+          - buy-brew: おいしいみず
+            reward: 2
             max-uses: 12
             xp: 2
-            group: 加工肉
-          # ペミカン
-          - price: 2
-            sell: "custom:ペミカン:3"
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: コーラ
+            reward: 2
             max-uses: 12
             xp: 2
-            group: 保存食
-          # 唐揚げサンド
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 紅茶
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: コーヒー
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 緑茶
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: エール
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 白ビール
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: 生ビール
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ホピ酒
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: ヴォッカ
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: 低所得サワー
+            reward: 2
+            max-uses: 12
+            xp: 2
+            group: 酒卸売り
+            biome: swamp
+          # 肉まん
           - price: 3
-            sell: "custom:唐揚げサンド:3"
+            sell: "custom:肉まん:2"
             max-uses: 12
             xp: 2
-            group: 肉料理
+            group: コンビニ
+          # ピザまん
+          - price: 3
+            sell: "custom:ピザまん:2"
+            max-uses: 12
+            xp: 2
+            group: コンビニ
+          - price: 4
+            sell-brew: おいしいみず
+            quality: 1-3
+            max-uses: 8
+            xp: 2
+            group: コンビニ
+          # 飲み物で扱うのはオカシイから買い取りなし
           - price: 5
-            sell-brew: 狩人ビール
+            sell-brew: きずぐすり
+            quality: 1-3
+            max-uses: 8
+            xp: 2
+            group: コンビニ
+          # フライドポテト
+          - price: 3
+            sell: "custom:フライドポテト:4"
+            max-uses: 12
+            xp: 2
+            group: ジャンクフード
+          # ハンバーガー
+          - price: 3
+            sell: "custom:ハンバーガー:3"
+            max-uses: 12
+            xp: 2
+            group: ジャンクフード
+          - price: 4
+            sell-brew: コーラ
             quality: 1-6
             max-uses: 8
             xp: 2
-            group: 酒
+            group: ジャンクフード
+          # アップルパイ
+          - price: 3
+            sell: "custom:アップルパイ:3"
+            max-uses: 12
+            xp: 2
+            group: 喫茶店
+            weight: 0.8
+            biome: plains
+          # フルーツサンド
+          - price: 3
+            sell: "custom:フルーツサンド:3"
+            max-uses: 12
+            xp: 2
+            group: 喫茶店
+            weight: 0.8
+            biome: plains
+          - price: 4
+            sell-brew: 麦茶
+            quality: 1-7
+            max-uses: 8
+            xp: 2
+            group: 喫茶店
+            biome: plains
+          - price: 4
+            sell-brew: コーヒー
+            quality: 1-7
+            max-uses: 8
+            xp: 2
+            group: 喫茶店
+            biome: plains
+          # おにぎり
+          - price: 3
+            sell: "mm:food_sushi_onigiri:4"
+            max-uses: 12
+            xp: 2
+            group: 和食
+            biome: ocean
+          # コンブサラダ
+          - price: 3
+            sell: "custom:コンブサラダ:1"
+            max-uses: 12
+            xp: 2
+            group: 和食
+            biome: ocean
+          - price: 4
+            sell-brew: 緑茶
+            quality: 1-8
+            max-uses: 8
+            xp: 2
+            group: 和食
+            biome: ocean
+          # ポテトサンド
+          - price: 3
+            sell: BAKED_POTATO:5
+            max-uses: 12
+            xp: 2
+            group: ナーロッパ
+            biome: taiga
+          # ソーセージ
+          - price: 3
+            sell: "custom:ソーセージ:4"
+            max-uses: 12
+            xp: 2
+            group: ナーロッパ
+            biome: taiga
+          - price: 4
+            sell-brew: エール
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: ナーロッパ
+            biome: taiga
+          # 焼き鳥
+          - price: 3
+            sell: COOKED_CHICKEN:8
+            max-uses: 12
+            xp: 2
+            group: 居酒屋
+            biome: jungle
+          - price: 4
+            sell-brew: 白ビール
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 居酒屋
+            biome: jungle
+          - price: 5
+            sell-brew: 生ビール
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 居酒屋
+            biome: jungle
+          # ファンフード
+          - price: 1
+            sell: "mm:food_rotten_flesh1_v:5"
+            max-uses: 12
+            xp: 2
+            group: 崩壊未来
+            biome: desert
+          # ソイレントグリーン
+          - price: 3
+            sell: "mm:food_cooked_porkchop:4"
+            max-uses: 12
+            xp: 2
+            group: 崩壊未来
+            biome: desert
+          # 配給品であり、例外的に買い取りなし
+          - price: 1
+            sell-brew: バウンシーバブルビバレッジ
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 崩壊未来
+            biome: desert
+          # 携帯食料
+          - price: 3
+            sell: "custom:携帯食料:3"
+            max-uses: 12
+            xp: 2
+            group: モンハン
+            biome: snow
+          # ドッカンスープ
+          - price: 3
+            sell: "mm:food_renkin_stew:1"
+            max-uses: 12
+            xp: 2
+            group: モンハン
+            biome: snow
+          - price: 5
+            sell-brew: ホピ酒
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: モンハン
+            biome: snow
+          # 山盛り野菜サラダ
+          - price: 5
+            sell: "custom:山盛り野菜サラダ:1"
+            max-uses: 12
+            xp: 2
+            group: 高級バー
+            biome: swamp
+          - price: 4
+            sell-brew: ヴォッカ
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 高級バー
+            biome: swamp
+          - price: 4
+            sell-brew: 低所得サワー
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: 高級バー
+            biome: swamp
       2:
+        pick: 3
         trades:
           - buy: [COAL:15]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常取引
           - buy: [EMERALD:1]
             sell: COOKED_PORKCHOP:5
             max-uses: 16
             xp: 5
-            group: 加工肉
+            group: 通常取引
           - buy: [EMERALD:1]
             sell: COOKED_CHICKEN:8
             max-uses: 16
             xp: 5
-            group: 肉料理
-          # フランクフルト
-          - price: 3
-            sell: "custom:フランクフルト:2"
+            group: 通常取引
+          - buy-brew: サイコソーダ
+            reward: 3
             max-uses: 12
             xp: 5
-            group: 加工肉
-          # 肉まん
-          - price: 4
-            sell: "custom:肉まん:3"
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: サイダー
+            reward: 3
             max-uses: 12
             xp: 5
-            group: 加工肉
-          # 携帯食料
-          - price: 4
-            sell: "custom:携帯食料:2"
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: エスプレッソ
+            reward: 2
             max-uses: 12
             xp: 5
-            group: 保存食
-          # 甘露煮肉
-          - price: 3
-            sell: "custom:甘露煮肉:1"
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 焼酎
+            reward: 3
             max-uses: 12
             xp: 5
-            group: 肉料理
-          - price: 9
-            sell-brew: エール
-            quality: 2-7
-            max-uses: 8
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: シュワシュワ
+            reward: 2
+            max-uses: 12
             xp: 5
-            group: 酒
-          - buy-brew: エール
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: ラム酒
+            reward: 3
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: ラガー
+            reward: 3
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ウィスキー
             reward: 4
             max-uses: 12
             xp: 5
-            group: 酒
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ごくらくパンチ
+            reward: 4
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ストロングゼロ
+            reward: 4
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ぶっとびハイ
+            reward: 4
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: 工業酒水割り
+            reward: 5
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ハコビール
+            reward: 5
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: パニーズ酒
+            reward: 6
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: ハイボール
+            reward: 4
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ジン
+            reward: 5
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: リキュール
+            reward: 6
+            max-uses: 12
+            xp: 5
+            group: 酒卸売り
+            biome: swamp
+          # ブタまん
+          - price: 3
+            sell: "custom:ブタまん:3"
+            max-uses: 12
+            xp: 5
+            group: コンビニ
+          # チーズまん
+          - price: 3
+            sell: "custom:チーズまん:3"
+            max-uses: 12
+            xp: 5
+            group: コンビニ
+          - price: 6
+            sell-brew: サイコソーダ
+            quality: 1-3
+            max-uses: 8
+            xp: 5
+            group: コンビニ
+          # 飲み物で扱うのはオカシイから買い取りなし
+          - price: 6
+            sell-brew: いいきずぐすり
+            quality: 4-6
+            max-uses: 8
+            xp: 5
+            group: コンビニ
+          # フライドポテト
+          - price: 5
+            sell: "custom:チキンナゲット:4"
+            max-uses: 12
+            xp: 5
+            group: ジャンクフード
+          # ハンバーガー
+          - price: 5
+            sell: "custom:チーズバーガー:3"
+            max-uses: 12
+            xp: 5
+            group: ジャンクフード
+          - price: 6
+            sell-brew: サイダー
+            quality: 1-6
+            max-uses: 8
+            xp: 5
+            group: ジャンクフード
+          # りんごクレープ
+          - price: 4
+            sell: "custom:りんごクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 喫茶店
+            biome: plains
+          # いちごクレープ
+          - price: 4
+            sell: "custom:いちごクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 喫茶店
+            biome: plains
+          # チョコクレープ
+          - price: 4
+            sell: "custom:チョコクレープ:3"
+            max-uses: 12
+            xp: 5
+            group: 喫茶店
+            biome: plains
+          - price: 5
+            sell-brew: 紅茶
+            quality: 1-7
+            max-uses: 8
+            xp: 5
+            group: 喫茶店
+            biome: plains
+          - price: 5
+            sell-brew: エスプレッソ
+            quality: 1-7
+            max-uses: 8
+            xp: 5
+            group: 喫茶店
+            biome: plains
+          # 卵焼き
+          - price: 2
+            sell: "custom:卵焼き:1"
+            max-uses: 12
+            xp: 5
+            group: 和食
+            biome: ocean
+          # 魚介スープ
+          - price: 2
+            sell: "custom:魚介スープ:1"
+            max-uses: 12
+            xp: 5
+            group: 和食
+            biome: ocean
+          # 山菜の天ぷら
+          - price: 2
+            sell: "custom:山菜の天ぷら:1"
+            max-uses: 12
+            xp: 5
+            group: 和食
+            biome: ocean
+          - price: 6
+            sell-brew: 焼酎
+            quality: 1-8
+            max-uses: 8
+            xp: 5
+            group: 和食
+            biome: ocean
+          # 甘露煮肉
+          - price: 4
+            sell: "custom:甘露煮肉:1"
+            max-uses: 12
+            xp: 5
+            group: ナーロッパ
+            biome: taiga
+          # 山菜のポトフ
+          - price: 4
+            sell: "custom:山菜のポトフ:1"
+            max-uses: 12
+            xp: 5
+            group: ナーロッパ
+            biome: taiga
+          - price: 5
+            sell-brew: シュワシュワ
+            quality: 1-8
+            max-uses: 8
+            xp: 5
+            group: ナーロッパ
+            biome: taiga
+          - price: 6
+            sell-brew: ラム酒
+            quality: 1-6
+            max-uses: 8
+            xp: 5
+            group: ナーロッパ
+            biome: taiga
+          # 肉じゃが
+          - price: 4
+            sell: "custom:肉じゃが:1"
+            max-uses: 12
+            xp: 5
+            group: 居酒屋
+            biome: jungle
+          # フルーツサラダ
+          - price: 4
+            sell: "custom:フルーツサラダ:1"
+            max-uses: 12
+            xp: 5
+            group: 居酒屋
+            biome: jungle
+          - price: 7
+            sell-brew: ラガー
+            quality: 1-6
+            max-uses: 8
+            xp: 5
+            group: 居酒屋
+            biome: jungle
+          - price: 9
+            sell-brew: ウィスキー
+            quality: 1-6
+            max-uses: 8
+            xp: 5
+            group: 居酒屋
+            biome: jungle
+          # 雑草のブドウ糖煮
+          - price: 3
+            sell: "custom:雑草のブドウ糖煮:1"
+            max-uses: 12
+            xp: 5
+            group: 崩壊未来
+            biome: desert
+          - price: 8
+            sell-brew: ごくらくパンチ
+            quality: 1-7
+            max-uses: 8
+            xp: 5
+            group: 崩壊未来
+            biome: desert
+          - price: 8
+            sell-brew: ストロングゼロ
+            quality: 1-7
+            max-uses: 8
+            xp: 5
+            group: 崩壊未来
+            biome: desert
+          - price: 9
+            sell-brew: ぶっとびハイ
+            quality: 1-7
+            max-uses: 8
+            xp: 5
+            group: 崩壊未来
+            biome: desert
+          - price: 10
+            sell-brew: 工業酒水割り
+            quality: 1-7
+            max-uses: 8
+            xp: 5
+            group: 崩壊未来
+            biome: desert
+          # コロコロッケ
+          - price: 14
+            sell: "mm:food_magic_rabbit_stew_croquette:1"
+            max-uses: 12
+            xp: 2
+            group: モンハン
+            biome: snow
+          # ランランサラダ
+          - price: 15
+            sell: "mm:food_magic_rabbit_stew_salad:1"
+            max-uses: 12
+            xp: 2
+            group: モンハン
+            biome: snow
+          - price: 11
+            sell-brew: ハコビール
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: モンハン
+            biome: snow
+          - price: 13
+            sell-brew: パニーズ酒
+            quality: 1-6
+            max-uses: 8
+            xp: 2
+            group: モンハン
+            biome: snow
+          # ウミガメのスープ
+          - price: 4
+            sell: "custom:ウミガメのスープ:1"
+            max-uses: 12
+            xp: 2
+            group: 高級バー
+            biome: swamp
+          - price: 8
+            sell-brew: ハイボール
+            quality: 1-6
+            max-uses: 4
+            xp: 2
+            group: 高級バー
+            biome: swamp
+          - price: 10
+            sell-brew: ジン
+            quality: 1-6
+            max-uses: 4
+            xp: 2
+            group: 高級バー
+            biome: swamp
+          - price: 13
+            sell-brew: リキュール
+            quality: 1-6
+            max-uses: 4
+            xp: 2
+            group: 高級バー
+            biome: swamp
       3:
+        pick: 3
         trades:
           - buy: [MUTTON:7]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            group: 通常取引
           - buy: [BEEF:10]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
-          # アメリカンドッグ
-          - price: 5
-            sell: "custom:アメリカンドッグ:2"
+            group: 通常取引
+          # 山菜代わり
+          - buy: [FERN:5]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 20
+            group: 通常取引
+          - buy-brew: ミックスオレ
+            reward: 4
             max-uses: 12
             xp: 10
-            group: 加工肉
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ルートピア
+            reward: 3
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: メロンソーダ
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ベリーティー
+            reward: 3
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ハーブティー
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: カフェオレ
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: カプチーノ
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 酎ハイ
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: 蜂蜜酒
+            reward: 3
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: クリムエール
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: ハイボール
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ブランデー
+            reward: 4
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ステロイドサワー
+            reward: 5
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: カストリナチヤ
+            reward: 5
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ぷっつんハイ
+            reward: 6
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ぬめぬめ細胞
+            reward: 6
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: 狩人ビール
+            reward: 7
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: モスコミュール
+            reward: 8
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: モヒート
+            reward: 9
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ジンフィズ
+            reward: 10
+            max-uses: 12
+            xp: 10
+            group: 酒卸売り
+            biome: swamp
+          # ベリーパン
+          - price: 3
+            sell: "custom:ベリーパン:4"
+            max-uses: 12
+            xp: 10
+            group: コンビニ
+          # 玉子サンド
+          - price: 3
+            sell: "custom:玉子サンド:3"
+            max-uses: 12
+            xp: 10
+            group: コンビニ
+          - price: 9
+            sell-brew: ミックスオレ
+            quality: 1-4
+            max-uses: 8
+            xp: 10
+            group: コンビニ
+          # 飲み物で扱うのはオカシイから買い取りなし
+          - price: 12
+            sell-brew: すごいきずぐすり
+            quality: 8-10
+            max-uses: 8
+            xp: 10
+            group: コンビニ
           # ホットドッグ
-          - price: 6
-            sell: "custom:ホットドッグ:3"
+          - price: 7
+            sell: "custom:ホットドッグ:4"
             max-uses: 12
             xp: 10
-            group: 加工肉
-          # 非常用食品
-          - price: 9
-            sell: "custom:非常用食品:4"
-            max-uses: 8
-            xp: 10
-            group: 保存食
-          # 戦闘糧食
-          - price: 9
-            sell: "mm:food_war_beef:2"
-            max-uses: 8
-            xp: 10
-            group: 保存食
-          # ミートオムレツ
-          - price: 5
-            sell: "custom:ミートオムレツ:1"
+            group: ジャンクフード
+          # タコス
+          - price: 8
+            sell: "custom:タコス:4"
             max-uses: 12
             xp: 10
-            group: 肉料理
+            group: ジャンクフード
+          - price: 7
+            sell-brew: ルートピア
+            quality: 1-6
+            max-uses: 8
+            xp: 10
+            group: ジャンクフード
+          - price: 8
+            sell-brew: メロンソーダ
+            quality: 1-6
+            max-uses: 8
+            xp: 10
+            group: ジャンクフード
+          # ドーナッツ
+          - price: 4
+            sell: "custom:ドーナッツ:3"
+            max-uses: 12
+            xp: 10
+            group: 喫茶店
+            biome: plains
+          - price: 7
+            sell-brew: ベリーティー
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 喫茶店
+            biome: plains
+          - price: 8
+            sell-brew: ハーブティー
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 喫茶店
+            biome: plains
+          - price: 8
+            sell-brew: カフェオレ
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 喫茶店
+            biome: plains
+          - price: 9
+            sell-brew: カプチーノ
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 喫茶店
+            biome: plains
+          # カツオの叩き
+          - price: 7
+            sell: "custom:カツオの叩き:1"
+            max-uses: 12
+            xp: 10
+            group: 和食
+            biome: ocean
+          # フグの刺し身
+          - price: 8
+            sell: "custom:フグの刺し身:1"
+            max-uses: 12
+            xp: 10
+            group: 和食
+            biome: ocean
           # 鶏ガラ風ラーメン
-          - price: 5
+          - price: 8
             sell: "custom:鶏ガラ風ラーメン:1"
             max-uses: 12
             xp: 10
-            group: 肉料理
+            group: 和食
+            biome: ocean
+          # 豚骨風ラーメン
           - price: 9
-            sell-brew: 生ビール
-            quality: 3-8
+            sell: "custom:豚骨風ラーメン:1"
+            max-uses: 12
+            xp: 10
+            group: 和食
+            biome: ocean
+          - price: 9
+            sell-brew: 酎ハイ
+            quality: 1-8
             max-uses: 8
             xp: 10
-            group: 酒
+            group: 和食
+            biome: ocean
+          # ビーツの甘酢漬け
+          - price: 6
+            sell: "custom:ビーツの甘酢漬け:1"
+            max-uses: 12
+            xp: 10
+            group: ナーロッパ
+            biome: taiga
+          # 煮込みハンバーグ
+          - price: 7
+            sell: "custom:煮込みハンバーグ:1"
+            max-uses: 12
+            xp: 10
+            group: ナーロッパ
+            biome: taiga
+          - price: 7
+            sell-brew: 蜂蜜酒
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: ナーロッパ
+            biome: taiga
+          - price: 8
+            sell-brew: クリムエール
+            quality: 4-6
+            max-uses: 8
+            xp: 10
+            group: ナーロッパ
+            biome: taiga
+          # 野性味オードブル
+          - price: 8
+            sell: "custom:野性味オードブル:1"
+            max-uses: 12
+            xp: 10
+            group: 居酒屋
+            biome: jungle
+          # 鮭のムニエル
+          - price: 8
+            sell: "custom:鮭のムニエル:1"
+            max-uses: 12
+            xp: 10
+            group: 居酒屋
+            biome: jungle
+          - price: 8
+            sell-brew: ハイボール
+            quality: 1-6
+            max-uses: 8
+            xp: 10
+            group: 居酒屋
+            biome: jungle
+          - price: 8
+            sell-brew: ウィスキー
+            quality: 1-6
+            max-uses: 8
+            xp: 10
+            group: 居酒屋
+            biome: jungle
+          - price: 9
+            sell-brew: ブランデー
+            quality: 1-6
+            max-uses: 8
+            xp: 10
+            group: 居酒屋
+            biome: jungle
+          # ゾウモツの腸詰
+          - price: 3
+            sell: "custom:ゾウモツの腸詰:1"
+            max-uses: 12
+            xp: 10
+            group: 崩壊未来
+            biome: desert
+          - price: 10
+            sell-brew: ステロイドサワー
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 崩壊未来
+            biome: desert
+          - price: 11
+            sell-brew: カストリナチヤ
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 崩壊未来
+            biome: desert
+          - price: 12
+            sell-brew: ぷっつんハイ
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 崩壊未来
+            biome: desert
+          - price: 13
+            sell-brew: ぬめぬめ細胞
+            quality: 1-8
+            max-uses: 8
+            xp: 10
+            group: 崩壊未来
+            biome: desert
+          # マカナイポトフ
+          - price: 15
+            sell: "mm:food_magic_rabbit_stew_potaufeu:1"
+            max-uses: 12
+            xp: 10
+            group: モンハン
+            biome: snow
+          # ジャンボピザ
+          - price: 16
+            sell: "mm:food_magic_rabbit_stew_pizza:1"
+            max-uses: 12
+            xp: 10
+            group: モンハン
+            biome: snow
+          # ピヨオムレツ
+          - price: 16
+            sell: "mm:food_magic_rabbit_stew_omelet:1"
+            max-uses: 12
+            xp: 10
+            group: モンハン
+            biome: snow
+          - price: 14
+            sell-brew: 狩人ビール
+            quality: 1-6
+            max-uses: 8
+            xp: 10
+            group: モンハン
+            biome: snow
+          # 魚ソテー皇帝風
+          - price: 13
+            sell: "custom:魚ソテー皇帝風:1"
+            max-uses: 12
+            xp: 10
+            group: 高級バー
+            biome: swamp
+          - price: 17
+            sell-brew: モスコミュール
+            quality: 1-6
+            max-uses: 4
+            xp: 10
+            group: 高級バー
+            biome: swamp
+          - price: 19
+            sell-brew: モヒート
+            quality: 1-6
+            max-uses: 4
+            xp: 10
+            group: 高級バー
+            biome: swamp
+          - price: 20
+            sell-brew: ジンフィズ
+            quality: 1-6
+            max-uses: 4
+            xp: 10
+            group: 高級バー
+            biome: swamp
       4:
+        pick: 3
         trades:
           - buy: [DRIED_KELP_BLOCK:10]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
-          # ハンバーガー
-          - price: 12
-            sell: "custom:ハンバーガー:4"
+            group: 通常取引
+          - buy: [EGG:16]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 10
+            group: 通常取引
+          # 非常用食品
+          - price: 9
+            sell: "custom:非常用食品:4"
+            max-uses: 8
+            xp: 10
+            group: 通常取引
+          - buy-brew: モーモーミルク
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: シャーベット
+            reward: 4
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: シェイク
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: プリン
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: パフェ
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 熱燗
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: 昆布の煮付け
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: シードル
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 特濃蜂蜜酒
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: コンポート
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: リンゴジュース
+            reward: 4
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: 白ワイン
+            reward: 9
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: 赤ワイン
+            reward: 9
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ドーパミンソーダ
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ゴキ蜜酒
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: フレンドリーファイア
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: げろどく
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ビチャビちゃ
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ヌカ・コーラ
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ヌカ・シャイン
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ブレスワイン
+            reward: 9
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: ゴールデンフィズ
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ギムレット
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ダイキリ
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ソルティドッグ
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: マタドール
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: バタンガ
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          # ポテトコロッケ
+          - price: 3
+            sell: "custom:ポテトコロッケ:1"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          # グミ
+          - price: 3
+            sell: "custom:グミ:12"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          - price: 13
+            sell-brew: モーモーミルク
+            quality: 1-4
             max-uses: 8
             xp: 15
-            group: 加工肉
-          # 高級保存食
-          - price: 18
-            sell: "custom:高級保存食:3"
-            max-uses: 6
-            xp: 15
-            group: 保存食
-            follow-only: true
-          # ビーフカレー
+            group: コンビニ
+          # 飲み物で扱うのはオカシイから買い取りなし
+          - price: 20
+            sell-brew: ネガティブアルコール
+            quality: 1-6
+            max-uses: 4
+            xp: 30
+            group: コンビニ
+          # アメリカンドッグ
           - price: 8
+            sell: "custom:アメリカンドッグ:4"
+            max-uses: 12
+            xp: 15
+            group: ジャンクフード
+          # タコス
+          - price: 8
+            sell: "custom:タコス:4"
+            max-uses: 12
+            xp: 15
+            group: ジャンクフード
+          - price: 9
+            sell-brew: シャーベット
+            quality: 1-6
+            max-uses: 8
+            xp: 15
+            group: ジャンクフード
+          - price: 11
+            sell-brew: シェイク
+            quality: 1-6
+            max-uses: 8
+            xp: 15
+            group: ジャンクフード
+          # チョココロネ
+          - price: 4
+            sell: "custom:チョココロネ:3"
+            max-uses: 12
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 7
+            sell-brew: ベリーティー
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 8
+            sell-brew: ハーブティー
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 8
+            sell-brew: カフェオレ
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 9
+            sell-brew: カプチーノ
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 13
+            sell-brew: プリン
+            quality: 1-7
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 15
+            sell-brew: パフェ
+            quality: 1-7
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          # まぐろ
+          - price: 40
+            sell: "mm:food_sushi_magro:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # さーもん
+          - price: 45
+            sell: "mm:food_sushi_samon:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # えび
+          - price: 45
+            sell: "mm:food_sushi_ebi:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # いわし
+          - price: 40
+            sell: "mm:food_sushi_iwashi:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # いか
+          - price: 50
+            sell: "mm:food_sushi_ika:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # さば
+          - price: 45
+            sell: "mm:food_sushi_saba:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          - price: 10
+            sell-brew: 熱燗
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 和食
+            biome: ocean
+          - price: 10
+            sell-brew: 昆布の煮付け
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 和食
+            biome: ocean
+          # 豚カツサンド
+          - price: 7
+            sell: "custom:豚カツサンド:7"
+            max-uses: 12
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          # キノコピザ
+          - price: 8
+            sell: "custom:キノコピザ:1"
+            max-uses: 12
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          - price: 12
+            sell-brew: シードル
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          - price: 13
+            sell-brew: 特濃蜂蜜酒
+            quality: 1-6
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          - price: 14
+            sell-brew: コンポート
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          # 魚のパイ包み
+          - price: 8
+            sell: "custom:魚のパイ包み:8"
+            max-uses: 12
+            xp: 15
+            group: 居酒屋
+            biome: jungle
+          # ビーフカレー
+          - price: 9
             sell: "custom:ビーフカレー:1"
             max-uses: 12
             xp: 15
-            group: 肉料理
-          # チキンカレー
+            group: 居酒屋
+            biome: jungle
           - price: 8
-            sell: "custom:チキンカレー:1"
-            max-uses: 12
+            sell-brew: リンゴジュース
+            quality: 1-8
+            max-uses: 8
             xp: 15
-            group: 肉料理
-          # 豚骨風ラーメン
-          - price: 7
-            sell: "custom:豚骨風ラーメン:1"
-            max-uses: 12
-            xp: 15
-            group: 肉料理
-          # レーまん
+            group: 居酒屋
+            biome: jungle
           - price: 18
-            sell: "mm:food_magic_nikuman:3"
-            max-uses: 6
+            sell-brew: 白ワイン
+            quality: 1-3
+            max-uses: 8
             xp: 15
-            group: 加工肉
-            follow-only: true
-          - price: 12
-            sell-brew: ハイボール
-            quality: 4-9
-            max-uses: 6
+            group: 居酒屋
+            biome: jungle
+          - price: 19
+            sell-brew: 赤ワイン
+            quality: 1-3
+            max-uses: 8
             xp: 15
-            group: 酒
+            group: 居酒屋
+            biome: jungle
+          - price: 13
+            sell-brew: ドーパミンソーダ
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 13
+            sell-brew: ゴキ蜜酒
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 14
+            sell-brew: フレンドリーファイア
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 14
+            sell-brew: げろどく
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 15
+            sell-brew: ビチャビちゃ
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 11
+            sell-brew: ヌカ・コーラ
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 13
+            sell-brew: ヌカ・シャイン
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          # ハナマルハンバーグ
+          - price: 16
+            sell: "mm:food_magic_rabbit_stew_hamburg:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          # ギンギラーメン
+          - price: 17
+            sell: "mm:food_magic_rabbit_stew_noodle:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          # パッパラパスタ
+          - price: 18
+            sell: "mm:food_magic_rabbit_stew_pasta:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          # グラグラタン
+          - price: 20
+            sell: "mm:food_magic_rabbit_stew_gratan:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          - price: 19
+            sell-brew: ブレスワイン
+            quality: 1-3
+            max-uses: 3
+            xp: 15
+            group: モンハン
+            biome: snow
+          - price: 23
+            sell-brew: ゴールデンフィズ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 24
+            sell-brew: ギムレット
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 21
+            sell-brew: ダイキリ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 22
+            sell-brew: ソルティドッグ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 25
+            sell-brew: マタドール
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 24
+            sell-brew: バタンガ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
       5:
+        pick: 3
         trades:
           - buy: [SWEET_BERRIES:10]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
-          # チーズバーガー
-          - price: 18
-            sell: "custom:チーズバーガー:4"
-            max-uses: 6
+          - buy: [GLOW_BERRIES:10]
+            sell: EMERALD:1
+            max-uses: 12
             xp: 30
-            group: 加工肉
-            follow-only: true
-          # 煮込みハンバーグ
-          - price: 12
-            sell: "custom:煮込みハンバーグ:1"
+          - buy: [CHORUS_FRUIT:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy-brew: レモネード
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: マキシムベジフル
+            reward: 50
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 花茶
+            reward: 4
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ミルクティー
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 薬膳茶
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ハニーカフェオレ
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: フラペチーノ
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: カフェマキアート
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ババロア
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: パンナコッタ
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: チョコレートムース
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: ゼリーソーダ
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: "§6煮凝り"
+            reward: 5
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: バンブー
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: 火酒
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 土酒
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 清酒
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 濁酒
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 冷酒
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: 古酒
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: クーラードリンク
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: 雪解けハイボール
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: snow
+          - buy-brew: 烏龍茶
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: 甘酒
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: シャンパン
+            reward: 8
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: アップルワイン
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: ベリーワイン
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: グローワイン
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: コーラスワイン
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: jungle
+          - buy-brew: カミカゼラム
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: アビスエール
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: 反魂スパーク
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: オーバーキル
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: 外道ワイン
+            reward: 8
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: 黄金茶
+            reward: 6
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: "§cビチグソ"
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: "§c失禁おパンティ"
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ヌカ・チェリー
+            reward: 7
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ヌカ・クォンタム
+            reward: 8
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: desert
+          - buy-brew: ブルームーン
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: マティーニ
+            reward: 15
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ネグローニ
+            reward: 16
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ブルーハワイ
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: マリブサーフ
+            reward: 14
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: スクリュードライバー
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ブラッディメアリー
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: バラライカ
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: セックス・オン・ザ・ビーチ
+            reward: 10
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ブルー・ラグーン
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: マルガリータ
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: エルディアボロ
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: サンライズ
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: アレキサンダー
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: サイドカー
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ジャックローズ
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: キングスバレイ
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: オールドファッションド
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ゴッドファーザー
+            reward: 14
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: マンハッタン
+            reward: 15
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ミントジュレップ
+            reward: 9
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: キールロワイヤル
+            reward: 13
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: チャーリーチャップリン
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: バレンシア
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: グラスホッパー
+            reward: 11
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: レッドアイ
+            reward: 12
+            max-uses: 12
+            xp: 15
+            group: 酒卸売り
+            biome: swamp
+          # ピンクアイスバー
+          - price: 3
+            sell: "custom:ピンクアイスバー:4"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          # チョコアイスバー
+          - price: 3
+            sell: "custom:チョコアイスバー:4"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          # ブルーアイスバー
+          - price: 3
+            sell: "custom:ブルーアイスバー:4"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          # 高級保存食
+          - price: 3
+            sell: "custom:高級保存食:4"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          # グミ
+          - price: 3
+            sell: "custom:飴:12"
+            max-uses: 12
+            xp: 15
+            group: コンビニ
+          - price: 13
+            sell-brew: モーモーミルク
+            quality: 1-4
             max-uses: 8
-            xp: 30
-            group: 肉料理
-          # 野性味オードブル
-          - price: 12
-            sell: "custom:野性味オードブル:1"
-            max-uses: 8
-            xp: 30
-            group: 肉料理
-          # 新天地レーション
-          - price: 36
-            sell: "mm:food_magic_ration:2"
+            xp: 15
+            group: コンビニ
+          # 飲み物で扱うのはオカシイから買い取りなし
+          - price: 20
+            sell-brew: ネガティブアルコール
+            quality: 1-6
             max-uses: 4
             xp: 30
-            group: 保存食
-            follow-only: true
-          # ハナマルハンバーグ
-          - price: 36
-            sell: "mm:food_magic_rabbit_stew_hamburg:1"
-            max-uses: 4
-            xp: 30
-            group: 肉料理
-            follow-only: true
+            group: コンビニ
+          # ソイレントフード
+          - price: 8
+            sell: "mm:food_rank_yellow:1"
+            max-uses: 12
+            xp: 15
+            group: ジャンクフード
+          # リアルフード
+          - price: 8
+            sell: "mm:food_rank_blue:1"
+            max-uses: 12
+            xp: 15
+            group: ジャンクフード
+          # ラグジュアリーフード
+          - price: 8
+            sell: "mm:food_rank_violet:1"
+            max-uses: 12
+            xp: 15
+            group: ジャンクフード
+          - price: 10
+            sell-brew: レモネード
+            quality: 1-6
+            max-uses: 8
+            xp: 15
+            group: ジャンクフード
+          - price: 100
+            sell-brew: マキシムベジフル
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ジャンクフード
+          # チョココロネ
+          - price: 8
+            sell: "custom:チーズオムレツ:1"
+            max-uses: 12
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 9
+            sell-brew: 花茶
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 11
+            sell-brew: ミルクティー
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 12
+            sell-brew: 薬膳茶
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 10
+            sell-brew: ハニーカフェオレ
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 14
+            sell-brew: フラペチーノ
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 15
+            sell-brew: カフェマキアート
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 20
+            sell-brew: ババロア
+            quality: 1-7
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 21
+            sell-brew: パンナコッタ
+            quality: 1-7
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 22
+            sell-brew: チョコレートムース
+            quality: 1-7
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          - price: 23
+            sell-brew: ゼリーソーダ
+            quality: 1-7
+            max-uses: 8
+            xp: 15
+            group: 喫茶店
+            biome: plains
+          # 中トロ
+          - price: 80
+            sell: "mm:food_sushi_magro_plus:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            weight: 0.7
+            biome: ocean
+          # 大トロ
+          - price: 120
+            sell: "mm:food_sushi_magro_plus_plus:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            weight: 0.4
+            biome: ocean
+          # たい
+          - price: 50
+            sell: "mm:food_sushi_tai:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # おこぜ
           - price: 45
-            sell-brew: 金の蜂蜜酒
-            quality: 5-10
+            sell: "mm:food_sushi_ocoze:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # にしん
+          - price: 45
+            sell: "mm:food_sushi_nisin:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # すずき
+          - price: 45
+            sell: "mm:food_sushi_suzuki:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # かれい
+          - price: 55
+            sell: "mm:food_sushi_karei:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # うなぎ
+          - price: 50
+            sell: "mm:food_sushi_unagi:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # たこ
+          - price: 45
+            sell: "mm:food_sushi_taco:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # ほたて
+          - price: 60
+            sell: "mm:food_sushi_hotate:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # さざえ
+          - price: 60
+            sell: "mm:food_sushi_sazae:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # たらばがに
+          - price: 55
+            sell: "mm:food_sushi_tarabagani:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # いくら
+          - price: 55
+            sell: "mm:food_sushi_icra:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # うに
+          - price: 55
+            sell: "mm:food_sushi_uni:1"
+            max-uses: 1
+            xp: 15
+            group: 和食
+            biome: ocean
+          # いなり
+          - price: 35
+            sell: "mm:food_sushi_inari:1"
             max-uses: 3
-            xp: 30
-            group: 酒
+            xp: 15
+            group: 和食
+            biome: ocean
+          # たまご
+          - price: 35
+            sell: "mm:food_sushi_tamago:1"
+            max-uses: 3
+            xp: 15
+            group: 和食
+            biome: ocean
+          - price: 10
+            sell-brew: "§6煮凝り"
+            quality: 8-10
+            max-uses: 4
+            xp: 15
+            group: 和食
             follow-only: true
+            biome: ocean
+          - price: 25
+            sell-brew: バンブー
+            quality: 1-6
+            max-uses: 4
+            xp: 15
+            group: 和食
+            weight: 0.5
+            biome: ocean
+          # ダンジョン飯
+          - price: 9
+            sell: "mm:food_yuusha_mutton:4"
+            max-uses: 12
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          # ウンコカレー
+          - price: 8
+            sell: "mm:food_hombie_stew:1"
+            max-uses: 12
+            xp: 15
+            group: ナーロッパ
+            biome: taiga
+          - price: 22
+            sell-brew: 火酒
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            weight: 0.5
+            biome: taiga
+          - price: 23
+            sell-brew: 土酒
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            weight: 0.5
+            biome: taiga
+          - price: 24
+            sell-brew: 清酒
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            weight: 0.5
+            biome: taiga
+          - price: 25
+            sell-brew: 濁酒
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            weight: 0.5
+            biome: taiga
+          - price: 21
+            sell-brew: 冷酒
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            weight: 0.5
+            biome: taiga
+          - price: 25
+            sell-brew: 古酒
+            quality: 1-3
+            max-uses: 8
+            xp: 15
+            group: ナーロッパ
+            weight: 0.5
+            biome: taiga
+          # 焼魚の寿司
+          - price: 8
+            sell: "mm:food_sushi_c_yaki:1"
+            max-uses: 4
+            xp: 15
+            group: 居酒屋
+            biome: jungle
+          # スパゲッティ
+          - price: 9
+            sell: "custom:スパゲッティ:1"
+            max-uses: 12
+            xp: 15
+            group: 居酒屋
+            biome: jungle
+          - price: 12
+            sell-brew: 烏龍茶
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 居酒屋
+            biome: jungle
+          - price: 12
+            sell-brew: 甘酒
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 居酒屋
+            biome: jungle
+          - price: 16
+            sell-brew: シャンパン
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: 居酒屋
+            biome: jungle
+          - price: 20
+            sell-brew: アップルワイン
+            quality: 1-4
+            max-uses: 4
+            xp: 15
+            group: 居酒屋
+            weight: 0.5
+            biome: jungle
+          - price: 21
+            sell-brew: ベリーワイン
+            quality: 1-4
+            max-uses: 4
+            xp: 15
+            group: 居酒屋
+            weight: 0.5
+            biome: jungle
+          - price: 22
+            sell-brew: グローワイン
+            quality: 1-4
+            max-uses: 4
+            xp: 15
+            group: 居酒屋
+            weight: 0.5
+            biome: jungle
+          - price: 26
+            sell-brew: コーラスワイン
+            quality: 1-4
+            max-uses: 4
+            xp: 15
+            group: 居酒屋
+            weight: 0.5
+            biome: jungle
+          - price: 13
+            sell-brew: カミカゼラム
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 14
+            sell-brew: アビスエール
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 15
+            sell-brew: 反魂スパーク
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 15
+            sell-brew: オーバーキル
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 16
+            sell-brew: 外道ワイン
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 13
+            sell-brew: 黄金茶
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 21
+            sell-brew: "§cビチグソ"
+            quality: 8-10
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            weight: 0.5
+            follow-only: true
+            biome: desert
+          - price: 22
+            sell-brew: "§c失禁おパンティ"
+            quality: 8-10
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            weight: 0.5
+            follow-only: true
+            biome: desert
+          - price: 14
+            sell-brew: ヌカ・チェリー
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          - price: 16
+            sell-brew: ヌカ・クォンタム
+            quality: 1-9
+            max-uses: 8
+            xp: 15
+            group: 崩壊未来
+            biome: desert
+          # ガーディアンの刺身
+          - price: 16
+            sell: "mm:food_magic_rabbit_stew_gt:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          # ストムニエル
+          - price: 17
+            sell: "mm:food_magic_rabbit_stew_st:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          # マーボーカレー
+          - price: 18
+            sell: "mm:food_magic_rabbit_stew_curry:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          # レーまん
+          - price: 20
+            sell: "mm:food_magic_nikuman:1"
+            max-uses: 12
+            xp: 15
+            group: モンハン
+            biome: snow
+          - price: 15
+            sell-brew: クーラードリンク
+            quality: 4-8
+            max-uses: 8
+            xp: 15
+            group: モンハン
+            biome: snow
+          - price: 27
+            sell-brew: 雪解けハイボール
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: モンハン
+            biome: snow
+          # 買い取りなし
+          - price: 1080
+            sell-brew: 花酒
+            quality: 1-8
+            max-uses: 8
+            xp: 15
+            group: モンハン
+            weight: 0.5
+            biome: snow
+          # 買い取りなし
+          - price: 1000
+            sell-brew: "§6龍ノコハク酒"
+            quality: 8-10
+            max-uses: 1
+            xp: 15
+            group: モンハン
+            weight: 0.5
+            follow-only: true
+            biome: snow
+          - price: 26
+            sell-brew: ブルームーン
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 31
+            sell-brew: マティーニ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 32
+            sell-brew: ネグローニ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 26
+            sell-brew: ブルーハワイ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 28
+            sell-brew: マリブサーフ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 21
+            sell-brew: スクリュードライバー
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 21
+            sell-brew: ブラッディメアリー
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 22
+            sell-brew: バラライカ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 21
+            sell-brew: セックス・オン・ザ・ビーチ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 22
+            sell-brew: ブルー・ラグーン
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 26
+            sell-brew: マルガリータ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 23
+            sell-brew: エルディアボロ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 25
+            sell-brew: サンライズ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 26
+            sell-brew: アレキサンダー
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 25
+            sell-brew: サイドカー
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 25
+            sell-brew: ジャックローズ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 26
+            sell-brew: キングスバレイ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 27
+            sell-brew: オールドファッションド
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 29
+            sell-brew: ゴッドファーザー
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 31
+            sell-brew: マンハッタン
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 19
+            sell-brew: ミントジュレップ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 26
+            sell-brew: キールロワイヤル
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 25
+            sell-brew: チャーリーチャップリン
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 25
+            sell-brew: バレンシア
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 23
+            sell-brew: グラスホッパー
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
+          - price: 24
+            sell-brew: レッドアイ
+            quality: 1-6
+            max-uses: 3
+            xp: 15
+            group: 高級バー
+            biome: swamp
 
     # 武器鍛冶(Excel の「武器鍛冶」シートから作成)
     weaponsmith:
       1:
+        pick: 3
         trades:
           - buy: [COAL:15]
             sell: EMERALD:1
@@ -974,6 +3515,7 @@ trades:
             price-multiplier: 0.2
             weight: 0.2
       2:
+        pick: 3
         trades:
           # 鉄の篭手（仕様を学ばせる）
           - price: 8
@@ -1001,6 +3543,7 @@ trades:
             xp: 10
             price-multiplier: 0.2
       3:
+        pick: 3
         trades:
           - buy: [DIAMOND:4]
             sell: EMERALD_BLOCK:1
@@ -1118,15 +3661,16 @@ trades:
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
-            biome: warm_ocean
+            biome: ocean
           # 珊瑚の棍棒
           - price: 7
             sell: "mm:Craft_Coral_Axe3:1"
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
-            biome: warm_ocean
+            biome: ocean
       4:
+        pick: 3
         trades:
           # ダイヤモンドの篭手（仕様を学ばせる）
           - price: 15
@@ -1244,15 +3788,16 @@ trades:
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
-            biome: warm_ocean
+            biome: ocean
           # 銛
           - buy: [TRIDENT:1, TURTLE_SCUTE:1]
             sell: "mm:Normal_Trident:1"
             max-uses: 1
             xp: 10
             price-multiplier: 0.2
-            biome: warm_ocean
+            biome: ocean
       5:
+        pick: 3
         trades:
           # ネザライトの篭手
           - price: 25
@@ -1273,6 +3818,20 @@ trades:
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
+          # 玉鋼の斧
+          - buy: ["mm:1EBc_hikikaekenn:10", "mm:Material_high_steel:2"]
+            sell: "mm:Wither_Axe1:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: plains
+          # 竜鱗の剣
+          - buy: ["mm:1EBc_hikikaekenn:20", "mm:Material_dragonscale_piece:2"]
+            sell: "mm:Dragon_sword4:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            biome: plains
           # ランダムなエンチャント(値段 24 + レベル)
           - price: 24
             sell: NETHERITE_AXE:1
@@ -1432,14 +3991,14 @@ trades:
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
-            biome: warm_ocean
+            biome: ocean
           # 光の剣
           - price: 45
             sell: "mm:Nether_sword4:1"
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
-            biome: warm_ocean
+            biome: ocean
           # 幻想の剣
           - buy: ["mm:1EBc_hikikaekenn:27"]
             sell: "mm:Dragon_sword2:1"
@@ -1447,11 +4006,12 @@ trades:
             xp: 10
             price-multiplier: 0.2
             weight: 0.1
-            biome: warm_ocean
+            biome: ocean
 
     # 防具鍛冶(Excel の「防具鍛冶」シートから作成)
     armorer:
       1:
+        pick: 3
         trades:
           - buy: [COAL:15]
             sell: EMERALD:1
@@ -1508,6 +4068,7 @@ trades:
             xp: 2
             biome: warm_ocean
       2:
+        pick: 3
         trades:
           - buy: [IRON_INGOT:4]
             sell: EMERALD:1
@@ -1555,12 +4116,13 @@ trades:
           # 【例】雪原:氷渡りの鉄のブーツ
           - price: 12
             sell: IRON_BOOTS:1
-            enchant: "frost_walker:1"
+            enchant: frost_walker:1
             max-uses: 3
             xp: 10
             price-multiplier: 0.2
             biome: snow
       3:
+        pick: 3
         trades:
           - buy: [LAVA_BUCKET:1]
             sell: EMERALD:1
@@ -1802,13 +4364,13 @@ trades:
             sell: "mm:Craft_Coral_Offhand4:1"
             max-uses: 2
             xp: 20
-            biome: warm_ocean
+            biome: ocean
           # 珊瑚の盾
           - price: 8
             sell: "mm:Craft_Coral_Offhand6:1"
             max-uses: 2
             xp: 20
-            biome: warm_ocean
+            biome: ocean
           # 【例】暖かい海:カメの甲羅
           - price: 20
             sell: TURTLE_HELMET:1
@@ -1821,26 +4383,27 @@ trades:
             sell: "mm:Craft_Coral_Helmet:1"
             max-uses: 2
             xp: 20
-            biome: warm_ocean
+            biome: ocean
           # 珊瑚のチュニック
           - price: 11
             sell: "mm:Craft_Coral_Chestplate:1"
             max-uses: 2
             xp: 20
-            biome: warm_ocean
+            biome: ocean
           # 珊瑚のスカート
           - price: 9
             sell: "mm:Craft_Coral_Leggings:1"
             max-uses: 2
             xp: 20
-            biome: warm_ocean
+            biome: ocean
           # 珊瑚のブーツ
           - price: 5
             sell: "mm:Craft_Coral_Boots:1"
             max-uses: 2
             xp: 20
-            biome: warm_ocean
+            biome: ocean
       4:
+        pick: 3
         trades:
           - buy: [DIAMOND:1]
             sell: EMERALD:1
@@ -2066,31 +4629,31 @@ trades:
             sell: "mm:Normal2_helmet4:1"
             max-uses: 2
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # プラスチックのチェストプレート
           - price: 16
             sell: "mm:Normal2_chestplate4:1"
             max-uses: 2
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # プラスチックのグリーヴ
           - price: 14
             sell: "mm:Normal2_leggings4:1"
             max-uses: 2
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # プラスチックのブーツ
           - price: 8
             sell: "mm:Normal2_boots4:1"
             max-uses: 2
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 黒い帯
           - price: 24
             sell: "mm:Normal_belt1:1"
             max-uses: 2
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # ランダムなエンチャント(値段 8 + レベル)
           - price: 16
             sell: NETHERITE_HELMET:1
@@ -2120,6 +4683,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
       5:
+        pick: 3
         trades:
           # ネザライトの盾
           - price: 32
@@ -2622,100 +5186,108 @@ trades:
             sell: "mm:Nether_helmet1:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 少女のドレス
           - price: 40
             sell: "mm:Nether_chestplate1:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 少女のスカート
           - price: 36
             sell: "mm:Nether_leggings1:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 少女のブーツ
           - price: 21
             sell: "mm:Nether_boots1:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 少女のミトン
           - price: 38
             sell: "mm:NetherShild3:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 光のヘルメット
           - price: 20
             sell: "mm:Nether_helmet4:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 光のチェストプレート
           - price: 38
             sell: "mm:Nether_chestplate4:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 光のレギンス
           - price: 34
             sell: "mm:Nether_leggings4:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 光のブーツ
           - price: 20
             sell: "mm:Nether_boots4:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 光の盾
           - price: 16
             sell: "mm:NetherShild:1"
             max-uses: 1
             xp: 30
-            biome: warm_ocean
+            biome: ocean
           # 幻想の兎耳(レア枠)
           - buy: ["mm:1EBc_hikikaekenn:18"]
             sell: "mm:Dragon_helmet3:1"
             max-uses: 1
             xp: 30
             weight: 0.1
-            biome: warm_ocean
+            biome: ocean
           # 幻想の胸当て(レア枠)
           - buy: ["mm:1EBc_hikikaekenn:32"]
             sell: "mm:Dragon_chestplate3:1"
             max-uses: 1
             xp: 30
             weight: 0.1
-            biome: warm_ocean
+            biome: ocean
           # 幻想のドロワ(レア枠)
           - buy: ["mm:1EBc_hikikaekenn:27"]
             sell: "mm:Dragon_leggings3:1"
             max-uses: 1
             xp: 30
             weight: 0.1
-            biome: warm_ocean
+            biome: ocean
           # 幻想のヒール(レア枠)
           - buy: ["mm:1EBc_hikikaekenn:18"]
             sell: "mm:Dragon_boots3:1"
             max-uses: 1
             xp: 30
             weight: 0.1
-            biome: warm_ocean
+            biome: ocean
           # 幻想の指輪(レア枠)
           - buy: ["mm:1EBc_hikikaekenn:24"]
             sell: "mm:DragonShild3:1"
             max-uses: 1
             xp: 30
             weight: 0.1
-            biome: warm_ocean
+            biome: ocean
+          # 潜水ヘルメット
+          - buy: ["mm:1EBc_hikikaekenn:7"]
+            sell: "mm:EXbuilder_diving_helmet:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.5
+            biome: ocean
 
     # 道具鍛冶(Excel の「道具鍛冶」シートから作成)
     toolsmith:
       1:
+        pick: 3
         trades:
           - buy: [EMERALD:1]
             sell: TORCH:4
@@ -2754,6 +5326,7 @@ trades:
             xp: 1
             price-multiplier: 0.2
       2:
+        pick: 3
         trades:
           # 薬草
           - buy: [EMERALD:8]
@@ -2824,6 +5397,7 @@ trades:
             price-multiplier: 0.2
             group: モンハン系
       3:
+        pick: 3
         trades:
           # 誰も取引しないから調整
           - buy: [COAL:10]
@@ -2884,6 +5458,7 @@ trades:
             xp: 10
             price-multiplier: 0.2
       4:
+        pick: 3
         trades:
           # 気付け薬
           - price: 16
@@ -2898,6 +5473,13 @@ trades:
             sell: "mm:Potion_Seisui:2"
             max-uses: 6
             xp: 6
+            price-multiplier: 0.2
+            group: ドラクエ系
+          # どくばり
+          - price: 78
+            sell: "mm:EXbuilder_sword3:1"
+            max-uses: 1
+            xp: 30
             price-multiplier: 0.2
             group: ドラクエ系
           # マイルストーン（キメラの翼のホーム地点確定、高需要）
@@ -2915,7 +5497,7 @@ trades:
             price-multiplier: 0.2
             group: アトリエ系
           # カトール（殺虫剤）
-          - price: 6
+          - price: 7
             sell: "mm:renkin_battle_items002:3"
             max-uses: 12
             xp: 4
@@ -2936,11 +5518,11 @@ trades:
             xp: 6
             price-multiplier: 0.2
             group: モンハン系
-          # 鬼人薬
-          - price: 13
-            sell-brew: 鬼人薬
-            max-uses: 3
-            xp: 12
+          # 生命の粉塵
+          - price: 12
+            sell: "mm:renkin_battle_items017:1"
+            max-uses: 8
+            xp: 6
             price-multiplier: 0.2
             group: モンハン系
           # シビレ罠
@@ -2951,6 +5533,7 @@ trades:
             price-multiplier: 0.2
             group: モンハン系
       5:
+        pick: 3
         trades:
           # ランダムなエンチャント(値段 4 + レベル)
           - price: 4
@@ -2991,7 +5574,8 @@ trades:
             xp: 30
             price-multiplier: 0.2
             group: ドラクエ系
-            weight: 0.1
+            weight: 0.2
+            biome: [desert, savanna]
           # レア枠
           - buy: ["mm:1EBc_hikikaekenn:27"]
             sell: "mm:renkin_Items_belt1:1"
@@ -2999,7 +5583,8 @@ trades:
             xp: 30
             price-multiplier: 0.2
             group: アトリエ系
-            weight: 0.03
+            weight: 0.2
+            biome: ocean
           # レア枠
           - buy: ["mm:1EBc_hikikaekenn:40"]
             sell: "mm:renkin_Items_belt2:1"
@@ -3007,7 +5592,8 @@ trades:
             xp: 30
             price-multiplier: 0.2
             group: アトリエ系
-            weight: 0.01
+            weight: 0.1
+            biome: swamp
           # レア枠
           - buy: ["mm:1EBc_hikikaekenn:16"]
             sell: "mm:renkin_Items_belt3:1"
@@ -3015,7 +5601,8 @@ trades:
             xp: 30
             price-multiplier: 0.2
             group: アトリエ系
-            weight: 0.03
+            weight: 0.2
+            biome: jungle
           # 需要豊富
           - buy: ["mm:1EBc_hikikaekenn:20"]
             sell: SHULKER_SHELL:1
@@ -3023,11 +5610,13 @@ trades:
             xp: 30
             price-multiplier: 0.2
             group: モンハン系
-            weight: 0.1
+            weight: 0.2
+            biome: [snow, taiga]
 
     # 司書(Excel の「司書」シートから作成)
     librarian:
       1:
+        pick: 2
         trades:
           - buy: [PAPER:24]
             sell: EMERALD:1
@@ -3046,6 +5635,7 @@ trades:
             xp: 1
             price-multiplier: 0.2
       2:
+        pick: 2
         trades:
           - buy: [BOOK:4]
             sell: EMERALD:1
@@ -3064,6 +5654,7 @@ trades:
             xp: 5
             price-multiplier: 0.2
       3:
+        pick: 2
         trades:
           - buy: [INK_SAC:5]
             sell: EMERALD:1
@@ -3082,6 +5673,7 @@ trades:
             xp: 10
             price-multiplier: 0.2
       4:
+        pick: 2
         trades:
           - buy: [WRITABLE_BOOK:1]
             sell: EMERALD:1
@@ -3104,11 +5696,28 @@ trades:
             xp: 15
             price-multiplier: 0.2
       5:
+        pick: 3
         trades:
           - buy: [EMERALD:20]
             sell: NAME_TAG:1
             max-uses: 12
             xp: 30
+          # ランダムなエンチャントの本
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 4
+            xp: 30
+            price-multiplier: 0.2
+          # ランダムなエンチャントの本
+          - buy: [BOOK:1]
+            price: 2
+            sell: ENCHANTED_BOOK:1
+            random-book: true
+            max-uses: 4
+            xp: 30
+            price-multiplier: 0.2
 
     # 製図家(Excel の「製図家」シートから作成)
     cartographer:
@@ -3254,7 +5863,7 @@ trades:
             max-uses: 12
             xp: 30
           # 【例】暖かい海:海洋の心
-          - price: 64
+          - buy: [EMERALD_BLOCK:30]
             sell: HEART_OF_THE_SEA:1
             max-uses: 1
             xp: 30
@@ -3264,6 +5873,7 @@ trades:
     # 矢師(Excel の「矢師」シートから作成)
     fletcher:
       1:
+        pick: 3
         trades:
           - buy: [STICK:32]
             sell: EMERALD:1
@@ -3411,8 +6021,33 @@ trades:
             max-uses: 12
             xp: 10
             slot: キノコ販売
+          # キノコの販売(1 枠ランダム): 歪んだキノコ
+          - buy: ["mm:1EBc_hikikaekenn:6"]
+            sell: "mm:Deck1up:1"
+            max-uses: 1
+            xp: 30
+            weight: 0.1
+            slot: キノコ販売
+            biome: swamp
+          # キノコの販売(1 枠ランダム): 歪んだキノコ
+          - buy: [EMERALD:17]
+            sell: "mm:DeckPup:1"
+            max-uses: 3
+            xp: 20
+            weight: 0.1
+            slot: キノコ販売
+            biome: swamp
       4:
+        pick: 3
         trades:
+          # 集中
+          # エンチャント名が英語の ID ではないため止めています。正しい ID に直して # を外してください
+          #- price: 20
+          #  sell: ENCHANTED_BOOK:1
+          #  enchant: ACTIVE17 Lv1
+          #  max-uses: 1
+          #  xp: 30
+          #  price-multiplier: 0.2
           - buy: [FEATHER:24]
             sell: EMERALD:1
             max-uses: 16
@@ -3420,11 +6055,75 @@ trades:
           # ランダムなエンチャント(値段 2 + レベル)
           - price: 2
             sell: BOW:1
-            random-enchant: 5-19
+            random-enchant: 5-30
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
+          # 長弓
+          - price: 7
+            sell: "mm:Normal_Bow1:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # 合成弓
+          - price: 9
+            sell: "mm:Normal_Bow2:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: [desert, savanna]
+          # 和弓
+          - price: 11
+            sell: "mm:Normal_Bow3:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # 原木の買い取り(1 枠ランダム): オークの原木
+          - buy: [OAK_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 原木の買い取り(1 枠ランダム): サクラの原木
+          - buy: [CHERRY_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 原木の買い取り(1 枠ランダム): ポプラの原木(26.3 以降のサーバーのみ)
+          - buy: [POPLAR_LOG:18]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 原木の買い取り(1 枠ランダム): トウヒの原木
+          - buy: [SPRUCE_LOG:22]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # 原木の買い取り(1 枠ランダム): シラカバの原木
+          - buy: [BIRCH_LOG:20]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          # ダークオークの葉っぱ
+          - buy: [EMERALD:3]
+            sell: DARK_OAK_LEAVES:10
+            max-uses: 16
+            xp: 10
+            biome: jungle
+          # ジャングルの葉っぱ
+          - buy: [EMERALD:3]
+            sell: JUNGLE_LEAVES:8
+            max-uses: 16
+            xp: 10
+            biome: swamp
+          # 原木の買い取り(1 枠ランダム): ペールオークの原木
+          - buy: [PALE_OAK_LOG:16]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
       5:
+        pick: 3
         trades:
           - buy: [TRIPWIRE_HOOK:8]
             sell: EMERALD:1
@@ -3433,44 +6132,228 @@ trades:
           # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
             sell: CROSSBOW:1
-            random-enchant: 5-19
+            random-enchant: 5-30
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
+          # コンポジットボウ
+          - price: 14
+            sell: "mm:Normal_Bow4:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+          # 獣の骨弓
+          - price: 28
+            sell: "mm:Hy_Bow1:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: jungle
+          # イケてる弓
+          - price: 21
+            sell: "mm:Hy_Bow2:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # 少女の弓
+          - price: 57
+            sell: "mm:Nether_Bow1:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # 大地の弓
+          - price: 48
+            sell: "mm:Nether_Bow2:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            biome: [desert, savanna]
+          # 仕込みの弓
+          - buy: ["mm:1EBc_hikikaekenn:16", "mm:Material_spirit_mass:2"]
+            sell: "mm:UniqueBow2:1"
+            max-uses: 1
+            xp: 45
+            price-multiplier: 0.2
+            weight: 0.1
+            biome: [desert, snow, jungle]
+          # 剛射（近接攻撃力反映8割＋自ノックバック飛行不可、戦闘勢の権限必須）
+          # エンチャント名が英語の ID ではないため止めています。正しい ID に直して # を外してください
+          #- price: 110
+          #  sell: ENCHANTED_BOOK:1
+          #  enchant: PASSIVE_G8 Lv1
+          #  max-uses: 1
+          #  xp: 30
+          #  price-multiplier: 0.2
+          #  weight: 0.2
+          # 追撃（近接攻撃力反映2割、戦闘勢の権限必須）
+          # エンチャント名が英語の ID ではないため止めています。正しい ID に直して # を外してください
+          #- price: 100
+          #  sell: ENCHANTED_BOOK:1
+          #  enchant: PASSIVE_G9 Lv1
+          #  max-uses: 1
+          #  xp: 30
+          #  price-multiplier: 0.2
+          #  weight: 0.2
 
     # 聖職者(Excel の「聖職者」シートから作成)
     cleric:
       1:
+        pick: 3
         trades:
           - buy: [ROTTEN_FLESH:32]
             sell: EMERALD:1
             max-uses: 16
             xp: 2
-          - buy: [EMERALD:1]
-            sell: REDSTONE:2
+            always: true
+          - buy: [EMERALD:3]
+            sell: REDSTONE:3
+            max-uses: 6
+            xp: 1
+            price-multiplier: 0.2
+            always: true
+          # 残飯
+          - buy: [EMERALD:2]
+            sell: "mm:food_rotten_flesh2:8"
             max-uses: 12
             xp: 1
+            price-multiplier: 0.2
+          # 乞食の肉
+          - buy: [EMERALD:2]
+            sell: "mm:food_rotten_flesh4_k:8"
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+            weight: 0.3
+          # 昨日のメニュー
+          - buy: [EMERALD:3]
+            sell: "mm:food_rabbit_stew:1"
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+            weight: 0.6
+            biome: plains
+          # カビたシチュー
+          - buy: [EMERALD:3]
+            sell: "mm:food_suspicious_stew2:1"
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+            weight: 0.6
+            biome: [jungle, swamp]
+          # 乾パン
+          - buy: [EMERALD:2]
+            sell: "mm:food_bread:6"
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+            weight: 0.6
+            biome: [savanna, desert]
+          # 合成パン
+          - buy: [EMERALD:2]
+            sell: "mm:food_renkin_bread:6"
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+            weight: 0.6
+            biome: [taiga, snow]
       2:
+        pick: 3
         trades:
-          - buy: [GOLD_INGOT:3]
-            sell: EMERALD:1
-            max-uses: 12
-            xp: 10
-          - buy: [EMERALD:1]
-            sell: LAPIS_LAZULI:1
-            max-uses: 12
+          - buy: [EMERALD:4]
+            sell: LAPIS_LAZULI:3
+            max-uses: 6
             xp: 5
-      3:
-        trades:
-          - buy: [RABBIT_FOOT:2]
+            price-multiplier: 0.2
+            always: true
+          # お香
+          - buy: [EMERALD:4]
+            sell: "mm:renkin_battle_items008:3"
+            max-uses: 6
+            xp: 5
+            price-multiplier: 0.2
+            always: true
+          - buy: [GOLD_INGOT:4]
             sell: EMERALD:1
-            max-uses: 12
+            max-uses: 4
             xp: 20
+            price-multiplier: 0.2
+            weight: 0.3
+          - buy: [EMERALD:10]
+            sell: GOLD_INGOT:1
+            max-uses: 4
+            xp: 20
+            price-multiplier: 0.2
+            weight: 0.3
+          # 高級な聖水
+          - buy: ["mm:1EBc_hikikaekenn:20"]
+            sell: "mm:Potion_HSeisui:1"
+            max-uses: 1
+            xp: 40
+            price-multiplier: 0.2
+            weight: 0.03
+      3:
+        pick: 3
+        trades:
           - buy: [EMERALD:4]
             sell: GLOWSTONE:1
             max-uses: 12
             xp: 10
+            always: true
+          - buy: [RABBIT_FOOT:3]
+            sell: EMERALD:3
+            max-uses: 12
+            xp: 20
+          # 退魔符
+          - buy: [EMERALD:27]
+            sell: "mm:renkin_battle_items018:1"
+            max-uses: 3
+            xp: 20
+          # チーズの切り身
+          - buy: [EMERALD:5]
+            sell: "mm:food_cheese_0:2"
+            max-uses: 6
+            xp: 5
+            biome: snow
+          # ハードチーズの切り身
+          - buy: [EMERALD:4]
+            sell: "mm:food_cheese_2:1"
+            max-uses: 6
+            xp: 5
+            biome: desert
+          # パルメザンチーズの切り身
+          - buy: [EMERALD:5]
+            sell: "mm:food_cheese_4:1"
+            max-uses: 6
+            xp: 5
+            biome: taiga
+          # ブルーチーズの切り身
+          - buy: [EMERALD:7]
+            sell: "mm:food_cheese_6:1"
+            max-uses: 6
+            xp: 5
+            biome: swamp
+          # カマンベールの切り身
+          - buy: [EMERALD:5]
+            sell: "mm:food_cheese_8:1"
+            max-uses: 6
+            xp: 5
+            biome: savanna
+          # ウォッシュチーズの切り身
+          - buy: [EMERALD:6]
+            sell: "mm:food_cheese_12:1"
+            max-uses: 6
+            xp: 5
+            biome: jungle
+          # フレッシュチーズの切り身
+          - buy: [EMERALD:5]
+            sell: "mm:food_cheese_10:1"
+            max-uses: 6
+            xp: 5
+            biome: ocean
       4:
+        pick: 3
         trades:
           - buy: [TURTLE_SCUTE:4]
             sell: EMERALD:1
@@ -3484,20 +6367,130 @@ trades:
             sell: ENDER_PEARL:1
             max-uses: 12
             xp: 15
+          # ハイパーお香
+          - buy: [EMERALD_BLOCK:3]
+            sell: "mm:renkin_battle_items008hi:1"
+            max-uses: 6
+            xp: 15
+          # 勇気のお香
+          - buy: [EMERALD_BLOCK:5]
+            sell: "mm:renkin_battle_items008y:1"
+            max-uses: 6
+            xp: 15
+            biome: savanna
+          # 大地のお香
+          - buy: [EMERALD_BLOCK:6]
+            sell: "mm:renkin_battle_items008d:1"
+            max-uses: 6
+            xp: 15
+            biome: desert
+          # 癒しのアロマ
+          - buy: [EMERALD_BLOCK:5]
+            sell: "mm:renkin_battle_items008i:1"
+            max-uses: 6
+            xp: 15
+            biome: swamp
+          # そよ風のお香
+          - buy: [EMERALD_BLOCK:4]
+            sell: "mm:renkin_battle_items008s:1"
+            max-uses: 6
+            xp: 15
+            biome: taiga
+          # 眠りのお香
+          - buy: [EMERALD_BLOCK:3]
+            sell: "mm:renkin_battle_items008l:1"
+            max-uses: 6
+            xp: 15
+            biome: snow
+          # カトール線香
+          - buy: [EMERALD_BLOCK:3]
+            sell: "mm:renkin_battle_items008k:1"
+            max-uses: 6
+            xp: 15
+            biome: jungle
+          # クリーンなお香
+          - buy: [EMERALD_BLOCK:4]
+            sell: "mm:renkin_battle_items008c:1"
+            max-uses: 6
+            xp: 15
+            biome: ocean
       5:
+        pick: 3
         trades:
-          - buy: [NETHER_WART:22]
+          - buy: [NETHER_WART:20]
             sell: EMERALD:1
             max-uses: 12
-            xp: 30
+            xp: 15
+          - buy: [NETHERRACK:4]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 15
+          - buy: [EMERALD:3]
+            sell: OBSIDIAN:1
+            max-uses: 4
+            xp: 5
           - buy: [EMERALD:3]
             sell: EXPERIENCE_BOTTLE:1
-            max-uses: 12
+            max-uses: 2
+            xp: 30
+          # 赤玉
+          - buy: [EMERALD:10]
+            sell: "mm:food_ame_akadama:1"
+            max-uses: 2
+            xp: 30
+            biome: plains
+          # マグネタイト
+          - buy: [EMERALD_BLOCK:8]
+            sell: "mm:food_ame_magnetite:1"
+            max-uses: 2
+            xp: 30
+            biome: snow
+          # 魔女の飴
+          - buy: [EMERALD:3]
+            sell: "mm:food_ame_majo:1"
+            max-uses: 2
+            xp: 30
+            biome: swamp
+          # ふしぎなアメ
+          - buy: ["mm:1EBc_hikikaekenn:30"]
+            sell: "mm:food_ame_Lvup:1"
+            max-uses: 2
+            xp: 30
+            biome: taiga
+          # 清札
+          - buy: ["mm:1EBc_hikikaekenn:9"]
+            sell: "mm:renkin_battle_items024:1"
+            max-uses: 2
+            xp: 30
+            biome: savanna
+          # ニャン譜
+          - buy: ["mm:1EBc_hikikaekenn:13"]
+            sell: "mm:renkin_battle_items025:1"
+            max-uses: 2
+            xp: 30
+            biome: desert
+          # バルサン香
+          - buy: ["mm:1EBc_hikikaekenn:7"]
+            sell: "mm:renkin_battle_items026:1"
+            max-uses: 2
+            xp: 30
+            biome: jungle
+          # 反魂香
+          - buy: ["mm:1EBc_hikikaekenn:11"]
+            sell: "mm:renkin_battle_items027:1"
+            max-uses: 2
+            xp: 30
+            biome: ocean
+          # リフュールアンク
+          - buy: [EMERALD_BLOCK:21]
+            sell: "mm:renkin_Items_axe2:1"
+            max-uses: 1
             xp: 30
 
     # 羊飼い(Excel の「羊飼い」シートから作成)
     shepherd:
       1:
+        pick: 3
         trades:
           - buy: [WHITE_WOOL:18]
             sell: EMERALD:1
@@ -3520,59 +6513,87 @@ trades:
             max-uses: 12
             xp: 1
       2:
+        pick: 3
         trades:
           - buy: [WHITE_DYE:12]
-            sell: EMERALD:1
+            sell: EMERALD:2
             max-uses: 16
             xp: 10
-          - buy: [GRAY_DYE:12]
-            sell: EMERALD:1
+          - buy: [GRAY_DYE:8]
+            sell: EMERALD:2
             max-uses: 16
             xp: 10
-          - buy: [BLACK_DYE:12]
-            sell: EMERALD:1
+          - buy: [BLACK_DYE:4]
+            sell: EMERALD:2
             max-uses: 16
             xp: 10
-          - buy: [LIGHT_BLUE_DYE:12]
-            sell: EMERALD:1
+          - buy: [LIGHT_BLUE_DYE:5]
+            sell: EMERALD:2
             max-uses: 16
             xp: 10
-          - buy: [LIME_DYE:12]
-            sell: EMERALD:1
+          - buy: [LIME_DYE:4]
+            sell: EMERALD:2
             max-uses: 16
             xp: 10
+          # ウールリボン
+          - price: 4
+            sell: "mm:Craft_Wool_Helmet:1"
+            max-uses: 3
+            xp: 5
+            biome: [snow, taiga]
+          # ウールドレス
+          - price: 4
+            sell: "mm:Craft_Wool_Chestplate:1"
+            max-uses: 3
+            xp: 5
+            biome: [snow, taiga]
+          # ウールスカート
+          - price: 4
+            sell: "mm:Craft_Wool_Leggings:1"
+            max-uses: 3
+            xp: 5
+            biome: [snow, taiga]
+          # ウールブーツ
+          - price: 4
+            sell: "mm:Craft_Wool_Boots:1"
+            max-uses: 3
+            xp: 5
+            biome: [snow, taiga]
           # 色は村人ごとにランダム
           - buy: [EMERALD:1]
             sell: WHITE_WOOL:1
             random-color: true
             max-uses: 16
             xp: 5
+            always: true
           # 色は村人ごとにランダム
-          - buy: [EMERALD:1]
+          - buy: [EMERALD:3]
             sell: WHITE_CARPET:4
             random-color: true
             max-uses: 16
             xp: 5
+            always: true
       3:
+        pick: 3
         trades:
-          - buy: [RED_DYE:12]
+          - buy: [RED_DYE:10]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [LIGHT_GRAY_DYE:12]
-            sell: EMERALD:1
+          - buy: [LIGHT_GRAY_DYE:10]
+            sell: EMERALD:2
             max-uses: 16
             xp: 20
-          - buy: [PINK_DYE:12]
-            sell: EMERALD:1
+          - buy: [PINK_DYE:10]
+            sell: EMERALD:2
             max-uses: 16
             xp: 20
-          - buy: [YELLOW_DYE:12]
-            sell: EMERALD:1
+          - buy: [YELLOW_DYE:6]
+            sell: EMERALD:2
             max-uses: 16
             xp: 20
-          - buy: [ORANGE_DYE:12]
-            sell: EMERALD:1
+          - buy: [ORANGE_DYE:8]
+            sell: EMERALD:2
             max-uses: 16
             xp: 20
           # 色は村人ごとにランダム
@@ -3581,30 +6602,32 @@ trades:
             random-color: true
             max-uses: 12
             xp: 10
+            always: true
       4:
+        pick: 3
         trades:
           - buy: [BROWN_DYE:12]
-            sell: EMERALD:1
+            sell: EMERALD:2
             max-uses: 16
             xp: 30
-          - buy: [PURPLE_DYE:12]
-            sell: EMERALD:1
+          - buy: [PURPLE_DYE:6]
+            sell: EMERALD:2
             max-uses: 16
             xp: 30
           - buy: [BLUE_DYE:12]
-            sell: EMERALD:1
+            sell: EMERALD:2
             max-uses: 16
             xp: 30
-          - buy: [GREEN_DYE:12]
-            sell: EMERALD:1
+          - buy: [GREEN_DYE:3]
+            sell: EMERALD:2
             max-uses: 16
             xp: 30
-          - buy: [MAGENTA_DYE:12]
-            sell: EMERALD:1
+          - buy: [MAGENTA_DYE:6]
+            sell: EMERALD:2
             max-uses: 16
             xp: 30
-          - buy: [CYAN_DYE:12]
-            sell: EMERALD:1
+          - buy: [CYAN_DYE:4]
+            sell: EMERALD:2
             max-uses: 16
             xp: 30
           # 色は村人ごとにランダム
@@ -3613,24 +6636,118 @@ trades:
             random-color: true
             max-uses: 12
             xp: 15
+          # 色は村人ごとにランダム
+          - buy: [EMERALD:2]
+            sell: WHITE_CUSHION:1
+            random-color: true
+            max-uses: 12
+            xp: 15
       5:
+        pick: 4
         trades:
           - buy: [EMERALD:2]
             sell: PAINTING:3
             max-uses: 12
             xp: 30
+            always: true
+          - buy: [EMERALD:2]
+            sell: WHITE_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [snow, taiga]
+          - buy: [EMERALD:4]
+            sell: GRAY_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [snow, taiga]
+          - buy: [EMERALD:6]
+            sell: BLACK_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: ocean
+          - buy: [EMERALD:5]
+            sell: LIGHT_BLUE_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: swamp
+          - buy: [EMERALD:5]
+            sell: LIME_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [desert, savanna]
+          - buy: [EMERALD:2]
+            sell: RED_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: ocean
+          - buy: [EMERALD:2]
+            sell: LIGHT_GRAY_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [snow, taiga]
+          - buy: [EMERALD:3]
+            sell: PINK_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: jungle
+          - buy: [EMERALD:3]
+            sell: YELLOW_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [desert, ocean]
+          - buy: [EMERALD:3]
+            sell: ORANGE_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: ocean
+          - buy: [EMERALD:2]
+            sell: BROWN_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: jungle
+          - buy: [EMERALD:4]
+            sell: PURPLE_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: ocean
+          - buy: [EMERALD:3]
+            sell: BLUE_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [swamp, ocean]
+          - buy: [EMERALD:6]
+            sell: GREEN_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: [desert, jungle]
+          - buy: [EMERALD:4]
+            sell: MAGENTA_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: ocean
+          - buy: [EMERALD:5]
+            sell: CYAN_DYE:1
+            max-uses: 16
+            xp: 20
+            biome: swamp
+          - buy: [EMERALD:6]
+            sell: LEAD:1
+            max-uses: 16
+            xp: 20
+            biome: savanna
 
     # 革細工師(Excel の「革細工師」シートから作成)
     leatherworker:
       1:
+        pick: 3
         trades:
           - buy: [LEATHER:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 2
           # ランダムな色に染めた革装備
-          - buy: [EMERALD:3]
-            sell: LEATHER_LEGGINGS:1
+          - buy: [EMERALD:4]
+            sell: LEATHER_HELMET:1
             random-dye: true
             max-uses: 12
             xp: 1
@@ -3642,47 +6759,42 @@ trades:
             max-uses: 12
             xp: 1
             price-multiplier: 0.2
+          # ランダムな色に染めた革装備
+          - buy: [EMERALD:5]
+            sell: LEATHER_LEGGINGS:1
+            random-dye: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
+          # ランダムな色に染めた革装備
+          - buy: [EMERALD:3]
+            sell: LEATHER_BOOTS:1
+            random-dye: true
+            max-uses: 12
+            xp: 1
+            price-multiplier: 0.2
           # 木のリボン
           - price: 3
             sell: "mm:Craft_Wooden_Helmet:1"
             max-uses: 3
             xp: 2
           # 木のチュニック
-          - price: 3
+          - price: 5
             sell: "mm:Craft_Wooden_Chestplate:1"
             max-uses: 3
             xp: 2
           # 木のスカート
-          - price: 3
+          - price: 4
             sell: "mm:Craft_Wooden_Leggings:1"
             max-uses: 3
             xp: 2
           # 木の靴
-          - price: 3
+          - price: 2
             sell: "mm:Craft_Wooden_Boots:1"
             max-uses: 3
             xp: 2
-          # ウールリボン
-          - price: 4
-            sell: "mm:Craft_Wool_Helmet:1"
-            max-uses: 3
-            xp: 2
-          # ウールドレス
-          - price: 4
-            sell: "mm:Craft_Wool_Chestplate:1"
-            max-uses: 3
-            xp: 2
-          # ウールスカート
-          - price: 4
-            sell: "mm:Craft_Wool_Leggings:1"
-            max-uses: 3
-            xp: 2
-          # ウールブーツ
-          - price: 4
-            sell: "mm:Craft_Wool_Boots:1"
-            max-uses: 3
-            xp: 2
       2:
+        pick: 3
         trades:
           - buy: [FLINT:26]
             sell: EMERALD:1
@@ -3703,7 +6815,7 @@ trades:
             xp: 5
             price-multiplier: 0.2
           # 厚手のリボン
-          - price: 9
+          - price: 7
             sell: "mm:Craft_Thick_Helmet:1"
             max-uses: 3
             xp: 10
@@ -3713,82 +6825,284 @@ trades:
             max-uses: 3
             xp: 10
           # 厚手のスカート
-          - price: 9
+          - price: 8
             sell: "mm:Craft_Thick_Leggings:1"
             max-uses: 3
             xp: 10
           # 厚手の靴
-          - price: 9
+          - price: 5
             sell: "mm:Craft_Thick_Boots:1"
             max-uses: 3
             xp: 10
           # ファイバーグラス
-          - price: 12
+          - price: 15
             sell: "mm:Craft_Fiberglass_Helmet:1"
             max-uses: 3
             xp: 10
           # ファイバーベスト
-          - price: 12
+          - price: 25
             sell: "mm:Craft_Fiberglass_Chestplate:1"
             max-uses: 3
             xp: 10
           # ファイバーレッグ
-          - price: 12
+          - price: 20
             sell: "mm:Craft_Fiberglass_Leggings:1"
             max-uses: 3
             xp: 10
           # ファイバーブーツ
-          - price: 12
+          - price: 15
             sell: "mm:Craft_Fiberglass_Boots:1"
             max-uses: 3
             xp: 10
       3:
+        pick: 3
         trades:
           - buy: [RABBIT_HIDE:9]
             sell: EMERALD:1
             max-uses: 12
             xp: 20
-          # ランダムな色に染めた革装備
-          - buy: [EMERALD:7]
-            sell: LEATHER_CHESTPLATE:1
-            random-dye: true
-            max-uses: 12
-            xp: 10
+          # よくあるニット帽
+          - buy: [EMERALD:9]
+            sell: "mm:VanillaPlus_helmet1:1"
+            max-uses: 8
+            xp: 12
             price-multiplier: 0.2
+            biome: [snow, taiga]
+          # いつものキャップ
+          - buy: [EMERALD:9]
+            sell: "mm:VanillaPlus_helmet2:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # ハンチング
+          - buy: [EMERALD:7]
+            sell: "mm:VanillaPlus_helmet3:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # Tシャツ
+          - buy: [EMERALD:8]
+            sell: "mm:VanillaPlus_chestplate1:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [desert, jungle]
+          # くたびれたスーツ
+          - buy: [EMERALD:5]
+            sell: "mm:VanillaPlus_chestplate2:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: swamp
+          # 革ジャン
+          - buy: [EMERALD:14]
+            sell: "mm:VanillaPlus_chestplate3:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [savanna, jungle]
+          # いかついブルゾン
+          - buy: [EMERALD:15]
+            sell: "mm:VanillaPlus_chestplate4:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [savanna, jungle]
+          # ジーパン
+          - buy: [EMERALD:13]
+            sell: "mm:VanillaPlus_leggings1:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [desert, savanna, jungle]
+          # ロングブーツ
+          - buy: [EMERALD:9]
+            sell: "mm:VanillaPlus_boots1:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [savanna, snow, taiga]
+          # ふつうのブーツ
+          - buy: [EMERALD:7]
+            sell: "mm:VanillaPlus_boots2:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # かるいシューズ
+          - buy: [EMERALD:8]
+            sell: "mm:VanillaPlus_boots3:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: [desert, jungle]
+          # けんこうスニーカー
+          - buy: [EMERALD:9]
+            sell: "mm:VanillaPlus_boots4:1"
+            max-uses: 8
+            xp: 12
+            price-multiplier: 0.2
+            biome: warm_ocean
       4:
+        pick: 3
         trades:
           - buy: [TURTLE_SCUTE:4]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
-          # ランダムな色に染めた革装備
+          # 革の馬鎧（ランダム染色）
           - buy: [EMERALD:6]
             sell: LEATHER_HORSE_ARMOR:1
             random-dye: true
             max-uses: 12
             xp: 15
             price-multiplier: 0.2
+          # 皮のベルト
+          - buy: [EMERALD:5]
+            sell: "mm:Craft_leather_Leggings2:1"
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0.2
           # ケブラーヘルム
           - price: 54
             sell: "mm:Craft_Kevlar_Helmet:1"
             max-uses: 2
             xp: 30
+            biome: plains
           # ケブラーアーマー
-          - price: 54
+          - price: 81
             sell: "mm:Craft_Kevlar_Chestplate:1"
             max-uses: 2
             xp: 30
+            biome: plains
           # ケブラーレギンス
-          - price: 54
+          - price: 72
             sell: "mm:Craft_Kevlar_Leggings:1"
             max-uses: 2
             xp: 30
+            biome: plains
           # ケブラーブーツ
           - price: 54
             sell: "mm:Craft_Kevlar_Boots:1"
             max-uses: 2
             xp: 30
+            biome: plains
+          # 筋力の髪飾り
+          - buy: [EMERALD_BLOCK:20, "mm:Material_suzaku_piece:5"]
+            sell: "mm:Status_helmet1:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: jungle
+          # 筋力の服
+          - buy: [EMERALD_BLOCK:20, "mm:Material_suzaku_piece:8"]
+            sell: "mm:Status_chestplate1:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: jungle
+          # 筋力のスカート
+          - buy: [EMERALD_BLOCK:20, "mm:Material_suzaku_piece:7"]
+            sell: "mm:Status_leggings1:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: jungle
+          # 筋力の靴
+          - buy: [EMERALD_BLOCK:20, "mm:Material_suzaku_piece:4"]
+            sell: "mm:Status_boots1:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: jungle
+          # 生命の髪飾り
+          - buy: [EMERALD_BLOCK:20, "mm:Material_genbu_piece:5"]
+            sell: "mm:Status_helmet2:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # 生命の服
+          - buy: [EMERALD_BLOCK:20, "mm:Material_genbu_piece:8"]
+            sell: "mm:Status_chestplate2:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # 生命のスカート
+          - buy: [EMERALD_BLOCK:20, "mm:Material_genbu_piece:7"]
+            sell: "mm:Status_leggings2:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # 生命の靴
+          - buy: [EMERALD_BLOCK:20, "mm:Material_genbu_piece:4"]
+            sell: "mm:Status_boots2:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # 速さの髪飾り
+          - buy: [EMERALD_BLOCK:20, "mm:Material_seiryu_piece:5"]
+            sell: "mm:Status_helmet3:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # 速さの服
+          - buy: [EMERALD_BLOCK:20, "mm:Material_seiryu_piece:8"]
+            sell: "mm:Status_chestplate3:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # 速さのスカート
+          - buy: [EMERALD_BLOCK:20, "mm:Material_seiryu_piece:7"]
+            sell: "mm:Status_leggings3:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # 速さの靴
+          - buy: [EMERALD_BLOCK:20, "mm:Material_seiryu_piece:4"]
+            sell: "mm:Status_boots3:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # 運気の髪飾り
+          - buy: [EMERALD_BLOCK:20, "mm:Material_pyakko_piece:5"]
+            sell: "mm:Status_helmet4:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [desert, savanna]
+          # 運気の服
+          - buy: [EMERALD_BLOCK:20, "mm:Material_pyakko_piece:8"]
+            sell: "mm:Status_chestplate4:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [desert, savanna]
+          # 運気のスカート
+          - buy: [EMERALD_BLOCK:20, "mm:Material_pyakko_piece:7"]
+            sell: "mm:Status_leggings4:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [desert, savanna]
+          # 運気の靴
+          - buy: [EMERALD_BLOCK:20, "mm:Material_pyakko_piece:4"]
+            sell: "mm:Status_boots4:1"
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            biome: [desert, savanna]
       5:
+        pick: 3
         trades:
           # ランダムな色に染めた革装備
           - buy: [EMERALD:5]
@@ -3800,12 +7114,142 @@ trades:
           - buy: [EMERALD:6]
             sell: SADDLE:1
             max-uses: 12
+            xp: 20
+            price-multiplier: 0.2
+          # 銅の馬鎧
+          - buy: [EMERALD:13, LEATHER_HORSE_ARMOR:1]
+            sell: COPPER_HORSE_ARMOR:1
+            max-uses: 5
+            xp: 12
+            price-multiplier: 0.2
+            weight: 0.25
+            biome: [desert, jungle]
+          # 鉄の馬鎧
+          - buy: [EMERALD:15, COPPER_HORSE_ARMOR:1]
+            sell: IRON_HORSE_ARMOR:1
+            max-uses: 4
+            xp: 15
+            price-multiplier: 0.2
+            weight: 0.25
+            biome: [desert, jungle]
+          # 金の馬鎧
+          - buy: [EMERALD:21, IRON_HORSE_ARMOR:1]
+            sell: GOLDEN_HORSE_ARMOR:1
+            max-uses: 3
+            xp: 20
+            price-multiplier: 0.2
+            weight: 0.25
+            biome: [desert, jungle]
+          # ダイヤモンドの馬鎧
+          - buy: [EMERALD:30, GOLDEN_HORSE_ARMOR:1]
+            sell: DIAMOND_HORSE_ARMOR:1
+            max-uses: 2
+            xp: 25
+            price-multiplier: 0.2
+            weight: 0.25
+            biome: [desert, jungle]
+          # 馬のスポ―ンエッグ
+          - buy: [EMERALD_BLOCK:40]
+            sell: HORSE_SPAWN_EGG:1
+            max-uses: 2
             xp: 30
             price-multiplier: 0.2
+            weight: 0.5
+            biome: [savanna, snow, taiga]
+          # ブラジャー
+          - buy: [EMERALD_BLOCK:16]
+            sell: "mm:Craft_Rbbit_Chestplate:1"
+            max-uses: 2
+            xp: 20
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # ピンクのブラジャー
+          - buy: [EMERALD_BLOCK:48]
+            sell: "mm:Craft_Pinkwool_Chestplate:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.7
+            biome: [swamp, ocean]
+          # パンティ
+          - buy: [EMERALD_BLOCK:13]
+            sell: "mm:Craft_Rabbit_Leggings:1"
+            max-uses: 2
+            xp: 20
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # ピンクのパンティ
+          - buy: [EMERALD_BLOCK:44]
+            sell: "mm:Craft_Pinkwool_Leggings:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.7
+            biome: [swamp, ocean]
+          # 使用済みショーツ
+          - buy: [EMERALD_BLOCK:56]
+            sell: "mm:Player_Mayuyu_leggingsP3:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.2
+            biome: [swamp, ocean]
+          # ドロワーズ
+          - buy: [EMERALD_BLOCK:13]
+            sell: "mm:Craft_Whitewool_Leggings:1"
+            max-uses: 2
+            xp: 20
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # うさみみバンド
+          - buy: [EMERALD_BLOCK:32]
+            sell: "mm:Player_usa_helmet:1"
+            max-uses: 2
+            xp: 20
+            price-multiplier: 0.2
+            biome: [snow, taiga]
+          # もっこりパンティ
+          - buy: [EMERALD_BLOCK:12]
+            sell: "mm:Player_mekemeke_leggingsP:1"
+            max-uses: 2
+            xp: 20
+            price-multiplier: 0.2
+            biome: savanna
+          # ふかしぎナプキン
+          - buy: [EMERALD_BLOCK:51]
+            sell: "mm:EXbuilder_unko_leggings:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # うつくつした
+          - buy: [EMERALD_BLOCK:45]
+            sell: "mm:EXbuilder_em_boots:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.2
+            biome: [swamp, ocean]
+          # しわよせのブラ
+          - buy: [EMERALD_BLOCK:45, "mm:Material_blue_skin:5"]
+            sell: "mm:EXbuilder_luck_chestplate:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.05
+            biome: [swamp, ocean]
+          # 悪女のパンティ
+          - buy: [EMERALD_BLOCK:49, "mm:Material_black_steel:1"]
+            sell: "mm:EXbuilder_kaitou_leggings:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.05
+            biome: [swamp, ocean]
 
     # 石工(Excel の「石工」シートから作成)
     mason:
       1:
+        pick: 2
         trades:
           - buy: [CLAY_BALL:10]
             sell: EMERALD:1
@@ -3816,6 +7260,7 @@ trades:
             max-uses: 16
             xp: 1
       2:
+        pick: 3
         trades:
           - buy: [STONE:20]
             sell: EMERALD:1
@@ -3825,7 +7270,28 @@ trades:
             sell: CHISELED_STONE_BRICKS:4
             max-uses: 16
             xp: 5
+          - buy: [EMERALD:1]
+            sell: STONE:3
+            max-uses: 16
+            xp: 5
+          - buy: [MUD:10]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: PACKED_MUD:2
+            max-uses: 16
+            xp: 5
+          - buy: [COBBLED_DEEPSLATE:22]
+            sell: EMERALD:1
+            max-uses: 16
+            xp: 10
+          - buy: [EMERALD:1]
+            sell: DEEPSLATE:2
+            max-uses: 16
+            xp: 5
       3:
+        pick: 3
         trades:
           - buy: [GRANITE:16]
             sell: EMERALD:1
@@ -3856,33 +7322,84 @@ trades:
             max-uses: 16
             xp: 10
       4:
+        pick: 3
         trades:
-          - buy: [QUARTZ:12]
+          - buy: [QUARTZ:7]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [END_STONE:9]
+            sell: EMERALD:1
+            max-uses: 12
+            xp: 30
+          - buy: [POPPED_CHORUS_FRUIT:12]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
           # ランダムな色(16色)
-          - buy: [EMERALD:1]
-            sell: WHITE_TERRACOTTA:1
+          - buy: [EMERALD:3]
+            sell: WHITE_TERRACOTTA:2
+            random-color: true
+            max-uses: 12
+            xp: 15
+          # ランダムな色(16色)、二枠目まとめ買い
+          - buy: [EMERALD:3]
+            sell: WHITE_TERRACOTTA:2
             random-color: true
             max-uses: 12
             xp: 15
           # ランダムな色(16色)
-          - buy: [EMERALD:1]
+          - buy: [EMERALD:2]
             sell: WHITE_GLAZED_TERRACOTTA:1
             random-color: true
             max-uses: 12
             xp: 15
       5:
+        pick: 4
         trades:
           - buy: [EMERALD:1]
             sell: QUARTZ_PILLAR:1
             max-uses: 12
             xp: 30
-          - buy: [EMERALD:1]
-            sell: QUARTZ_BLOCK:1
+          - buy: [EMERALD:3]
+            sell: QUARTZ_BLOCK:2
             max-uses: 12
             xp: 30
+          - buy: [EMERALD:3]
+            sell: END_STONE:2
+            max-uses: 12
+            xp: 30
+          - buy: [EMERALD:3]
+            sell: PURPUR_BLOCK:2
+            max-uses: 12
+            xp: 30
+          # ランダムな色(16色)
+          - buy: [EMERALD:3]
+            sell: WHITE_CONCRETE_POWDER:2
+            random-color: true
+            max-uses: 12
+            xp: 30
+          # 配置ツール（光）
+          - buy: [EMERALD_BLOCK:45]
+            sell: "mm:renkin_battle_items047light:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.1
+          # 配置ツール（虚）
+          - buy: [EMERALD_BLOCK:60]
+            sell: "mm:renkin_battle_items047void:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.05
+          # 配置ツール（水）
+          - buy: [EMERALD_BLOCK:25]
+            sell: "mm:renkin_battle_items047water:1"
+            max-uses: 1
+            xp: 20
+            price-multiplier: 0.5
+            weight: 0.1
 
   # 行商人(wandering trader): スポーンしたときに、バニラの取引の後ろにここの候補から pick 個を足します。
   #   書き方は職業の 1 レベル分と同じです(pick・trades、weight・always・slot も使えます)。
@@ -3924,24 +7441,36 @@ trades:
         sell: SEA_LANTERN:1
         max-uses: 12
         slot: 明かり
-      # スニッファーの卵
       - price: 1
         sell: COAL:4
         max-uses: 20
         slot: レア
-      # スニッファーの卵
-      - price: 1
-        sell: IRON_INGOT:1
-        max-uses: 20
-        slot: レア
-      # スニッファーの卵
       - price: 1
         sell: FLINT:4
         max-uses: 20
         slot: レア
-      # スニッファーの卵
+      - price: 1
+        sell: IRON_INGOT:1
+        max-uses: 20
+        slot: レア
+      - price: 3
+        sell: GOLD_INGOT:1
+        max-uses: 20
+        slot: レア
       - price: 20
         sell: DIAMOND:1
+        max-uses: 12
+        slot: レア
+      - price: 3
+        sell: SOUL_SAND:1
+        max-uses: 12
+        slot: レア
+      - price: 4
+        sell: SOUL_SOIL:1
+        max-uses: 12
+        slot: レア
+      - price: 4
+        sell: MAGMA_BLOCK:1
         max-uses: 12
         slot: レア
       # スニッファーの卵
