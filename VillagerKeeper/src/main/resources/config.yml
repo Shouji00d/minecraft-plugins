@@ -669,7 +669,6 @@ trades:
             sell: "mm:renkin_battle_items028animal:1"
             max-uses: 4
             xp: 30
-            follow-only: true
           # サボテン
           - buy: [CACTUS:6]
             sell: EMERALD:1
@@ -6041,13 +6040,12 @@ trades:
         pick: 3
         trades:
           # 集中
-          # エンチャント名が英語の ID ではないため止めています。正しい ID に直して # を外してください
-          #- price: 20
-          #  sell: ENCHANTED_BOOK:1
-          #  enchant: ACTIVE17 Lv1
-          #  max-uses: 1
-          #  xp: 30
-          #  price-multiplier: 0.2
+          - price: 20
+            sell: ENCHANTED_BOOK:1
+            enchant: mythicenchants:active17:1
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
           - buy: [FEATHER:24]
             sell: EMERALD:1
             max-uses: 16
@@ -6179,23 +6177,21 @@ trades:
             weight: 0.1
             biome: [desert, snow, jungle]
           # 剛射（近接攻撃力反映8割＋自ノックバック飛行不可、戦闘勢の権限必須）
-          # エンチャント名が英語の ID ではないため止めています。正しい ID に直して # を外してください
-          #- price: 110
-          #  sell: ENCHANTED_BOOK:1
-          #  enchant: PASSIVE_G8 Lv1
-          #  max-uses: 1
-          #  xp: 30
-          #  price-multiplier: 0.2
-          #  weight: 0.2
+          - price: 110
+            sell: ENCHANTED_BOOK:1
+            enchant: mythicenchants:passive_g8:1
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            weight: 0.2
           # 追撃（近接攻撃力反映2割、戦闘勢の権限必須）
-          # エンチャント名が英語の ID ではないため止めています。正しい ID に直して # を外してください
-          #- price: 100
-          #  sell: ENCHANTED_BOOK:1
-          #  enchant: PASSIVE_G9 Lv1
-          #  max-uses: 1
-          #  xp: 30
-          #  price-multiplier: 0.2
-          #  weight: 0.2
+          - price: 100
+            sell: ENCHANTED_BOOK:1
+            enchant: mythicenchants:passive_g9:1
+            max-uses: 1
+            xp: 30
+            price-multiplier: 0.2
+            weight: 0.2
 
     # 聖職者(Excel の「聖職者」シートから作成)
     cleric:
