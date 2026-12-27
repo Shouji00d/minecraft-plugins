@@ -158,6 +158,7 @@ final class TradeManager {
                         TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
                         if (offer == null) continue;
                         markSoldEgg(offer);
+                        offer.allowDuplicate = flag(raw.get("allow-duplicate"));
                         String id = offer.id;
                         int n = 2;
                         while (offers.containsKey(id)) id = offer.id + "#" + (n++);
@@ -208,6 +209,7 @@ final class TradeManager {
             TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
             if (offer == null) continue;
             markSoldEgg(offer);
+            offer.allowDuplicate = flag(raw.get("allow-duplicate"));
             if (offer.isBuyBrew() || offer.explorerMap != null) {
                 warn(where + ": 行商人には buy-brew と explorer-map は使えません(この取引は無視します)");
                 continue;
@@ -220,6 +222,10 @@ final class TradeManager {
             if (rule != null) rules.put(id, rule);
         }
         return offers.isEmpty() ? null : new Pool(pick, offers, rules);
+    }
+
+    private static boolean flag(Object o) {
+        return o != null && Boolean.parseBoolean(o.toString().trim());
     }
 
     /** 売るスポーンエッグに目印を付ける(買ったあとも残る)。スポナーに使えないようにするため */
@@ -584,7 +590,7 @@ final class TradeManager {
      *   follow-only の候補は、その系統をすでに持っているときだけ選ばれる
      *   always の候補は、ランダムより先に必ず選ばれる(書いた順)
      *   slot が同じ候補は、このレベルで 1 つまで(slots = すでに埋まった slot)
-     *   すでに持っている取引(taken。前のレベルの分も含む)と同じ品物の候補は選ばない
+     *   すでに持っている取引(taken。前のレベルの分も含む)と同じ品物の候補は選ばない(allow-duplicate の取引は別)
      * 選べる候補がなければ null。
      */
     private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots, Set<String> here,
@@ -626,10 +632,16 @@ final class TradeManager {
         return ids.get(ids.size() - 1);
     }
 
-    /** 同じ品物の取引を、この村人・行商人がすでに持っているか(TradeOffer.sameGoods) */
+    /**
+     * 同じ品物の取引を、この村人・行商人がすでに持っているか(TradeOffer.sameGoods)。
+     * どちらかの取引に allow-duplicate: true があれば、同じ品物でも並べてよいので数えない。
+     */
     private boolean alreadyTaken(TradeOffer o, List<TradeOffer> taken) {
         if (o == null) return false;
-        for (TradeOffer t : taken) if (o.sameGoods(t, currency)) return true;
+        for (TradeOffer t : taken) {
+            if (o.allowDuplicate || t.allowDuplicate) continue;
+            if (o.sameGoods(t, currency)) return true;
+        }
         return false;
     }
 
@@ -1182,6 +1194,8 @@ final class TradeManager {
         ExplorerMaps.Spec explorerMap;
         /** この取引に書いた price-variance(書いていなければ NaN = trades.price-variance を使う) */
         double variance = Double.NaN;
+        /** allow-duplicate: 同じ品物の取引がほかにあっても、同じ村人に並べてよい */
+        boolean allowDuplicate;
         /** 値段のばらつき: 0 = しない、1 = price を変える、2 = 1 欄目の個数を変える。幅は varyMin〜varyMax 倍 */
         int varyMode;
         double varyMin = 1;
@@ -1191,6 +1205,7 @@ final class TradeManager {
             t.randomEnchant = randomEnchant;
             t.explorerMap = explorerMap;
             t.variance = variance;
+            t.allowDuplicate = allowDuplicate;
             t.varyMode = varyMode;
             t.varyMin = varyMin;
             t.varyMax = varyMax;

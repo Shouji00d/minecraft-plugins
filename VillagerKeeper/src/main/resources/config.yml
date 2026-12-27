@@ -427,6 +427,7 @@ custom-items:
     name: "§fコンブパン§f"
     model: 0
 
+
 # ---------------------------------------------------------------------
 #  取引
 #  バニラと同じく、職業レベルごとの「候補」から決まった数(pick)を
@@ -514,6 +515,7 @@ trades:
   #   price-variance:    この取引だけの値段のばらつきの幅(省略時 trades.price-variance)。0 でばらつかせない
   #   ※ 村人がすでに持っている取引(前のレベルの分も含む)と同じ品物の候補は選ばれません。
   #     エンチャント付きと無しは別の品。ランダムな本・探検家の地図は対象外
+  #   allow-duplicate:   true なら、同じ品物の取引をすでに持っている村人にも並べる(2 枠目)。同じ品物の片方に書けばよい
   #   slot:              枠の名前(省略可)。同じ slot の候補は、そのレベルで 1 つまでしか選ばれない
   #                      例: pick: 4 で always 2 つ + slot「売り」5 つ + slot「買い」5 つ → 決まった 2 つ + 売り 1 + 買い 1
   #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
@@ -730,66 +732,77 @@ trades:
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: コーラ
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: 紅茶
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: コーヒー
-            reward: 2
+            reward: 1
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: 緑茶
-            reward: 2
+            reward: 1
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: ocean
           - buy-brew: エール
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 白ビール
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: 生ビール
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ホピ酒
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: ヴォッカ
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: 低所得サワー
             reward: 2
             max-uses: 12
             xp: 2
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           # 肉まん
@@ -1014,102 +1027,119 @@ trades:
             reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: サイダー
-            reward: 3
+            reward: 2
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: エスプレッソ
             reward: 2
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: 焼酎
-            reward: 3
+            reward: 2
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: ocean
           - buy-brew: シュワシュワ
             reward: 2
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: ラム酒
-            reward: 3
+            reward: 2
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: ラガー
-            reward: 3
+            reward: 2
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ウィスキー
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ごくらくパンチ
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ストロングゼロ
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ぶっとびハイ
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: 工業酒水割り
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ハコビール
-            reward: 5
+            reward: 4
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: パニーズ酒
             reward: 6
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: ハイボール
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ジン
-            reward: 5
+            reward: 4
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: リキュール
             reward: 6
             max-uses: 12
             xp: 5
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           # ブタまん
@@ -1388,120 +1418,140 @@ trades:
             reward: 4
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ルートピア
-            reward: 3
+            reward: 2
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: メロンソーダ
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ベリーティー
-            reward: 3
+            reward: 2
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ハーブティー
-            reward: 4
+            reward: 2
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: カフェオレ
-            reward: 4
+            reward: 2
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: カプチーノ
-            reward: 4
-            max-uses: 12
-            xp: 10
-            group: 酒卸売り
-            biome: plains
-          - buy-brew: 酎ハイ
-            reward: 4
-            max-uses: 12
-            xp: 10
-            group: 酒卸売り
-            biome: ocean
-          - buy-brew: 蜂蜜酒
             reward: 3
             max-uses: 12
             xp: 10
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: plains
+          - buy-brew: 酎ハイ
+            reward: 3
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: ocean
+          - buy-brew: 蜂蜜酒
+            reward: 2
+            max-uses: 12
+            xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: クリムエール
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: ハイボール
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ブランデー
             reward: 4
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ステロイドサワー
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: カストリナチヤ
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ぷっつんハイ
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ぬめぬめ細胞
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: 狩人ビール
-            reward: 7
+            reward: 6
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: モスコミュール
-            reward: 8
+            reward: 7
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: モヒート
-            reward: 9
+            reward: 7
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ジンフィズ
-            reward: 10
+            reward: 7
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           # ベリーパン
@@ -1800,162 +1850,189 @@ trades:
             reward: 6
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: シャーベット
             reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: シェイク
-            reward: 5
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: プリン
-            reward: 6
+            reward: 5
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: パフェ
-            reward: 7
+            reward: 5
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: 熱燗
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: ocean
           - buy-brew: 昆布の煮付け
-            reward: 5
+            reward: 2
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: ocean
           - buy-brew: シードル
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 特濃蜂蜜酒
             reward: 6
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: コンポート
-            reward: 7
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: taiga
-          - buy-brew: リンゴジュース
             reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: taiga
+          - buy-brew: リンゴジュース
+            reward: 2
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: 白ワイン
             reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: 赤ワイン
             reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ドーパミンソーダ
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ゴキ蜜酒
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: フレンドリーファイア
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: げろどく
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ビチャビちゃ
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ヌカ・コーラ
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ヌカ・シャイン
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ブレスワイン
             reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: ゴールデンフィズ
-            reward: 11
+            reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ギムレット
-            reward: 12
+            reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ダイキリ
-            reward: 10
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ソルティドッグ
-            reward: 11
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: マタドール
-            reward: 12
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: バタンガ
-            reward: 12
+            reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           # ポテトコロッケ
@@ -2324,393 +2401,458 @@ trades:
             max-uses: 12
             xp: 30
           - buy-brew: レモネード
-            reward: 5
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: マキシムベジフル
             reward: 50
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: 花茶
-            reward: 4
+            reward: 3
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ミルクティー
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: 薬膳茶
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ハニーカフェオレ
-            reward: 5
+            reward: 3
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: フラペチーノ
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: カフェマキアート
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ババロア
-            reward: 10
+            reward: 6
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: パンナコッタ
-            reward: 10
+            reward: 7
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: チョコレートムース
-            reward: 11
+            reward: 7
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: ゼリーソーダ
-            reward: 11
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: plains
           - buy-brew: "§6煮凝り"
-            reward: 5
+            reward: 2
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: ocean
           - buy-brew: バンブー
-            reward: 12
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: ocean
           - buy-brew: 火酒
             reward: 11
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 土酒
             reward: 11
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 清酒
             reward: 12
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 濁酒
             reward: 12
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 冷酒
             reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: 古酒
             reward: 12
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: taiga
           - buy-brew: クーラードリンク
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: 雪解けハイボール
-            reward: 13
+            reward: 7
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: snow
           - buy-brew: 烏龍茶
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: 甘酒
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: シャンパン
-            reward: 8
+            reward: 5
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: アップルワイン
             reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: ベリーワイン
             reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: グローワイン
             reward: 11
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: コーラスワイン
             reward: 13
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: jungle
           - buy-brew: カミカゼラム
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: アビスエール
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: 反魂スパーク
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: オーバーキル
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: 外道ワイン
-            reward: 8
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: 黄金茶
-            reward: 6
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: "§cビチグソ"
-            reward: 10
+            reward: 5
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: "§c失禁おパンティ"
-            reward: 11
+            reward: 5
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ヌカ・チェリー
-            reward: 7
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ヌカ・クォンタム
-            reward: 8
+            reward: 4
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: desert
           - buy-brew: ブルームーン
-            reward: 13
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: マティーニ
-            reward: 15
+            reward: 12
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ネグローニ
-            reward: 16
+            reward: 12
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ブルーハワイ
-            reward: 13
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: マリブサーフ
-            reward: 14
+            reward: 11
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: スクリュードライバー
-            reward: 10
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ブラッディメアリー
-            reward: 10
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: バラライカ
-            reward: 11
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: セックス・オン・ザ・ビーチ
-            reward: 10
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: ブルー・ラグーン
-            reward: 11
+            reward: 8
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: マルガリータ
-            reward: 13
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: エルディアボロ
-            reward: 11
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: サンライズ
-            reward: 12
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: アレキサンダー
-            reward: 13
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: サイドカー
-            reward: 12
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: ジャックローズ
-            reward: 12
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: キングスバレイ
-            reward: 13
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: オールドファッションド
-            reward: 13
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: ゴッドファーザー
-            reward: 14
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: マンハッタン
-            reward: 15
-            max-uses: 12
-            xp: 15
-            group: 酒卸売り
-            biome: swamp
-          - buy-brew: ミントジュレップ
             reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: サンライズ
+            reward: 10
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: アレキサンダー
+            reward: 10
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: サイドカー
+            reward: 10
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ジャックローズ
+            reward: 10
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: キングスバレイ
+            reward: 10
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: オールドファッションド
+            reward: 10
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ゴッドファーザー
+            reward: 12
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: マンハッタン
+            reward: 12
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
+            group: 酒卸売り
+            biome: swamp
+          - buy-brew: ミントジュレップ
+            reward: 7
+            max-uses: 12
+            xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: キールロワイヤル
-            reward: 13
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: チャーリーチャップリン
-            reward: 12
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: バレンシア
-            reward: 12
+            reward: 10
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: グラスホッパー
-            reward: 11
+            reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           - buy-brew: レッドアイ
-            reward: 12
+            reward: 9
             max-uses: 12
             xp: 15
+            price-multiplier: 0
             group: 酒卸売り
             biome: swamp
           # ピンクアイスバー
@@ -7344,6 +7486,7 @@ trades:
             random-color: true
             max-uses: 12
             xp: 15
+            allow-duplicate: true
           # ランダムな色(16色)
           - buy: [EMERALD:2]
             sell: WHITE_GLAZED_TERRACOTTA:1
