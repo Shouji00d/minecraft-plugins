@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 
 /**
@@ -87,7 +88,9 @@ final class VillagerStore {
         t.setDaemon(true);
         return t;
     });
-    private boolean dirty;
+    private volatile boolean dirty;
+    /** まだ書き始めていない保存。続けて保存を頼まれたら、最新の内容 1 回分にまとめる */
+    private final AtomicReference<Snapshot> queuedSave = new AtomicReference<>();
     private BukkitTask autosave;
 
     VillagerStore(VillagerKeeperPlugin plugin) {
@@ -189,7 +192,7 @@ final class VillagerStore {
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
         }
-        write(serialize());
+        write(serialize(new Snapshot()));
     }
 
     // ------------------------------------------------------------------ registry
@@ -319,27 +322,49 @@ final class VillagerStore {
     // ------------------------------------------------------------------ io
 
     void saveAsync() {
-        String data = serialize();
+        Snapshot now = new Snapshot();
         dirty = false;
         if (writer.isShutdown()) {
-            write(data);
-        } else {
-            writer.execute(() -> write(data));
+            write(serialize(now));
+            return;
         }
+        if (queuedSave.getAndSet(now) != null) return;
+        writer.execute(() -> {
+            try {
+                write(serialize(queuedSave.getAndSet(null)));
+            } catch (RuntimeException ex) {
+                dirty = true;   // 次の自動保存でやり直す
+                plugin.getLogger().log(Level.SEVERE, "villagers.yml を保存できませんでした", ex);
+            }
+        });
     }
 
-    private String serialize() {
+    /**
+     * 保存する内容の写し。YAML にする処理は村人が多いと重いので、メインスレッドでは表だけを写し、書き込みスレッドで文字にする。
+     * 中の VillagerState・Pending などは、作ったあと書き換えない(更新は新しいものに置き換える)。
+     */
+    private final class Snapshot {
+        final Map<UUID, VillagerState> registered = new HashMap<>(VillagerStore.this.registered);
+        final Map<UUID, Long> updatedAt = new HashMap<>(VillagerStore.this.updatedAt);
+        final Map<UUID, Loc> locations = new HashMap<>(VillagerStore.this.locations);
+        final Map<UUID, Pending> pending = new HashMap<>(VillagerStore.this.pending);
+        final Map<UUID, VillagerState> zombies = new HashMap<>(VillagerStore.this.zombies);
+        final Map<UUID, UUID> successors = new HashMap<>(VillagerStore.this.successors);
+        final Map<UUID, Death> deaths = new HashMap<>(VillagerStore.this.deaths);
+    }
+
+    private static String serialize(Snapshot data) {
         YamlConfiguration y = new YamlConfiguration();
         ConfigurationSection reg = y.createSection("villagers");
-        for (Map.Entry<UUID, VillagerState> e : registered.entrySet()) {
+        for (Map.Entry<UUID, VillagerState> e : data.registered.entrySet()) {
             ConfigurationSection s = reg.createSection(e.getKey().toString());
-            s.set("updated", updatedAt.getOrDefault(e.getKey(), 0L));
-            Loc loc = locations.get(e.getKey());
+            s.set("updated", data.updatedAt.getOrDefault(e.getKey(), 0L));
+            Loc loc = data.locations.get(e.getKey());
             if (loc != null) loc.save(s.createSection("location"));
             e.getValue().save(s);
         }
         ConfigurationSection pend = y.createSection("pending");
-        for (Map.Entry<UUID, Pending> e : pending.entrySet()) {
+        for (Map.Entry<UUID, Pending> e : data.pending.entrySet()) {
             Pending p = e.getValue();
             ConfigurationSection s = pend.createSection(e.getKey().toString());
             s.set("world", p.world);
@@ -351,13 +376,13 @@ final class VillagerStore {
             p.state.save(s.createSection("state"));
         }
         ConfigurationSection zs = y.createSection("zombies");
-        for (Map.Entry<UUID, VillagerState> e : zombies.entrySet()) {
+        for (Map.Entry<UUID, VillagerState> e : data.zombies.entrySet()) {
             e.getValue().save(zs.createSection(e.getKey().toString()));
         }
         ConfigurationSection succ = y.createSection("successors");
-        for (Map.Entry<UUID, UUID> e : successors.entrySet()) succ.set(e.getKey().toString(), e.getValue().toString());
+        for (Map.Entry<UUID, UUID> e : data.successors.entrySet()) succ.set(e.getKey().toString(), e.getValue().toString());
         ConfigurationSection ds = y.createSection("deaths");
-        for (Map.Entry<UUID, Death> e : deaths.entrySet()) {
+        for (Map.Entry<UUID, Death> e : data.deaths.entrySet()) {
             ConfigurationSection s = ds.createSection(e.getKey().toString());
             s.set("at", e.getValue().at());
             s.set("cause", e.getValue().cause());

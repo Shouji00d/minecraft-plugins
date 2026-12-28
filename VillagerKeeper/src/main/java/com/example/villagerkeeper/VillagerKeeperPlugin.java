@@ -1,8 +1,14 @@
 package com.example.villagerkeeper;
 
+import org.bukkit.World;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Villager;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
 
 public final class VillagerKeeperPlugin extends JavaPlugin {
 
@@ -92,10 +98,33 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     public void onDisable() {
         // 復活待ちはファイルに残し、次の起動時に復活させる
         if (respawnManager != null) respawnManager.cancelTasks();
-        if (store != null) store.close();
+        if (store != null) {
+            // 停止時のチャンクの保存はプラグインが止まった後なので、最新の状態と位置をここで記録する
+            if (npcFilter != null && tradeManager != null) saveLoadedVillagers();
+            store.close();
+        }
     }
 
-    void reloadAll() {
+    /** 読み込まれている登録済みの村人の記録を、今の状態・位置に更新する。 */
+    void saveLoadedVillagers() {
+        for (World w : getServer().getWorlds()) {
+            for (Villager v : w.getEntitiesByClass(Villager.class)) {
+                if (v.isValid() && store.isRegistered(v.getUniqueId()) && !npcFilter.isExternalNpc(v)) saveState(v);
+            }
+        }
+    }
+
+    /** 設定を読み直す。config.yml の書き方が壊れていれば、今の設定のまま何もせず、その理由を返す。成功なら null。 */
+    String reloadAll() {
+        File file = new File(getDataFolder(), "config.yml");
+        if (file.exists()) {
+            try {
+                new YamlConfiguration().load(file);
+            } catch (IOException | InvalidConfigurationException ex) {
+                getLogger().warning("config.yml を読み込めないため、今の設定のまま続けます: " + ex.getMessage());
+                return String.valueOf(ex.getMessage());
+            }
+        }
         reloadConfig();
         npcFilter.load();
         brewBuyManager.load();
@@ -106,6 +135,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         respawnManager.load();
         backupManager.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
+        return null;
     }
 
     /** 村人の現在の状態を登録・保存する(未登録なら登録して「確定」させる)。取引中は保存しない(閉じたときに保存)。 */

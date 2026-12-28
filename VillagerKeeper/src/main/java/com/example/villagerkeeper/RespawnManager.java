@@ -149,6 +149,13 @@ final class RespawnManager implements Listener {
             if (!event.isCancelled()) onCured(zombie, event.getTransformedEntity());
             return;
         }
+        // ゾンビ村人が治療以外で別の姿に変わった(ドラウンドなど): もう村人には戻らない
+        if (event.getEntity() instanceof ZombieVillager zombie) {
+            if (!event.isCancelled() && plugin.store().takeZombie(zombie.getUniqueId()) != null) {
+                plugin.store().recordDeath(zombie.getUniqueId(), "ゾンビ村人のまま姿が変わった (" + reason + ")");
+            }
+            return;
+        }
         if (!(event.getEntity() instanceof Villager villager)) return;
         UUID id = villager.getUniqueId();
 
@@ -165,8 +172,8 @@ final class RespawnManager implements Listener {
             });
             if ("INFECTION".equals(reason) && event.getTransformedEntity() != null && isEligible(villager)) {
                 plugin.store().link(id, event.getTransformedEntity().getUniqueId());
+                // 取引はもうゾンビ村人に写されているので、ここで sync して記録だけ新しくしない(治療後に古い取引が残ってしまう)
                 plugin.trades().restoreCurrency(villager);
-                plugin.trades().sync(villager);
                 plugin.store().putZombie(event.getTransformedEntity().getUniqueId(),
                         VillagerState.capture(villager, plugin.trades().pdcKeys()));
                 if (log) plugin.getLogger().info("村人がゾンビ村人になりました(治療すると元の村人に戻ります)");
@@ -250,18 +257,21 @@ final class RespawnManager implements Listener {
         VillagerStore.Pending p = plugin.store().getPending(id);
         if (p == null) return;
 
-        // 念のため: 元の村人がまだ生きているなら何もしない(死亡が取り消された場合など)
-        Entity alive = original != null ? original : plugin.getServer().getEntity(id);
-        if (alive != null && alive.isValid()) {
-            plugin.store().removePending(id);
-            return;
-        }
         World world = plugin.getServer().getWorld(p.world);
         if (world == null) {
             plugin.getLogger().warning("ワールド " + p.world + " が見つからないため、村人を復活できません(復活待ちのまま残します)");
             return;
         }
         Location loc = new Location(world, p.x, p.y, p.z, p.yaw, 0f);
+        // 再起動の直後など近くにプレイヤーがいないと、チャンクが読み込まれておらず出現に失敗するので、先に読み込む
+        world.getChunkAt(loc);
+
+        // 念のため: 元の村人がまだ生きているなら何もしない(死亡が取り消された場合など)
+        Entity alive = original != null ? original : plugin.getServer().getEntity(id);
+        if (alive != null && alive.isValid()) {
+            plugin.store().removePending(id);
+            return;
+        }
         Villager v = world.spawn(loc, Villager.class, false, nv -> p.state.applyTo(nv, keepProfession));
         if (v == null || !v.isValid()) {
             // 他プラグインが出現を取り消した場合(村人の出現禁止設定など)

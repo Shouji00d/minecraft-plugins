@@ -228,7 +228,8 @@ final class ItemResolver {
                 warner.warn(where + ": material・name・model を書いてください");
                 continue;
             }
-            String texture = c.getString("texture");
+            String texture = c.isSet("texture") ? c.getString("texture") : null;
+            // 書いていない項目に、jar に同梱の config.yml の値が使われないよう、isSet で確かめてから読む
             String matName = c.getString("material", texture != null ? "PLAYER_HEAD" : "");
             Material mat = Material.matchMaterial(matName);
             if (mat == null || mat.isAir() || !mat.isItem()) {
@@ -238,9 +239,9 @@ final class ItemResolver {
             ItemStack item = new ItemStack(mat, 1);
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
-                String name = c.getString("name");
+                String name = c.isSet("name") ? c.getString("name") : null;
                 if (name != null) meta.setDisplayName(color(name));
-                Object model = c.contains("model") ? c.get("model") : c.get("custom-model-data");
+                Object model = c.isSet("model") ? c.get("model") : c.isSet("custom-model-data") ? c.get("custom-model-data") : null;
                 if (model != null) {
                     try {
                         meta.setCustomModelData(Integer.parseInt(model.toString().trim()));
@@ -248,7 +249,7 @@ final class ItemResolver {
                         warner.warn(where + ": model は数字で書いてください (" + model + ")");
                     }
                 }
-                List<String> lore = c.getStringList("lore");
+                List<String> lore = c.isSet("lore") ? c.getStringList("lore") : List.of();
                 if (!lore.isEmpty()) meta.setLore(lore.stream().map(ItemResolver::color).toList());
                 if (texture != null) {
                     if (meta instanceof SkullMeta skull) {

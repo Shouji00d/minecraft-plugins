@@ -42,7 +42,11 @@ final class KeeperCommand implements CommandExecutor {
         }
         switch (args[0].toLowerCase()) {
             case "reload" -> {
-                plugin.reloadAll();
+                String error = plugin.reloadAll();
+                if (error != null) {
+                    sender.sendMessage("[VillagerKeeper] config.yml の書き方に間違いがあるため、読み込みませんでした(今の設定のままです): " + error);
+                    return true;
+                }
                 sender.sendMessage("[VillagerKeeper] 設定を再読み込みしました。取引は次に村人を右クリックしたときに反映されます"
                         + "(選ばれている取引はそのまま、中身だけ新しい設定になります)。");
             }

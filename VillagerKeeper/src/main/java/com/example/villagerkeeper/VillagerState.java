@@ -61,17 +61,27 @@ final class VillagerState {
         // 経験値 0 の村人は職業ブロックの記憶がないと無職に戻るため、1 にして職業を固定する
         if (keepProfession && hasJob && xp == 0) xp = 1;
 
-        v.setVillagerLevel(Math.max(1, Math.min(5, level)));
-        v.setVillagerExperience(xp);
+        // 取引はレベルより先に入れる(後だと、取引が空の村人としてそのレベルのバニラの取引が作られ、製図家では構造物の検索が走る)
         List<MerchantRecipe> copies = new ArrayList<>();
         for (MerchantRecipe r : recipes) copies.add(copy(r));
         v.setRecipes(copies);
+        v.setVillagerLevel(Math.max(1, Math.min(5, level)));
+        v.setVillagerExperience(xp);
         v.setAge(age);
         if (customName != null) {
             v.setCustomName(customName);
             v.setCustomNameVisible(customNameVisible);
         }
         applyPdcTo(v);
+        if (xp > 0 && experience == 0) {
+            // 本当の経験値(LevelManager)の記録も 1 にそろえる。0 のままだと、取引画面を開いたときに 0 に戻って職業を失う
+            for (Map.Entry<String, String> e : pdc.entrySet()) {
+                NamespacedKey k = NamespacedKey.fromString(e.getKey());
+                if (k != null && k.getKey().equals("villager_xp") && e.getValue().trim().equals("0")) {
+                    v.getPersistentDataContainer().set(k, PersistentDataType.STRING, "1");
+                }
+            }
+        }
     }
 
     /** 本プラグインの記録(取引の選択)だけを書き込む。 */

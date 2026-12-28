@@ -162,6 +162,7 @@ final class TradeManager {
                     LinkedHashMap<String, TradeOffer> offers = new LinkedHashMap<>();
                     Map<String, PickRule> rules = new HashMap<>();
                     Set<String> unavailable = new LinkedHashSet<>();
+                    Set<String> unavailableBrews = new HashSet<>();
                     int index = 0;
                     for (Map<?, ?> raw : rawList) {
                         index++;
@@ -177,6 +178,7 @@ final class TradeManager {
                             int n = 2;
                             while (offers.containsKey(id) || unavailable.contains(id)) id = base + "#" + (n++);
                             unavailable.add(id);
+                            if (raw.get("buy-brew") != null) unavailableBrews.add(id);
                             PickRule rule = PickRule.parse(raw, where, msg -> { });
                             if (rule != null) rules.put(id, rule);
                             continue;
@@ -191,7 +193,7 @@ final class TradeManager {
                         if (rule != null) rules.put(id, rule);
                     }
                     if (!offers.isEmpty() || !unavailable.isEmpty()) {
-                        levels.put(level, new Pool(pick, offers, rules, unavailable));
+                        levels.put(level, new Pool(pick, offers, rules, unavailable, unavailableBrews));
                     }
                 }
                 if (levels.values().stream().allMatch(pool -> pool.offers.isEmpty())) {
@@ -465,7 +467,7 @@ final class TradeManager {
                 if (here == null) here = BiomeTags.of(villager);
                 List<TradeOffer> taken = new ArrayList<>();
                 for (Map.Entry<Integer, List<String>> e : picks.entrySet()) {
-                    if (e.getKey() >= lv) continue;
+                    if (e.getKey() == lv) continue;   // 上のレベルの分も見る(設定の変更で下のレベルを選び足すとき)
                     Pool p = levels.get(e.getKey());
                     if (p == null) continue;
                     for (String id : e.getValue()) {
@@ -575,7 +577,9 @@ final class TradeManager {
         for (int i = 0; i < offers.size(); i++) {
             TradeOffer o = offers.get(i);
             if (o.held) {
-                recipes.add(VillagerState.copy(previous.get(order.get(i))));   // 今作れない取引は、並んでいるものをそのまま残す
+                // 今作れない取引は、並んでいるものをそのまま残す。評判・需要の値引きは止める(個数から引かれて安くなりすぎるため)
+                MerchantRecipe shown = previous.get(order.get(i));
+                recipes.add(rebuild(shown, o.buy, o.sell));
                 continue;
             }
             MerchantRecipe r = o.isSellBrew()
@@ -1008,6 +1012,11 @@ final class TradeManager {
         for (int i = 0; i < offers.size(); i++) {
             TradeOffer o = offers.get(i);
             MerchantRecipe cur = current.get(i);
+            if (o.held) {
+                any = true;
+                villager.setRecipe(i, rebuild(cur, o.buy, o.sell));   // 村の英雄の値引きも止める
+                continue;
+            }
             if (o.isSellBrew()) {
                 any = true;
                 Integer q = i < qualities.size() ? qualities.get(i) : null;
@@ -1034,9 +1043,13 @@ final class TradeManager {
             any = true;
             List<ItemStack> extra = o.priceValue > 0 ? o.extraBuy : goodsOf(o);
             int value = Pricing.adjustPrice(base, cur.getDemand(), o.priceMultiplier, reputation, hero);
-            // ちょうど分けられない金額は、分けられる一番近い金額まで上げる。それも無理なら設定の値段のまま
-            // (バニラの値動きに任せると、通貨の個数から引かれて値引きが大きくなりすぎる)
-            List<ItemStack> coins = currency.splitPriceNear(value, 2 - extra.size());
+            // ちょうど分けられない金額は、分けられる一番近い金額まで上げる。値上がりで取引欄に収まらなければ、収まる一番高い金額
+            // (バニラの値動きに任せると、通貨の個数から引かれて値引きが大きくなりすぎる)。値動きが無ければ設定に書いた通貨のまま
+            List<ItemStack> coins = null;
+            if (value != base) {
+                coins = currency.splitPriceNear(value, 2 - extra.size());
+                if (coins == null) coins = currency.splitPriceBelow(value, 2 - extra.size(), base);
+            }
             List<ItemStack> ing = new ArrayList<>();
             if (coins == null) {
                 for (ItemStack b : o.buy) ing.add(b.clone());
@@ -1166,23 +1179,29 @@ final class TradeManager {
 
         /** 設定にはあるが、MythicMobs・Brewery のアイテムを今は作れない取引の ID。新しくは選ばず、選んである村人からは消さない */
         final Set<String> unavailable;
+        /** そのうち buy-brew のもの(お酒を確かめられないので、並べたまま取引は止める) */
+        final Set<String> unavailableBrews;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules) {
-            this(pick, offers, rules, Set.of());
+            this(pick, offers, rules, Set.of(), Set.of());
         }
 
-        Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules, Set<String> unavailable) {
+        Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules, Set<String> unavailable,
+             Set<String> unavailableBrews) {
             this.pick = pick;
             this.offers = offers;
             this.rules = rules;
             this.unavailable = unavailable;
+            this.unavailableBrews = unavailableBrews;
         }
 
         /** 取引の設定。今は作れない取引なら、村人に並んでいる取引(shown)をそのまま使う仮の設定。どちらも無ければ null */
         TradeOffer offerOrHeld(String id, MerchantRecipe shown) {
             TradeOffer o = offers.get(id);
             if (o != null || shown == null || !unavailable.contains(id)) return o;
-            return TradeOffer.held(id, shown);
+            TradeOffer t = TradeOffer.held(id, shown);
+            t.heldBrew = unavailableBrews.contains(id);
+            return t;
         }
 
         // 選び方(rules)はハッシュに入れない: group や weight を変えても、選ばれている取引を作り直さない
@@ -1317,6 +1336,8 @@ final class TradeManager {
 
         /** 今はアイテムを作れないため、村人に並んでいる取引をそのまま残しているもの(held() で作る) */
         boolean held;
+        /** held のうち、お酒の買い取り(buy-brew)だったもの */
+        boolean heldBrew;
 
         static TradeOffer held(String id, MerchantRecipe shown) {
             List<ItemStack> buy = new ArrayList<>();

@@ -143,14 +143,7 @@ final class BackupManager implements Listener {
 
     /** バックアップを 1 世代作る。作ったファイル(対象が 0 体でも作る)を返す。失敗したら null。 */
     File create(String reason) {
-        // 読み込まれている村人は、今の状態・位置に更新してから保存する
-        for (World w : plugin.getServer().getWorlds()) {
-            for (Villager v : w.getEntitiesByClass(Villager.class)) {
-                if (v.isValid() && plugin.store().isRegistered(v.getUniqueId()) && !plugin.npcs().isExternalNpc(v)) {
-                    plugin.saveState(v);
-                }
-            }
-        }
+        plugin.saveLoadedVillagers();
         VillagerStore store = plugin.store();
         List<Entry> list = new ArrayList<>();
         for (Map.Entry<UUID, VillagerState> e : store.registeredView().entrySet()) {
@@ -321,9 +314,11 @@ final class BackupManager implements Listener {
      */
     Villager restore(Entry e, Location target, boolean force, String[] error) {
         Status st = status(e);
-        if (!st.restorable && !(force && st == Status.UNLOADED)) {
+        // ゾンビ化中でも、そのゾンビ村人が見当たらない(消えた・読み込まれていない)なら force で戻せる
+        boolean unseenZombie = st == Status.ZOMBIE && plugin.getServer().getEntity(plugin.store().resolve(e.uuid)) == null;
+        if (!st.restorable && !(force && (st == Status.UNLOADED || unseenZombie))) {
             error[0] = "この村人は今「" + st.label + "」なので戻せません"
-                    + (st == Status.UNLOADED ? "(近くに行って確かめるか、force を付けると戻せます。二重にならないよう注意)" : "");
+                    + (st == Status.UNLOADED || unseenZombie ? "(近くに行って確かめるか、force を付けると戻せます。二重にならないよう注意)" : "");
             return null;
         }
         Location loc = target;
@@ -358,6 +353,7 @@ final class BackupManager implements Listener {
         }
         VillagerStore store = plugin.store();
         UUID old = store.resolve(e.uuid);
+        store.takeZombie(old);
         store.remove(old);   // 「見当たらない」の古い登録は、戻した村人に置き換える
         plugin.saveState(v);
         store.link(old, v.getUniqueId());

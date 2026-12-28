@@ -39,7 +39,7 @@ final class TradeSession {
     static boolean hasBrewOffers(List<TradeManager.TradeOffer> offers) {
         if (offers == null) return false;
         for (TradeManager.TradeOffer o : offers) {
-            if (o.isBuyBrew()) return true;
+            if (o.isBuyBrew() || o.heldBrew) return true;
         }
         return false;
     }
