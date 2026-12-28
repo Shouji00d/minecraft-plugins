@@ -15,7 +15,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -52,6 +54,9 @@ final class TradeManager {
     /** 値段のばらつき(price-variance)の取引ごとの乱数 "1:id=4821"(選ばれたときに決め、引き直すまで変えない) */
     final NamespacedKey keyVariance;
 
+    /** 探検家の地図を探して見つからなかった取引 "2:id=<設定のハッシュ>"(引き直すか設定を変えるまで、もう探さない) */
+    final NamespacedKey keyMapMisses;
+
     private boolean enabled;
     private int defaultPick;
     /** すでに持っている系統(group)の候補が選ばれやすくなる倍率 */
@@ -84,11 +89,13 @@ final class TradeManager {
         this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
         this.keyLevelers = new NamespacedKey(plugin, "level_players");
         this.keyVariance = new NamespacedKey(plugin, "trade_variance");
+        this.keyMapMisses = new NamespacedKey(plugin, "trade_map_misses");
         this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
-        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyLevelers, keyVariance);
+        return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyLevelers, keyVariance,
+                keyMapMisses);
     }
 
     // ------------------------------------------------------------------ config
@@ -107,6 +114,7 @@ final class TradeManager {
             priceVariance = Math.max(0, Math.min(0.9, priceVariance));
         }
 
+        plugin.brews().retryIfMissing();
         ItemResolver resolver = new ItemResolver(this::warn, plugin.brews());
         resolver.loadCustomItems(plugin.getConfig().getConfigurationSection("custom-items"));
         if (resolver.customItemCount() > 0) {
@@ -117,6 +125,8 @@ final class TradeManager {
         plugin.getLogger().info("連携しているプラグイン: " + ItemResolver.describeIntegrations());
         currency = Currency.load(plugin.getConfig().getConfigurationSection("currency"), resolver, this::warn);
         plugin.getLogger().info("通貨: " + currency.describe());
+        // 通貨アイテムを作れなかったときは、price・reward を通貨に分けられない取引も「一時的に作れない」とみなす
+        boolean currencyIncomplete = resolver.externalFailures() > 0;
 
         ConfigurationSection root = plugin.getConfig().getConfigurationSection("trades.professions");
         if (root != null) {
@@ -151,24 +161,40 @@ final class TradeManager {
 
                     LinkedHashMap<String, TradeOffer> offers = new LinkedHashMap<>();
                     Map<String, PickRule> rules = new HashMap<>();
+                    Set<String> unavailable = new LinkedHashSet<>();
                     int index = 0;
                     for (Map<?, ?> raw : rawList) {
                         index++;
                         String where = profKey + "." + level + "[" + index + "]";
+                        int failuresBefore = resolver.externalFailures();
                         TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
-                        if (offer == null) continue;
+                        if (offer == null) {
+                            if (!currencyIncomplete && resolver.externalFailures() == failuresBefore) continue;   // 書き間違い
+                            // MythicMobs・Brewery のアイテムを今は作れない取引: 選んでいる村人から取り上げないよう、ID を覚えておく
+                            String base = TradeOffer.idOf(raw);
+                            if (base == null) continue;
+                            String id = base;
+                            int n = 2;
+                            while (offers.containsKey(id) || unavailable.contains(id)) id = base + "#" + (n++);
+                            unavailable.add(id);
+                            PickRule rule = PickRule.parse(raw, where, msg -> { });
+                            if (rule != null) rules.put(id, rule);
+                            continue;
+                        }
                         markSoldEgg(offer);
                         offer.allowDuplicate = flag(raw.get("allow-duplicate"));
                         String id = offer.id;
                         int n = 2;
-                        while (offers.containsKey(id)) id = offer.id + "#" + (n++);
+                        while (offers.containsKey(id) || unavailable.contains(id)) id = offer.id + "#" + (n++);
                         offers.put(id, offer.withId(id));
                         PickRule rule = PickRule.parse(raw, where, this::warn);
                         if (rule != null) rules.put(id, rule);
                     }
-                    if (!offers.isEmpty()) levels.put(level, new Pool(pick, offers, rules));
+                    if (!offers.isEmpty() || !unavailable.isEmpty()) {
+                        levels.put(level, new Pool(pick, offers, rules, unavailable));
+                    }
                 }
-                if (levels.isEmpty()) {
+                if (levels.values().stream().allMatch(pool -> pool.offers.isEmpty())) {
                     warn(profKey + ": 有効な取引が 1 つもないため、この職業はバニラのままにします");
                     continue;
                 }
@@ -197,6 +223,8 @@ final class TradeManager {
      * buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は村人専用なので使えない。
      */
     private Pool loadWandering(ItemResolver resolver, int brewQuality) {
+        // config.yml から項目を消したとき、jar に同梱の既定値(候補一式)が使われないように、書いてあるかを先に確かめる
+        if (!plugin.getConfig().isSet("trades.wandering-trader.trades")) return null;
         ConfigurationSection sec = plugin.getConfig().getConfigurationSection("trades.wandering-trader");
         if (sec == null || !sec.getBoolean("enabled", true)) return null;
         int pick = Math.max(1, sec.getInt("pick", defaultPick));
@@ -353,6 +381,8 @@ final class TradeManager {
         pdc.remove(keyRendered);
         pdc.remove(keyQuality);
         pdc.remove(keyMaps);
+        pdc.remove(keyMapMisses);
+        pdc.remove(keyVariance);
         pdc.remove(keyVillagerXp);
         pdc.remove(keyLevelers);
     }
@@ -390,6 +420,17 @@ final class TradeManager {
         String storedMaps = pdc.get(keyMaps, PersistentDataType.STRING);
         Map<String, ItemStack> maps = fresh ? new LinkedHashMap<>() : ExplorerMaps.decode(storedMaps);
         boolean mapsChanged = false;
+        String storedMisses = pdc.get(keyMapMisses, PersistentDataType.STRING);
+        Map<String, Integer> misses = fresh ? new HashMap<>() : decodeQualities(storedMisses);
+
+        // getRecipes() はバニラの取引生成を起こすことがある(applying 中なので取り消される)
+        List<MerchantRecipe> current = villager.getRecipes();
+        // 前回並べた取引(ID → 今の取引)。同じ取引は使用回数・需要・特別価格を引き継ぐ
+        Map<String, MerchantRecipe> previous = new HashMap<>();
+        if (!fresh) {
+            List<String> oldIds = renderedEntries(storedRendered);
+            for (int i = 0; i < oldIds.size() && i < current.size(); i++) previous.put(oldIds.get(i), current.get(i));
+        }
 
         // 1) 現在のレベルまで、候補の選択をそろえる
         Set<String> here = null;   // 村人のバイオームの印(biome を書いた候補の判定用。必要になったら調べる)
@@ -400,8 +441,17 @@ final class TradeManager {
                 continue;
             }
             List<String> chosen = new ArrayList<>(picks.getOrDefault(lv, List.of()));
-            chosen.removeIf(id -> !pool.offers.containsKey(id));          // 設定から消えた候補
-            int target = Math.min(pool.pick, pool.offers.size());
+            // 設定から消えた候補。MythicMobs・Brewery のアイテムを今作れないだけの候補は、選んだまま残す
+            chosen.removeIf(id -> !pool.offers.containsKey(id) && !pool.unavailable.contains(id));
+            // 地図がまだ無い探検家の地図(設定を変えて地図になった取引など)は今作る。見つからなければ外す
+            for (Iterator<String> it = chosen.iterator(); it.hasNext(); ) {
+                String id = it.next();
+                TradeOffer o = pool.offers.get(id);
+                if (o == null || o.explorerMap == null || maps.containsKey(lv + ":" + id)) continue;
+                if (findMap(villager, o, lv + ":" + id, maps, misses)) mapsChanged = true;
+                else it.remove();
+            }
+            int target = Math.min(pool.pick, pool.offers.size() + pool.unavailable.size());
             if (chosen.size() > target) chosen = new ArrayList<>(chosen.subList(0, target));
             List<String> remaining = new ArrayList<>(pool.offers.keySet());
             remaining.removeAll(chosen);
@@ -419,11 +469,14 @@ final class TradeManager {
                     Pool p = levels.get(e.getKey());
                     if (p == null) continue;
                     for (String id : e.getValue()) {
-                        TradeOffer t = p.offers.get(id);
+                        TradeOffer t = p.offerOrHeld(id, previous.get(e.getKey() + ":" + id));
                         if (t != null) taken.add(t);
                     }
                 }
-                for (String id : chosen) taken.add(pool.offers.get(id));
+                for (String id : chosen) {
+                    TradeOffer t = pool.offerOrHeld(id, previous.get(lv + ":" + id));
+                    if (t != null) taken.add(t);
+                }
                 while (chosen.size() < target) {
                     String next = pickWeighted(pool, remaining, held, slots, here, taken);
                     if (next == null) break;
@@ -431,9 +484,7 @@ final class TradeManager {
                     TradeOffer cand = pool.offers.get(next);
                     if (cand.explorerMap != null && !maps.containsKey(lv + ":" + next)) {
                         // 探検家の地図: 近くに未探索の構造物が無ければ、この取引は選ばない(バニラと同じ)
-                        ItemStack map = ExplorerMaps.create(villager, cand.explorerMap);
-                        if (map == null) continue;
-                        maps.put(lv + ":" + next, map);
+                        if (!findMap(villager, cand, lv + ":" + next, maps, misses)) continue;
                         mapsChanged = true;
                     }
                     chosen.add(next);
@@ -451,28 +502,31 @@ final class TradeManager {
         // 2) 取引の並び(レベル順・選んだ順)
         List<String> order = new ArrayList<>();
         List<TradeOffer> offers = new ArrayList<>();
+        Set<String> held = new LinkedHashSet<>();   // 選んであるが、アイテムを今作れない取引(記録を消さずに残す)
         for (Map.Entry<Integer, List<String>> e : picks.entrySet()) {
             if (e.getKey() > level) continue;
             Pool pool = levels.get(e.getKey());
             if (pool == null) continue;
             for (String id : e.getValue()) {
-                TradeOffer o = pool.offers.get(id);
+                String key = e.getKey() + ":" + id;
+                if (pool.unavailable.contains(id)) held.add(key);
+                TradeOffer o = pool.offerOrHeld(id, previous.get(key));
                 if (o != null) {
-                    order.add(e.getKey() + ":" + id);
+                    order.add(key);
                     offers.add(o);
                 }
             }
         }
         String wanted = hash + "|" + String.join(",", order);
-        if (maps.keySet().retainAll(order)) mapsChanged = true;
-        for (int i = 0; i < offers.size(); i++) {
-            // 設定を変えて探検家の地図になった取引など、地図がまだ無いものは今作る
-            if (offers.get(i).explorerMap == null || maps.containsKey(order.get(i))) continue;
-            ItemStack map = ExplorerMaps.create(villager, offers.get(i).explorerMap);
-            if (map != null) {
-                maps.put(order.get(i), map);
-                mapsChanged = true;
-            }
+        Set<String> keepMaps = new HashSet<>(order);
+        keepMaps.addAll(held);
+        if (maps.keySet().retainAll(keepMaps)) mapsChanged = true;
+        // 地図が見つからなかった記録は、取引が変わらないとき(下の return false)も残す
+        String missesText = encodeQualities(new TreeMap<>(misses));
+        if (misses.isEmpty()) {
+            if (storedMisses != null) pdc.remove(keyMapMisses);
+        } else if (!missesText.equals(storedMisses)) {
+            pdc.set(keyMapMisses, PersistentDataType.STRING, missesText);
         }
 
         // sell-brew のお酒の品質: 選ばれたときに決めて、そのまま持ち続ける(設定の範囲から外れたら決め直す)
@@ -494,6 +548,7 @@ final class TradeManager {
             }
             qualities.put(order.get(i), q);
         }
+        for (String key : held) if (oldQ.containsKey(key)) qualities.put(key, oldQ.get(key));
         String qualityText = encodeQualities(qualities);
         boolean qualityChanged = !qualityText.equals(storedQuality == null ? "" : storedQuality);
 
@@ -507,27 +562,22 @@ final class TradeManager {
             if (r == null || r < 0 || r > PriceVariance.ROLL_MAX) r = ThreadLocalRandom.current().nextInt(PriceVariance.ROLL_MAX + 1);
             rolls.put(order.get(i), r);
         }
+        for (String key : held) if (oldV.containsKey(key)) rolls.put(key, oldV.get(key));
         String varianceText = encodeQualities(rolls);
         if (!varianceText.equals(storedVariance == null ? "" : storedVariance)) qualityChanged = true;
 
-        // getRecipes() はバニラの取引生成を起こすことがある(applying 中なので取り消される)
-        List<MerchantRecipe> current = villager.getRecipes();
         if (!fresh && wanted.equals(storedRendered) && current.size() == offers.size() && !qualityChanged && !mapsChanged) {
             return false;
         }
 
-        // 3) 前回と同じ取引は、使用回数・需要・特別価格を引き継ぐ
-        Map<String, MerchantRecipe> previous = new HashMap<>();
-        if (!fresh && storedRendered != null) {
-            int bar = storedRendered.indexOf('|');
-            String list = bar >= 0 ? storedRendered.substring(bar + 1) : "";
-            String[] oldIds = list.isEmpty() ? new String[0] : list.split(",");
-            for (int i = 0; i < oldIds.length && i < current.size(); i++) previous.put(oldIds[i], current.get(i));
-        }
-
+        // 3) 取引を作る。前回と同じ取引は、使用回数・需要・特別価格を引き継ぐ
         List<MerchantRecipe> recipes = new ArrayList<>();
         for (int i = 0; i < offers.size(); i++) {
             TradeOffer o = offers.get(i);
+            if (o.held) {
+                recipes.add(VillagerState.copy(previous.get(order.get(i))));   // 今作れない取引は、並んでいるものをそのまま残す
+                continue;
+            }
             MerchantRecipe r = o.isSellBrew()
                     ? sellBrewRecipe(o, qualities.get(order.get(i)), createBrew(o, qualities.get(order.get(i))))
                     : withMap(rolled(varied(o, rolls.get(order.get(i))), qualities.get(order.get(i))), maps.get(order.get(i))).toRecipe();
@@ -558,6 +608,26 @@ final class TradeManager {
         } else {
             pdc.set(keyVariance, PersistentDataType.STRING, varianceText);
         }
+        return true;
+    }
+
+    /**
+     * 探検家の地図を作って maps に入れる。見つからなければ misses に記録して false。
+     * 構造物の検索は重い(サーバーが止まって見えることがある)ので、一度見つからなかった取引は、
+     * 引き直すか地図の設定を変えるまで探し直さない(バニラも 1 回しか探さない)。
+     */
+    private static boolean findMap(Villager villager, TradeOffer o, String key, Map<String, ItemStack> maps,
+                                   Map<String, Integer> misses) {
+        int spec = o.explorerMap.toString().hashCode();
+        Integer missed = misses.get(key);
+        if (missed != null && missed == spec) return false;
+        ItemStack map = ExplorerMaps.create(villager, o.explorerMap);
+        if (map == null) {
+            misses.put(key, spec);
+            return false;
+        }
+        misses.remove(key);
+        maps.put(key, map);
         return true;
     }
 
@@ -880,12 +950,14 @@ final class TradeManager {
         Map<String, Integer> seeds = null;
         Map<String, Integer> rolls = null;
         Map<String, ItemStack> mapItems = null;
+        List<MerchantRecipe> current = villager.getRecipes();
         for (String entry : list.split(",")) {
             int colon = entry.indexOf(':');
             if (colon <= 0) return null;
             try {
                 Pool pool = levels.get(Integer.parseInt(entry.substring(0, colon)));
-                TradeOffer o = pool == null ? null : pool.offers.get(entry.substring(colon + 1));
+                MerchantRecipe shown = out.size() < current.size() ? current.get(out.size()) : null;
+                TradeOffer o = pool == null ? null : pool.offerOrHeld(entry.substring(colon + 1), shown);
                 if (o == null) return null;
                 if (o.varyMode != 0) {
                     if (rolls == null) {
@@ -916,6 +988,7 @@ final class TradeManager {
     /**
      * 取引画面を開いたプレイヤー向けに、通貨の取引を作り直す。
      *   price の取引:     バニラの値動き(需要・評判・村の英雄)を金額で計算して通貨アイテムに分け直す
+     *   buy にエメラルドブロックなどの通貨を直接書いた取引も同じ(個数から引くと、値引きが価値の分だけ何倍にもなるため)
      *   buy-brew の取引:  基準の品質のお酒の買い取り額(評判・村の英雄のボーナス込み)を表示する
      *   sell-brew の取引: その村人のお酒の品質の値段に、需要・評判・村の英雄を掛ける(標準の値段の下限あり)
      * どちらもバニラ自身の値動きは止める(価格係数 0・特別価格 0)。
@@ -956,17 +1029,47 @@ final class TradeManager {
                 any = true;
                 continue;
             }
-            if (o.priceValue <= 0) continue;
+            int base = o.priceValue > 0 ? o.priceValue : directPrice(o);
+            if (base <= 0) continue;
             any = true;
-            int value = Pricing.adjustPrice(o.priceValue, cur.getDemand(), o.priceMultiplier, reputation, hero);
-            List<ItemStack> coins = currency.splitPrice(value, 2 - o.extraBuy.size());
-            if (coins == null) continue;   // 分けられない金額なら、バニラの値動きのまま
+            List<ItemStack> extra = o.priceValue > 0 ? o.extraBuy : goodsOf(o);
+            int value = Pricing.adjustPrice(base, cur.getDemand(), o.priceMultiplier, reputation, hero);
+            // ちょうど分けられない金額は、分けられる一番近い金額まで上げる。それも無理なら設定の値段のまま
+            // (バニラの値動きに任せると、通貨の個数から引かれて値引きが大きくなりすぎる)
+            List<ItemStack> coins = currency.splitPriceNear(value, 2 - extra.size());
             List<ItemStack> ing = new ArrayList<>();
-            for (ItemStack c : coins) ing.add(c.clone());
-            for (ItemStack e : o.extraBuy) ing.add(e.clone());
+            if (coins == null) {
+                for (ItemStack b : o.buy) ing.add(b.clone());
+            } else {
+                for (ItemStack c : coins) ing.add(c.clone());
+                for (ItemStack e : extra) ing.add(e.clone());
+            }
             villager.setRecipe(i, rebuild(cur, ing, o.sell.clone()));
         }
         return any ? new TradeSession(villager, player, inventory, offers) : null;
+    }
+
+    /**
+     * buy に通貨アイテムを直接書いて品物を売る取引で、払う金額(エメラルド換算)。
+     * エメラルドだけの取引は、個数 = 金額でバニラの値動きと同じになるので対象にしない(0 を返す)。
+     */
+    private int directPrice(TradeOffer o) {
+        if (o.held || o.priceValue > 0 || side(o) != 1) return 0;
+        int total = 0;
+        boolean onlyEmerald = true;
+        for (ItemStack b : o.buy) {
+            int unit = currency.unitValue(b);
+            total += unit * b.getAmount();
+            if (unit > 1) onlyEmerald = false;
+        }
+        return onlyEmerald ? 0 : total;
+    }
+
+    /** buy のうち、通貨でないアイテム */
+    private List<ItemStack> goodsOf(TradeOffer o) {
+        List<ItemStack> out = new ArrayList<>();
+        for (ItemStack b : o.buy) if (currency.unitValue(b) == 0) out.add(b);
+        return out;
     }
 
     /**
@@ -992,7 +1095,7 @@ final class TradeManager {
         List<Integer> qualities = qualitiesInOrder(villager);
         for (int i = 0; i < offers.size(); i++) {
             TradeOffer o = offers.get(i);
-            if (o.priceValue <= 0 && !o.isBuyBrew()) continue;
+            if (o.held) continue;
             MerchantRecipe cur = current.get(i);
             Integer q = o.isSellBrew() && i < qualities.size() ? qualities.get(i) : null;
             MerchantRecipe r = q != null ? sellBrewRecipe(o, q, cur.getResult().clone()) : o.toRecipe();
@@ -1061,20 +1164,31 @@ final class TradeManager {
         /** 取引 ID → 選び方(group・weight・follow-only・always・slot)。書いていない取引は入らない */
         final Map<String, PickRule> rules;
 
-        Pool(int pick, LinkedHashMap<String, TradeOffer> offers) {
-            this(pick, offers, Map.of());
-        }
+        /** 設定にはあるが、MythicMobs・Brewery のアイテムを今は作れない取引の ID。新しくは選ばず、選んである村人からは消さない */
+        final Set<String> unavailable;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules) {
+            this(pick, offers, rules, Set.of());
+        }
+
+        Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules, Set<String> unavailable) {
             this.pick = pick;
             this.offers = offers;
             this.rules = rules;
+            this.unavailable = unavailable;
+        }
+
+        /** 取引の設定。今は作れない取引なら、村人に並んでいる取引(shown)をそのまま使う仮の設定。どちらも無ければ null */
+        TradeOffer offerOrHeld(String id, MerchantRecipe shown) {
+            TradeOffer o = offers.get(id);
+            if (o != null || shown == null || !unavailable.contains(id)) return o;
+            return TradeOffer.held(id, shown);
         }
 
         // 選び方(rules)はハッシュに入れない: group や weight を変えても、選ばれている取引を作り直さない
         @Override
         public String toString() {
-            return "pick=" + pick + offers;
+            return "pick=" + pick + offers + (unavailable.isEmpty() ? "" : "/unavailable=" + unavailable);
         }
     }
 
@@ -1200,6 +1314,65 @@ final class TradeManager {
         int varyMode;
         double varyMin = 1;
         double varyMax = 1;
+
+        /** 今はアイテムを作れないため、村人に並んでいる取引をそのまま残しているもの(held() で作る) */
+        boolean held;
+
+        static TradeOffer held(String id, MerchantRecipe shown) {
+            List<ItemStack> buy = new ArrayList<>();
+            for (ItemStack in : shown.getIngredients()) if (in != null && !in.getType().isAir()) buy.add(in.clone());
+            TradeOffer t = new TradeOffer(id, buy, shown.getResult().clone(), shown.getMaxUses(), shown.getVillagerExperience(),
+                    shown.getPriceMultiplier(), shown.hasExperienceReward(), 0, List.of(), null, null, 0, null, 0, 0);
+            t.held = true;
+            return t;
+        }
+
+        /**
+         * 取引 ID。id の指定がなければ「払う品 > もらう品」(個数・金額・品質を含まない)。個数を変えても同じ取引として扱われる。
+         * アイテムを作れないときにも同じ ID になるよう、設定の文字だけから決める。決められなければ null。
+         */
+        static String idOf(Map<?, ?> raw) {
+            Object idRaw = raw.get("id");
+            String id;
+            if (idRaw != null && !String.valueOf(idRaw).isBlank()) {
+                id = String.valueOf(idRaw).trim();
+            } else if (raw.get("buy-brew") != null) {
+                id = "buybrew_" + brewName(raw.get("buy-brew")) + ">reward";
+            } else {
+                List<String> keys = new ArrayList<>();
+                if (raw.get("price") != null) keys.add("price");
+                Object buyRaw = raw.get("buy");
+                List<?> buyList = buyRaw instanceof List<?> l ? l : buyRaw != null ? List.of(buyRaw) : List.of();
+                for (Object o : buyList) {
+                    String key = ItemResolver.keyOf(String.valueOf(o));
+                    if (key == null) return null;
+                    keys.add(key);
+                }
+                String sellKey;
+                if (raw.get("sell-brew") != null) {
+                    sellKey = "sellbrew_" + brewName(raw.get("sell-brew"));
+                } else if (raw.get("reward") != null) {
+                    sellKey = "reward";
+                } else if (raw.get("sell") != null) {
+                    sellKey = ItemResolver.keyOf(String.valueOf(raw.get("sell")));
+                    if (sellKey == null) return null;
+                    if (raw.get("enchant") != null) {
+                        sellKey += "_" + String.valueOf(raw.get("enchant")).replaceAll("[^A-Za-z0-9]+", "_");
+                    }
+                } else if (raw.get("explorer-map") != null) {
+                    sellKey = "map_" + String.valueOf(raw.get("explorer-map")).trim().toLowerCase(Locale.ROOT);
+                } else {
+                    return null;
+                }
+                id = String.join("+", keys) + ">" + sellKey;
+            }
+            return id.toLowerCase(Locale.ROOT).replaceAll("[,;=|:\\s]", "_");
+        }
+
+        private static String brewName(Object raw) {
+            String name = String.valueOf(raw).trim();
+            return name.toLowerCase(Locale.ROOT).startsWith("brew:") ? name.substring(5).trim() : name;
+        }
 
         private TradeOffer copyExtras(TradeOffer t) {
             t.randomEnchant = randomEnchant;
@@ -1418,15 +1591,7 @@ final class TradeManager {
             float mult = (float) doubleOf(raw.get("price-multiplier"), 0.05);
             boolean playerXp = !(raw.get("give-player-xp") instanceof Boolean b) || b;
 
-            // 取引 ID: 指定がなければ「払う品 > もらう品」(個数・金額を含まない)。個数を変えても同じ取引として扱われる
-            String id;
-            Object idRaw = raw.get("id");
-            if (idRaw != null && !String.valueOf(idRaw).isBlank()) {
-                id = String.valueOf(idRaw).trim();
-            } else {
-                id = String.join("+", buyKeys) + ">" + sellKey;
-            }
-            id = id.toLowerCase(Locale.ROOT).replaceAll("[,;=|:\\s]", "_");
+            String id = idOf(raw);
 
             TradeOffer offer = new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
                     priceValue, extraBuy, null, null, 0, null, 0, 0);
@@ -1487,14 +1652,7 @@ final class TradeManager {
             float mult = (float) doubleOf(raw.get("price-multiplier"), 0.05);
             boolean playerXp = !(raw.get("give-player-xp") instanceof Boolean b) || b;
 
-            String id;
-            Object idRaw = raw.get("id");
-            if (idRaw != null && !String.valueOf(idRaw).isBlank()) {
-                id = String.valueOf(idRaw).trim();
-            } else {
-                id = "buybrew_" + name + ">reward";
-            }
-            id = id.toLowerCase(Locale.ROOT).replaceAll("[,;=|:\\s]", "_");
+            String id = idOf(raw);
 
             return new TradeOffer(id, List.of(t.ingredient()), result, Math.max(1, maxUses), Math.max(0, xp),
                     Math.max(0f, mult), playerXp, 0, List.of(), name, t.canonical(), reward, null, 0, 0);
@@ -1570,14 +1728,7 @@ final class TradeManager {
             float mult = (float) doubleOf(raw.get("price-multiplier"), 0.05);
             boolean playerXp = !(raw.get("give-player-xp") instanceof Boolean b) || b;
 
-            String id;
-            Object idRaw = raw.get("id");
-            if (idRaw != null && !String.valueOf(idRaw).isBlank()) {
-                id = String.valueOf(idRaw).trim();
-            } else {
-                id = String.join("+", buyKeys) + ">sellbrew_" + name;
-            }
-            id = id.toLowerCase(Locale.ROOT).replaceAll("[,;=|:\\s]", "_");
+            String id = idOf(raw);
 
             return new TradeOffer(id, buy, template.item(), Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult),
                     playerXp, price, List.copyOf(extra), null, null, 0, name, range[0], range[1]);

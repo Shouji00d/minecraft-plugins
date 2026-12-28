@@ -101,18 +101,9 @@ final class ItemResolver {
     // ------------------------------------------------------------------ vanilla / MythicMobs
 
     private Resolved resolvePlain(String s, String text, String where) {
-        int amount = 1;
-        int colon = s.lastIndexOf(':');
-        if (colon > 0) {
-            String head = s.substring(0, colon).trim();
-            String tail = s.substring(colon + 1).trim();
-            boolean headIsPrefixOnly = head.equalsIgnoreCase("mm") || head.equalsIgnoreCase("mythic")
-                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom");
-            if (tail.matches("\\d+") && !headIsPrefixOnly) {
-                amount = Integer.parseInt(tail);
-                s = head;
-            }
-        }
+        String[] split = splitAmount(s);
+        s = split[0];
+        int amount = split[1] == null ? 1 : Integer.parseInt(split[1]);
         if (amount < 1 || amount > 64) {
             warner.warn(where + ": 個数は 1〜64 にしてください (" + text + ")");
             return null;
@@ -147,6 +138,31 @@ final class ItemResolver {
             return null;
         }
         return new Resolved(new ItemStack(mat, amount), mat.name());
+    }
+
+    /** 取引 ID に使うキー(resolve が返す key と同じ)を、アイテムを作らずに文字だけから決める。読めなければ null */
+    static String keyOf(String text) {
+        String s = text.trim();
+        if (s.toLowerCase(Locale.ROOT).startsWith("brew:")) return "brew_" + s.substring(5).split(":")[0].trim();
+        s = splitAmount(s)[0];
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("custom:")) return "custom_" + s.substring(7).trim();
+        if (lower.startsWith("mm:") || lower.startsWith("mythic:")) return "mm_" + s.substring(s.indexOf(':') + 1).trim();
+        Material mat = Material.matchMaterial(s);
+        return mat == null ? null : mat.name();
+    }
+
+    /** "アイテム名:個数" → {アイテム名, 個数}。個数が無ければ {アイテム名, null} */
+    private static String[] splitAmount(String s) {
+        int colon = s.lastIndexOf(':');
+        if (colon > 0) {
+            String head = s.substring(0, colon).trim();
+            String tail = s.substring(colon + 1).trim();
+            boolean headIsPrefixOnly = head.equalsIgnoreCase("mm") || head.equalsIgnoreCase("mythic")
+                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom");
+            if (tail.matches("\\d+") && !headIsPrefixOnly) return new String[]{head, tail};
+        }
+        return new String[]{s, null};
     }
 
     private ItemStack mythicItem(String name, String where) {

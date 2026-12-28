@@ -49,6 +49,11 @@ final class BrewSupport {
         return pluginName;
     }
 
+    /** まだ見つかっていなければ、次に使うときに探し直す(Brewery 系が後から有効になった場合。設定の読み込みのたびに呼ぶ) */
+    void retryIfMissing() {
+        if (kind == Kind.NONE) hooked = false;
+    }
+
     private void hook(TradeManager.Warner w) {
         if (hooked) return;
         hooked = true;

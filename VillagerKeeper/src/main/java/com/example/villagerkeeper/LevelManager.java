@@ -67,8 +67,17 @@ final class LevelManager implements Listener {
 
     private final GossipSettings gossip;
     private final GossipSpreader spreader;
-    /** レベルアップ待ちの村人 → 残り tick */
-    private final Map<UUID, Integer> levelUps = new HashMap<>();
+    /** レベルアップ待ちの村人 → 残り tick と、レベルを上げたプレイヤー */
+    private final Map<UUID, LevelUp> levelUps = new HashMap<>();
+
+    private static final class LevelUp {
+        final UUID player;
+        int ticks = LEVEL_UP_DELAY;
+
+        LevelUp(UUID player) {
+            this.player = player;
+        }
+    }
 
     LevelManager(VillagerKeeperPlugin plugin, GossipSettings gossip, GossipSpreader spreader) {
         this.plugin = plugin;
@@ -178,7 +187,10 @@ final class LevelManager implements Listener {
     /** このプレイヤーが、この村人のレベルをもう上げられないか */
     boolean reachedLimit(Villager v, Player p) {
         if (perPlayer <= 0 || p.hasPermission(BYPASS_PERMISSION)) return false;
-        return levelsBy(v, p.getUniqueId()) >= perPlayer;
+        // レベルアップ待ち(取引画面を閉じてから 2 秒)の分も数える
+        LevelUp waiting = levelUps.get(v.getUniqueId());
+        int coming = waiting != null && waiting.player.equals(p.getUniqueId()) ? 1 : 0;
+        return levelsBy(v, p.getUniqueId()) + coming >= perPlayer;
     }
 
     int perPlayerLimit() {
@@ -236,8 +248,6 @@ final class LevelManager implements Listener {
         MerchantRecipe trade = event.getTrade();
         int recipeXp = trade.getVillagerExperience();
         boolean rewardOrb = trade.hasExperienceReward();
-        // 1 人あたりの上限に届いているプレイヤーの取引では、村人に経験値が入らず、レベルも上がらない
-        boolean capped = reachedLimit(villager, player);
         int score = Rep.score(villager, pid);   // 取引の評判を足す前の評判で決める
         int jobLevel = plugin.jobs().jobLevel(player);   // Jobs のレベルによるボーナス(連携していなければ 0)
         double vMul = gossip.villagerXpMultiplier(score) * plugin.jobs().villagerBonus(jobLevel);
@@ -248,6 +258,9 @@ final class LevelManager implements Listener {
             if (!villager.isValid()) return;
             ThreadLocalRandom rnd = ThreadLocalRandom.current();
 
+            // 1 人あたりの上限に届いているプレイヤーの取引では、村人に経験値が入らず、レベルも上がらない
+            // (まとめ買いでは同じ tick に何回も取引するので、1 回ごとにここで確かめる)
+            boolean capped = reachedLimit(villager, player);
             // 村人の経験値(本当の経験値に足し、バニラの経験値はバーの表示用に置き直す)
             int gain = capped ? 0 : randomRound(Math.max(0, recipeXp) * vMul, rnd);
             int own = ownXp(villager) + gain;
@@ -258,8 +271,7 @@ final class LevelManager implements Listener {
             if (level >= 1 && level < MAX_LEVEL) {
                 villager.setVillagerExperience(display(own, level, t));
                 if (!capped && own >= t[level] && !levelUps.containsKey(villager.getUniqueId())) {
-                    levelUps.put(villager.getUniqueId(), LEVEL_UP_DELAY);
-                    if (perPlayer > 0) addLeveler(villager, pid);   // レベルを上げたプレイヤーとして記録
+                    levelUps.put(villager.getUniqueId(), new LevelUp(pid));
                     orb += 5;
                 }
             } else {
@@ -293,23 +305,22 @@ final class LevelManager implements Listener {
     /** レベルアップ待ちを進める(バニラと同じく、取引画面が閉じてから 40 tick 後) */
     private void tickLevelUps() {
         if (levelUps.isEmpty()) return;
-        Iterator<Map.Entry<UUID, Integer>> it = levelUps.entrySet().iterator();
+        Iterator<Map.Entry<UUID, LevelUp>> it = levelUps.entrySet().iterator();
         while (it.hasNext()) {
-            Map.Entry<UUID, Integer> e = it.next();
+            Map.Entry<UUID, LevelUp> e = it.next();
             if (!(plugin.getServer().getEntity(e.getKey()) instanceof Villager v) || !v.isValid()) {
                 it.remove();
                 continue;
             }
             if (v.isTrading()) continue;
-            int left = e.getValue() - 1;
-            if (left > 0) {
-                e.setValue(left);
-                continue;
-            }
+            if (--e.getValue().ticks > 0) continue;
             it.remove();
             int level = v.getVillagerLevel();
             if (level >= MAX_LEVEL) continue;
             v.increaseLevel(1);   // 取引の追加(VillagerAcquireTradeEvent)はバニラ・TradeListener がそのまま行う
+            // レベルを上げたプレイヤーとして記録(実際に上がったときだけ。待っている間に村人が死ぬ・サーバーが止まるなどで
+            // 上がらなかったら記録せず、次の取引でまた上げられる)
+            if (perPlayer > 0) addLeveler(v, e.getValue().player);
             v.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 0));
             int next = v.getVillagerLevel();
             if (next < MAX_LEVEL) v.setVillagerExperience(display(ownXp(v), next, thresholds(v)));

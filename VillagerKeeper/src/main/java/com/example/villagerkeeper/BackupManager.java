@@ -130,8 +130,9 @@ final class BackupManager implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onEntitiesUnload(EntitiesUnloadEvent event) {
         if (!refreshOnUnload) return;
+        // このイベントの時点では、村人はもうワールドから外れていて isValid() は false になる。死んでいないことだけ確かめる
         for (Entity e : event.getEntities()) {
-            if (e instanceof Villager v && v.isValid() && plugin.store().isRegistered(v.getUniqueId())
+            if (e instanceof Villager v && !v.isDead() && plugin.store().isRegistered(v.getUniqueId())
                     && !plugin.npcs().isExternalNpc(v)) {
                 plugin.saveState(v);
             }
