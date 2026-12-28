@@ -96,6 +96,15 @@ final class TradeListener implements Listener {
         });
     }
 
+    /** サーバー停止時: 開いたままの取引画面の村人も、設定どおりの値段に戻す(そのプレイヤー向けの値段を保存しないように)。 */
+    void restoreOpenSessions() {
+        for (TradeSession session : sessions.values()) {
+            if (session.villager.isValid()) trades.restoreCurrency(session.villager, session.offers);
+        }
+        sessions.clear();
+        brewRefresh.clear();
+    }
+
     // ------------------------------------------------------------------ お酒の買い取り(取引画面の中)
 
     /** 取引画面でアイテムを動かしたとき: 次の tick に、取引欄のお酒に合わせて代金を出し直す。 */

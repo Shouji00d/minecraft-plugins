@@ -154,7 +154,8 @@ final class TradeManager {
                     ConfigurationSection lvSec = profSec.getConfigurationSection(levelKey);
                     if (lvSec != null) {
                         pick = Math.max(1, lvSec.getInt("pick", defaultPick));
-                        rawList = lvSec.getMapList("trades");
+                        // trades が空欄・書いていないときに、jar に同梱の既定値(そのレベルの候補)が使われないようにする
+                        rawList = lvSec.isSet("trades") ? lvSec.getMapList("trades") : List.of();
                     } else {
                         rawList = profSec.getMapList(levelKey);
                     }
@@ -196,9 +197,10 @@ final class TradeManager {
                         levels.put(level, new Pool(pick, offers, rules, unavailable, unavailableBrews));
                     }
                 }
-                if (levels.values().stream().allMatch(pool -> pool.offers.isEmpty())) {
+                if (noOffers(levels)) {
                     warn(profKey + ": 有効な取引が 1 つもないため、この職業はバニラのままにします");
-                    continue;
+                    // MythicMobs・Brewery のアイテムを今作れないだけなら、取引を選び終わっている村人の分は残す
+                    if (levels.isEmpty()) continue;
                 }
                 profs.put(profKey.toLowerCase(Locale.ROOT), levels);
             }
@@ -366,7 +368,20 @@ final class TradeManager {
     }
 
     boolean isConfigured(Villager villager) {
-        return enabled && byProfession.containsKey(professionKey(villager));
+        if (!enabled) return false;
+        String prof = professionKey(villager);
+        TreeMap<Integer, Pool> levels = byProfession.get(prof);
+        return levels != null && !leaveVanilla(villager, prof, levels);
+    }
+
+    private static boolean noOffers(TreeMap<Integer, Pool> levels) {
+        return levels.values().stream().allMatch(pool -> pool.offers.isEmpty());
+    }
+
+    /** 候補をどれも今は作れない職業で、まだ取引を選んでいない村人か(バニラのままにする。選んである村人の取引は残す) */
+    private boolean leaveVanilla(Villager villager, String prof, TreeMap<Integer, Pool> levels) {
+        return noOffers(levels)
+                && !prof.equals(villager.getPersistentDataContainer().get(keyProfession, PersistentDataType.STRING));
     }
 
     boolean isApplying(UUID id) {
@@ -398,7 +413,7 @@ final class TradeManager {
         if (!enabled) return false;
         String prof = professionKey(villager);
         TreeMap<Integer, Pool> levels = byProfession.get(prof);
-        if (levels == null) return false;
+        if (levels == null || leaveVanilla(villager, prof, levels)) return false;
 
         UUID uid = villager.getUniqueId();
         applying.add(uid);
@@ -1022,11 +1037,18 @@ final class TradeManager {
                 Integer q = i < qualities.size() ? qualities.get(i) : null;
                 if (q == null) continue;
                 int value = plugin.brewBuy().sellPersonalPrice(o, q, cur.getDemand(), reputation, hero);
-                List<ItemStack> coins = currency.splitPriceNear(value, 2 - o.extraBuy.size());
-                if (coins == null) continue;
+                int slots = 2 - o.extraBuy.size();
+                List<ItemStack> coins = currency.splitPriceNear(value, slots);
+                // 値上がりで取引欄に収まらなければ、収まる一番高い金額
+                if (coins == null) coins = currency.splitPriceBelow(value, slots, Math.min(value, plugin.brewBuy().sellPrice(o, q)));
                 List<ItemStack> ing = new ArrayList<>();
-                for (ItemStack c : coins) ing.add(c.clone());
-                for (ItemStack e : o.extraBuy) ing.add(e.clone());
+                if (coins == null) {
+                    // それでも分けられなければ、並んでいる値段のまま(バニラの値動きは止める)
+                    for (ItemStack c : cur.getIngredients()) ing.add(c.clone());
+                } else {
+                    for (ItemStack c : coins) ing.add(c.clone());
+                    for (ItemStack e : o.extraBuy) ing.add(e.clone());
+                }
                 villager.setRecipe(i, rebuild(cur, ing, cur.getResult().clone()));
                 continue;
             }

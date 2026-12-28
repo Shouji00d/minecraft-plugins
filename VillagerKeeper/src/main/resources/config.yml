@@ -459,7 +459,7 @@ trades:
   # 値段のばらつき: 村人(行商人も)ごとに、普通の取引の値段を ±この割合でばらつかせる(0.2 なら ±20%)。0 で無効
   #   対象: price の取引、buy にエメラルドなどの通貨を直接書いた取引(払う通貨の個数)、
   #         品物を買い取る取引(sell が通貨・reward。プレイヤーが払う品物の個数)
-  #   対象外: お酒(sell-brew・buy-brew)、random-enchant・random-book(もともと値段がランダム)
+  #   対象外: お酒(sell-brew・buy-brew)、random-enchant・random-book(もともと値段がランダム)、random-dye・random-color
   #   値段は取引が選ばれたときに村人ごとに決まり、取引を引き直すまで同じです。
   #   差額で儲からないように、同じ品物を「どこかの村人が売る」かつ「どこかの村人が買い取る」ときは、
   #   その品物の取引はプレイヤーに不利な向き(売値は高く、買い取りは多く払わせる)にだけばらつかせます。
@@ -592,12 +592,14 @@ trades:
             sell: EMERALD:1
             max-uses: 32
             xp: 5
+            price-multiplier: 0
             biome: taiga
           # グロウベリー
           - buy: [GLOW_BERRIES:11]
             sell: EMERALD:1
             max-uses: 32
             xp: 5
+            price-multiplier: 0
             biome: savanna
           # コーラスフルーツ
           - buy: [CHORUS_FRUIT:5]
@@ -1014,6 +1016,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
             group: 通常取引
           - buy: [EMERALD:1]
             sell: COOKED_PORKCHOP:5
@@ -2394,10 +2397,12 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            price-multiplier: 0
           - buy: [GLOW_BERRIES:10]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            price-multiplier: 0
           - buy: [CHORUS_FRUIT:4]
             sell: EMERALD:1
             max-uses: 12
@@ -3593,6 +3598,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            price-multiplier: 0
           - buy: [STICK:32]
             sell: EMERALD:1
             max-uses: 16
@@ -4160,6 +4166,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            price-multiplier: 0
           - buy: [LEATHER:6]
             sell: EMERALD:1
             max-uses: 16
@@ -5547,6 +5554,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 3
+            price-multiplier: 0
           - buy: [IRON_INGOT:4]
             sell: EMERALD:1
             max-uses: 12
@@ -5556,6 +5564,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 20
+            price-multiplier: 0
           # 誰も取引しないから調整
           - buy: [DIAMOND:4]
             sell: EMERALD_BLOCK:1
@@ -5935,6 +5944,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            price-multiplier: 0
           - buy: [EMERALD:1, COD:6]
             sell: COOKED_COD:6
             max-uses: 16
@@ -5951,9 +5961,9 @@ trades:
             biome: swamp
       2:
         trades:
-          - buy: [COD:15]
+          - buy: [COD:8]
             sell: EMERALD:1
-            max-uses: 16
+            max-uses: 24
             xp: 10
           - buy: [EMERALD:1, SALMON:6]
             sell: COOKED_SALMON:6
@@ -5971,9 +5981,9 @@ trades:
             biome: warm_ocean
       3:
         trades:
-          - buy: [SALMON:13]
+          - buy: [SALMON:8]
             sell: EMERALD:1
-            max-uses: 16
+            max-uses: 24
             xp: 20
           # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
@@ -5991,20 +6001,38 @@ trades:
             biome: ocean
       4:
         trades:
-          - buy: [TROPICAL_FISH:6]
+          - buy: [TROPICAL_FISH:4]
             sell: EMERALD:1
-            max-uses: 12
+            max-uses: 16
             xp: 30
+          - buy: [EMERALD:10]
+            sell: BARREL:1
+            max-uses: 4
+            xp: 10
+          # ランダムなエンチャント(値段 10 + レベル)。レベル 3 の釣り竿を持っていても並ぶように allow-duplicate を付ける
+          - price: 10
+            sell: FISHING_ROD:1
+            random-enchant: 20-30
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            allow-duplicate: true
       5:
         trades:
-          - buy: [PUFFERFISH:4]
+          - buy: [PUFFERFISH:3]
             sell: EMERALD:1
-            max-uses: 12
+            max-uses: 16
             xp: 30
           - buy: [OAK_BOAT:1]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # エンチャント無しの釣り竿
+          - price: 15
+            sell: FISHING_ROD:1
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
           # 【例】暖かい海:海洋の心
           - buy: [EMERALD_BLOCK:30]
             sell: HEART_OF_THE_SEA:1
@@ -6037,6 +6065,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             always: true
           - buy: [EMERALD:2]
             sell: BOW:1
@@ -6655,24 +6684,24 @@ trades:
       2:
         pick: 3
         trades:
-          - buy: [WHITE_DYE:12]
-            sell: EMERALD:2
+          - buy: [WHITE_DYE:10]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [GRAY_DYE:8]
-            sell: EMERALD:2
+          - buy: [GRAY_DYE:5]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [BLACK_DYE:4]
-            sell: EMERALD:2
+          - buy: [BLACK_DYE:3]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [LIGHT_BLUE_DYE:5]
-            sell: EMERALD:2
+          - buy: [LIGHT_BLUE_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [LIME_DYE:4]
-            sell: EMERALD:2
+          - buy: [LIME_DYE:3]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
           # ウールリボン
@@ -6716,24 +6745,24 @@ trades:
       3:
         pick: 3
         trades:
-          - buy: [RED_DYE:10]
+          - buy: [RED_DYE:9]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [LIGHT_GRAY_DYE:10]
-            sell: EMERALD:2
+          - buy: [LIGHT_GRAY_DYE:6]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [PINK_DYE:10]
-            sell: EMERALD:2
+          - buy: [PINK_DYE:6]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [YELLOW_DYE:6]
-            sell: EMERALD:2
+          - buy: [YELLOW_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [ORANGE_DYE:8]
-            sell: EMERALD:2
+          - buy: [ORANGE_DYE:5]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
           # 色は村人ごとにランダム
@@ -6746,28 +6775,28 @@ trades:
       4:
         pick: 3
         trades:
-          - buy: [BROWN_DYE:12]
-            sell: EMERALD:2
+          - buy: [BROWN_DYE:7]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [PURPLE_DYE:6]
-            sell: EMERALD:2
+          - buy: [PURPLE_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [BLUE_DYE:12]
-            sell: EMERALD:2
+          - buy: [BLUE_DYE:7]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [GREEN_DYE:3]
-            sell: EMERALD:2
+          - buy: [GREEN_DYE:2]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [MAGENTA_DYE:6]
-            sell: EMERALD:2
+          - buy: [MAGENTA_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [CYAN_DYE:4]
-            sell: EMERALD:2
+          - buy: [CYAN_DYE:3]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
           # 色は村人ごとにランダム
@@ -6940,6 +6969,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+            price-multiplier: 0
           # ランダムな色に染めた革装備
           - buy: [EMERALD:5]
             sell: LEATHER_HELMET:1
@@ -7406,6 +7436,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           - buy: [EMERALD:1]
             sell: CHISELED_STONE_BRICKS:4
             max-uses: 16
@@ -7472,6 +7503,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            price-multiplier: 0
           - buy: [POPPED_CHORUS_FRUIT:12]
             sell: EMERALD:1
             max-uses: 12
@@ -8113,7 +8145,8 @@ respawn:
   delay-seconds: 5
 
   # 復活させる場所の優先順。上から順に使える場所を探します。
-  # どの場所も、ブロックに埋まる・溶岩や火の中・ワールドの高さの外なら使いません。
+  # どの場所も、ブロックに埋まる・溶岩や火や焚き火の中・サボテンなどの傷つくブロック・マグマブロックの上・
+  # ワールドの高さや境界の外なら使いません。
   #   death       … 死んだ場所(下の unsafe-death-causes で死んだときは使わない)
   #   bed         … その村人が使っていたベッド
   #   job_site    … その村人の職業ブロック
@@ -8150,6 +8183,8 @@ respawn:
     - DROWNING
     - FREEZE
     - CONTACT
+    - CAMPFIRE
+    - WORLD_BORDER
 
   # false(既定): バニラどおり、ゾンビに倒されるとゾンビ村人になることがある。
   #   治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない。

@@ -33,8 +33,11 @@ final class VillagerStore {
         final double x, y, z;
         final float yaw;
         final long dueAt;
+        /** 死んだ場所(再起動のあと、元の村人が残っていないかを確かめる)。1.17.1 以前の記録には無いので null */
+        final Loc diedAt;
 
-        Pending(VillagerState state, String world, double x, double y, double z, float yaw, long dueAt) {
+        Pending(VillagerState state, String world, double x, double y, double z, float yaw, long dueAt, Loc diedAt) {
+            this.diedAt = diedAt;
             this.state = state;
             this.world = world;
             this.x = x;
@@ -143,7 +146,8 @@ final class VillagerStore {
                 if (st == null) continue;
                 pending.put(id, new Pending(VillagerState.load(st), s.getString("world"),
                         s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
-                        (float) s.getDouble("yaw"), s.getLong("due-at")));
+                        (float) s.getDouble("yaw"), s.getLong("due-at"),
+                        Loc.load(s.getConfigurationSection("died-at"))));
             }
         }
         ConfigurationSection zs = y.getConfigurationSection("zombies");
@@ -373,6 +377,7 @@ final class VillagerStore {
             s.set("z", p.z);
             s.set("yaw", (double) p.yaw);
             s.set("due-at", p.dueAt);
+            if (p.diedAt != null) p.diedAt.save(s.createSection("died-at"));
             p.state.save(s.createSection("state"));
         }
         ConfigurationSection zs = y.createSection("zombies");
@@ -402,6 +407,7 @@ final class VillagerStore {
                 Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException ex) {
+            dirty = true;   // 次の自動保存でやり直す
             plugin.getLogger().log(Level.SEVERE, "villagers.yml を保存できませんでした", ex);
         }
     }

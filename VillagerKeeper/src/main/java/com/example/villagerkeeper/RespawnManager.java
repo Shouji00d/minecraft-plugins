@@ -30,6 +30,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -42,6 +43,12 @@ import java.util.UUID;
  * no-respawn-causes に書いた死因(既定は圧死)は、プレイヤーに倒されたときと同じく復活させない。
  */
 final class RespawnManager implements Listener {
+
+    /** 再起動のあと、死んだ場所から何チャンク先まで元の村人を探すか(最後に保存されたときの位置は少しずれるため) */
+    private static final int CHECK_RADIUS = 2;
+    private static final long CHECK_INTERVAL = 10L;
+    private static final int CHECK_TRIES = 60;
+    private static final long MAX_RETRY_MINUTES = 30L;
 
     private final VillagerKeeperPlugin plugin;
 
@@ -61,6 +68,10 @@ final class RespawnManager implements Listener {
     private final Map<UUID, BukkitTask> tasks = new HashMap<>();
     /** 死亡イベントの時点の村人(念のため「まだ生きていないか」を確かめるのに使う) */
     private final Map<UUID, Villager> originals = new HashMap<>();
+    /** 復活できなかった回数(やり直しの間隔を決める) */
+    private final Map<UUID, Integer> retries = new HashMap<>();
+    /** 元の村人が残っていないか確かめている間、読み込んだままにしているチャンク */
+    private final Map<UUID, Set<ChunkPos>> checking = new HashMap<>();
     /** ゾンビ化などで「死んだが村人としては戻さない」と決まった UUID */
     private final Set<UUID> noRespawn = new HashSet<>();
 
@@ -118,7 +129,10 @@ final class RespawnManager implements Listener {
             if (log) plugin.getLogger().info(killer.getName() + " が村人を倒したため、リスポーンしません");
             return;
         }
-        if (!enabled) return;
+        if (!enabled) {
+            plugin.store().remove(id);   // 復活しないので登録も外す
+            return;
+        }
         String cause = causeName(villager);
         if (noRespawnCauses.contains(cause)) {
             plugin.store().remove(id);
@@ -232,7 +246,8 @@ final class RespawnManager implements Listener {
         VillagerState state = VillagerState.capture(villager, plugin.trades().pdcKeys());
         long dueAt = System.currentTimeMillis() + delayTicks * 50L;
         plugin.store().addPending(id, new VillagerStore.Pending(state, where.getWorld().getName(),
-                where.getX(), where.getY(), where.getZ(), where.getYaw(), dueAt));
+                where.getX(), where.getY(), where.getZ(), where.getYaw(), dueAt,
+                VillagerStore.Loc.of(villager.getLocation())));
         originals.put(id, villager);
         tasks.put(id, plugin.getServer().getScheduler().runTaskLater(plugin, () -> respawn(id), delayTicks));
     }
@@ -245,10 +260,76 @@ final class RespawnManager implements Listener {
             UUID id = e.getKey();
             if (tasks.containsKey(id)) continue;
             long wait = Math.max(1L, (e.getValue().dueAt - now) / 50L);
-            tasks.put(id, plugin.getServer().getScheduler().runTaskLater(plugin, () -> respawn(id), wait));
+            tasks.put(id, plugin.getServer().getScheduler().runTaskLater(plugin, () -> respawnAfterRestart(id), wait));
             count++;
         }
         if (count > 0) plugin.getLogger().info("前回から持ち越した復活待ち " + count + " 体を予約しました");
+    }
+
+    /**
+     * 再起動をまたいだ復活。サーバーが落ちて、死んだ場所のチャンクが保存されていなかったときは、元の村人が生きたまま
+     * 残っていることがある。死んだ場所の周りと復活位置のチャンクを読み込んで確かめてから復活させる(2 人に増えないように)。
+     */
+    private void respawnAfterRestart(UUID id) {
+        tasks.remove(id);
+        VillagerStore.Pending p = plugin.store().getPending(id);
+        if (p == null) return;
+        Set<ChunkPos> chunks = new LinkedHashSet<>();
+        addChunks(chunks, p.world, p.x, p.z, 0);
+        if (p.diedAt != null) addChunks(chunks, p.diedAt.world(), p.diedAt.x(), p.diedAt.z(), CHECK_RADIUS);
+        checking.put(id, chunks);
+        for (ChunkPos c : chunks) {
+            // サーバーを止めないよう非同期で読み込み、確かめ終わるまで読み込んだままにする
+            c.world.getChunkAtAsync(c.x, c.z).thenAccept(chunk -> {
+                if (checking.get(id) == chunks) c.world.addPluginChunkTicket(c.x, c.z, plugin);
+            });
+        }
+        waitForEntities(id, chunks, CHECK_TRIES);
+    }
+
+    private void waitForEntities(UUID id, Set<ChunkPos> chunks, int triesLeft) {
+        boolean ready = chunks.stream().allMatch(ChunkPos::ready);
+        if (!ready && triesLeft > 0) {
+            tasks.put(id, plugin.getServer().getScheduler().runTaskLater(plugin,
+                    () -> waitForEntities(id, chunks, triesLeft - 1), CHECK_INTERVAL));
+            return;
+        }
+        if (ready) respawn(id);
+        else retryLater(id, "死んだ場所のチャンクを読み込めないため、元の村人が残っていないか確かめられません");
+        releaseChunks(id);
+    }
+
+    /** 確かめるために読み込んだチャンクを手放す(ほかの村人の確認で使っているものは残す)。 */
+    private void releaseChunks(UUID id) {
+        Set<ChunkPos> chunks = checking.remove(id);
+        if (chunks == null) return;
+        Set<ChunkPos> inUse = new HashSet<>();
+        for (Set<ChunkPos> other : checking.values()) inUse.addAll(other);
+        for (ChunkPos c : chunks) if (!inUse.contains(c)) c.world.removePluginChunkTicket(c.x, c.z, plugin);
+    }
+
+    private void addChunks(Set<ChunkPos> out, String worldName, double x, double z, int radius) {
+        World world = plugin.getServer().getWorld(worldName);
+        if (world == null) return;   // ワールドが無いときは respawn で扱う
+        int cx = (int) Math.floor(x) >> 4, cz = (int) Math.floor(z) >> 4;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) out.add(new ChunkPos(world, cx + dx, cz + dz));
+        }
+    }
+
+    private record ChunkPos(World world, int x, int z) {
+        /** チャンクと、その中のエンティティが読み込まれているか */
+        boolean ready() {
+            return world.isChunkLoaded(x, z) && world.getChunkAt(x, z).isEntitiesLoaded();
+        }
+    }
+
+    /** 今は復活できないとき: 復活待ちのまま残し、間隔を延ばしながらやり直す(1 分から、最長 30 分おき)。 */
+    private void retryLater(UUID id, String why) {
+        int n = retries.merge(id, 1, Integer::sum);
+        long minutes = Math.min(MAX_RETRY_MINUTES, 1L << Math.min(5, n - 1));
+        if (n == 1) plugin.getLogger().warning(why + "(復活待ちのまま残し、あとでやり直します)");
+        tasks.put(id, plugin.getServer().getScheduler().runTaskLater(plugin, () -> respawnAfterRestart(id), minutes * 60L * 20L));
     }
 
     private void respawn(UUID id) {
@@ -259,7 +340,7 @@ final class RespawnManager implements Listener {
 
         World world = plugin.getServer().getWorld(p.world);
         if (world == null) {
-            plugin.getLogger().warning("ワールド " + p.world + " が見つからないため、村人を復活できません(復活待ちのまま残します)");
+            retryLater(id, "ワールド " + p.world + " が見つからないため、村人を復活できません");
             return;
         }
         Location loc = new Location(world, p.x, p.y, p.z, p.yaw, 0f);
@@ -270,14 +351,16 @@ final class RespawnManager implements Listener {
         Entity alive = original != null ? original : plugin.getServer().getEntity(id);
         if (alive != null && alive.isValid()) {
             plugin.store().removePending(id);
+            retries.remove(id);
+            // 復活待ちにしたときに登録を外しているので、生きている村人を登録し直す
+            if (alive instanceof Villager still) plugin.saveState(still);
             return;
         }
         Villager v = world.spawn(loc, Villager.class, false, nv -> p.state.applyTo(nv, keepProfession));
         if (v == null || !v.isValid()) {
             // 他プラグインが出現を取り消した場合(村人の出現禁止設定など)
             if (v != null) v.remove();
-            plugin.store().removePending(id);
-            plugin.getLogger().warning("村人のリスポーンが他のプラグインにより取り消されました ("
+            retryLater(id, "村人のリスポーンが他のプラグインにより取り消されました ("
                     + world.getName() + " " + loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ() + ")");
             return;
         }
@@ -285,6 +368,7 @@ final class RespawnManager implements Listener {
         plugin.saveState(v);
         plugin.store().link(id, v.getUniqueId());
         plugin.store().removePending(id);
+        retries.remove(id);
         if (log) {
             plugin.getLogger().info("村人をリスポーンしました (" + describe(v) + ")");
         }
@@ -302,6 +386,8 @@ final class RespawnManager implements Listener {
         BukkitTask t = tasks.remove(id);
         if (t != null) t.cancel();
         originals.remove(id);
+        retries.remove(id);
+        releaseChunks(id);
     }
 
     /** 停止時: 予約だけ止める。復活待ちはファイルに残る。 */
@@ -309,6 +395,7 @@ final class RespawnManager implements Listener {
         for (BukkitTask t : tasks.values()) t.cancel();
         tasks.clear();
         originals.clear();
+        for (UUID id : new ArrayList<>(checking.keySet())) releaseChunks(id);
     }
 
     /**
@@ -345,20 +432,25 @@ final class RespawnManager implements Listener {
         return last.getCause().name();
     }
 
-    /** 足元と頭の位置が、埋まる・燃えるブロックでなく、ワールドの高さの範囲内か。 */
+    /** 足元と頭の位置が、埋まる・燃える・傷つくブロックでなく、ワールドの高さと境界の範囲内か。 */
     static boolean isSafe(Location loc) {
         World w = loc.getWorld();
         if (w == null) return false;
         int y = loc.getBlockY();
         if (y < w.getMinHeight() || y + 1 >= w.getMaxHeight()) return false;
         Block feet = loc.getBlock();
-        return isClear(feet) && isClear(feet.getRelative(BlockFace.UP));
+        return isClear(feet) && isClear(feet.getRelative(BlockFace.UP))
+                && feet.getRelative(BlockFace.DOWN).getType() != Material.MAGMA_BLOCK
+                && w.getWorldBorder().isInside(loc);
     }
 
     private static boolean isClear(Block b) {
         Material m = b.getType();
         if (m.isOccluding()) return false;   // 石などの不透明な完全ブロックの中だと窒息する
-        return m != Material.LAVA && m != Material.FIRE && m != Material.SOUL_FIRE && m != Material.POWDER_SNOW;
+        return switch (m) {
+            case LAVA, FIRE, SOUL_FIRE, POWDER_SNOW, CAMPFIRE, SOUL_CAMPFIRE, CACTUS, SWEET_BERRY_BUSH, WITHER_ROSE -> false;
+            default -> true;
+        };
     }
 
     /**
@@ -372,8 +464,10 @@ final class RespawnManager implements Listener {
         if (last instanceof EntityDamageByEntityEvent byEntity) {
             Player p = playerBehind(byEntity.getDamager());
             if (p != null) return p;
-            if (byEntity.getDamager() instanceof LivingEntity || byEntity.getDamager() instanceof Projectile) {
-                return null;   // 襲撃者・ゾンビなどモブの攻撃
+            Entity by = byEntity.getDamager();
+            if (by instanceof LivingEntity || by instanceof Projectile || by instanceof EvokerFangs
+                    || (by instanceof AreaEffectCloud cloud && cloud.getSource() instanceof LivingEntity)) {
+                return null;   // 襲撃者・ゾンビなどモブの攻撃(エヴォーカーの牙・残留ポーションも)
             }
         }
         return v.getKiller();
@@ -385,6 +479,7 @@ final class RespawnManager implements Listener {
         if (damager instanceof TNTPrimed tnt && tnt.getSource() instanceof Player p) return p;
         if (damager instanceof Tameable pet && pet.getOwner() instanceof Player p) return p;
         if (damager instanceof AreaEffectCloud cloud && cloud.getSource() instanceof Player p) return p;
+        if (damager instanceof EvokerFangs fangs && fangs.getOwner() instanceof Player p) return p;
         if (damager instanceof LightningStrike bolt && bolt.getCausingPlayer() != null) return bolt.getCausingPlayer();
         return null;
     }

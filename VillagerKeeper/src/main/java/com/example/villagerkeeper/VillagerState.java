@@ -54,6 +54,10 @@ final class VillagerState {
         if (t != null) v.setVillagerType(t);
         Villager.Profession p = profession == null ? null : Registry.VILLAGER_PROFESSION.get(parseKey(profession));
         if (p != null) v.setProfession(p);   // 職業を変えるとバニラが取引を消すので、取引より先に設定する
+        // setProfession は村人の AI(働く・在庫を補充するなど、職業ごとの行動)を作り直さない。
+        // バニラは子供・大人の境目をまたいだときに作り直すので、一度またいで、今の職業の行動にする(年齢は下で戻す)
+        v.setBaby();
+        v.setAdult();
 
         int xp = experience;
         String prof = TradeManager.professionKey(v);

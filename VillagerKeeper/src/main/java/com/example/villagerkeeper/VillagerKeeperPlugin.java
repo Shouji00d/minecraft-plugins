@@ -13,6 +13,7 @@ import java.io.IOException;
 public final class VillagerKeeperPlugin extends JavaPlugin {
 
     private TradeManager tradeManager;
+    private TradeListener tradeListener;
     private RespawnManager respawnManager;
     private NpcFilter npcFilter;
     private VillagerStore store;
@@ -60,7 +61,8 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         backupManager.load();
         backupManager.backupOnStartup();
 
-        getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
+        tradeListener = new TradeListener(this, tradeManager);
+        getServer().getPluginManager().registerEvents(tradeListener, this);
         getServer().getPluginManager().registerEvents(respawnManager, this);
         getServer().getPluginManager().registerEvents(backupManager, this);
         getServer().getPluginManager().registerEvents(levelManager, this);
@@ -98,6 +100,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     public void onDisable() {
         // 復活待ちはファイルに残し、次の起動時に復活させる
         if (respawnManager != null) respawnManager.cancelTasks();
+        if (tradeListener != null) tradeListener.restoreOpenSessions();
         if (store != null) {
             // 停止時のチャンクの保存はプラグインが止まった後なので、最新の状態と位置をここで記録する
             if (npcFilter != null && tradeManager != null) saveLoadedVillagers();
@@ -109,7 +112,8 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     void saveLoadedVillagers() {
         for (World w : getServer().getWorlds()) {
             for (Villager v : w.getEntitiesByClass(Villager.class)) {
-                if (v.isValid() && store.isRegistered(v.getUniqueId()) && !npcFilter.isExternalNpc(v)) saveState(v);
+                // 取引中の村人も、値段は restoreOpenSessions で戻してあるので記録する
+                if (v.isValid() && store.isRegistered(v.getUniqueId()) && !npcFilter.isExternalNpc(v)) record(v);
             }
         }
     }
@@ -141,6 +145,10 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     /** 村人の現在の状態を登録・保存する(未登録なら登録して「確定」させる)。取引中は保存しない(閉じたときに保存)。 */
     void saveState(Villager villager) {
         if (villager.isTrading()) return;
+        record(villager);
+    }
+
+    private void record(Villager villager) {
         store.put(villager, VillagerState.capture(villager, tradeManager.pdcKeys()));
     }
 

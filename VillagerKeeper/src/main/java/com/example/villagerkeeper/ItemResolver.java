@@ -103,7 +103,7 @@ final class ItemResolver {
     private Resolved resolvePlain(String s, String text, String where) {
         String[] split = splitAmount(s);
         s = split[0];
-        int amount = split[1] == null ? 1 : Integer.parseInt(split[1]);
+        int amount = split[1] == null ? 1 : parseAmount(split[1]);
         if (amount < 1 || amount > 64) {
             warner.warn(where + ": 個数は 1〜64 にしてください (" + text + ")");
             return null;
@@ -163,6 +163,15 @@ final class ItemResolver {
             if (tail.matches("\\d+") && !headIsPrefixOnly) return new String[]{head, tail};
         }
         return new String[]{s, null};
+    }
+
+    /** 個数(数字だけの文字列)を読む。桁が大きすぎれば -1(個数の範囲外として警告される) */
+    private static int parseAmount(String digits) {
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
     }
 
     private ItemStack mythicItem(String name, String where) {

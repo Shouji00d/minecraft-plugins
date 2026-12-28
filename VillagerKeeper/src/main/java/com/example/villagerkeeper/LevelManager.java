@@ -264,6 +264,8 @@ final class LevelManager implements Listener {
             // 村人の経験値(本当の経験値に足し、バニラの経験値はバーの表示用に置き直す)
             int gain = capped ? 0 : randomRound(Math.max(0, recipeXp) * vMul, rnd);
             int own = ownXp(villager) + gain;
+            // 評判が悪くて経験値が入らなくても、取引した村人は 0 のままにしない(0 だと職業ブロックを置き直して取引を引き直せる)
+            if (recipeXp > 0) own = Math.max(1, own);
             setOwnXp(villager, own);
             int level = villager.getVillagerLevel();
             int[] t = thresholds(villager);
