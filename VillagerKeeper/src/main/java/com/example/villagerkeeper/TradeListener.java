@@ -23,7 +23,6 @@ import org.bukkit.block.Block;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.MerchantInventory;
 
@@ -57,7 +56,7 @@ final class TradeListener implements Listener {
     /** 右クリックで取引画面が開く直前に、取引を設定どおりにそろえる。就職済みで未登録なら、ここで登録する。 */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent event) {
-        if (event.getHand() != EquipmentSlot.HAND) return;
+        // 副手の右クリックだけでも取引画面は開くので、どちらの手でもそろえる
         Entity clicked = event.getRightClicked();
         if (!(clicked instanceof Villager villager) || plugin.npcs().isExternalNpc(villager)) return;
         if (villager.isTrading()) return;   // ほかのプレイヤーと取引中は触らない
@@ -76,6 +75,8 @@ final class TradeListener implements Listener {
         if (!(event.getInventory() instanceof MerchantInventory inv)) return;
         if (!(inv.getMerchant() instanceof Villager villager) || plugin.npcs().isExternalNpc(villager)) return;
         if (!(event.getPlayer() instanceof Player player)) return;
+        // 右クリックを通らずに開かれた(ほかのプラグインなど)とき: 設定に合わせ直していないと、バニラの値引きが通貨の枚数から引かれる
+        if (trades.isConfigured(villager) && trades.offersInOrder(villager) == null) trades.sync(villager);
         TradeSession session = trades.personalize(villager, player, inv);
         if (session != null) sessions.put(villager.getUniqueId(), session);
     }

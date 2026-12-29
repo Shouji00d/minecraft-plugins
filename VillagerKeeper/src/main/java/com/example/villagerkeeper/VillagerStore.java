@@ -122,7 +122,7 @@ final class VillagerStore {
     private final Map<UUID, VillagerState> zombies = new HashMap<>();
     /** 治療したゾンビ村人の UUID → 治療前の記録。治療の直後にサーバーが落ちてゾンビ村人に戻ったときに使う */
     private final Map<UUID, Cured> cured = new HashMap<>();
-    /** 復活した村人の、死んだときの UUID → 復活後の UUID。落ちたあとに元の村人も残っていたら、片付けるのに使う */
+    /** 復活・ゾンビ化・治療で UUID が変わったときの、前の UUID → 次の UUID。落ちたあとに前の姿も残っていたら、片付けるのに使う */
     private final Map<UUID, Replaced> replaced = new HashMap<>();
     private final ExecutorService writer = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "VillagerKeeper-save");
@@ -424,15 +424,36 @@ final class VillagerStore {
         saveAsync();
     }
 
-    // ------------------------------------------------------------------ 復活した村人
+    // ------------------------------------------------------------------ 姿が変わった村人
 
-    /** old の代わりに by が復活した。 */
+    /** old の代わりに by が現れた。 */
     void putReplaced(UUID old, UUID by) {
         replaced.put(old, new Replaced(System.currentTimeMillis(), by));
         dirty = true;
     }
 
-    /** old の代わりに復活した、今の村人の UUID。復活していなければ null */
+    void removeReplaced(UUID old) {
+        if (replaced.remove(old) != null) dirty = true;
+    }
+
+    /** old のあとの姿で、復活待ちになっているもの。無ければ null */
+    UUID pendingAfter(UUID old) {
+        Replaced r = replaced.get(old);
+        for (int i = 0; r != null && i < 1000; i++) {
+            if (pending.containsKey(r.by())) return r.by();
+            r = replaced.get(r.by());
+        }
+        return null;
+    }
+
+    /** id とその後の UUID のうち、復活待ちになっているもの(新しいものを優先)。無ければ null */
+    UUID pendingInChain(UUID id) {
+        UUID found = null;
+        for (UUID u : chain(id)) if (pending.containsKey(u)) found = u;
+        return found;
+    }
+
+    /** old の次の姿として現れた、今の UUID。姿が変わっていなければ null */
     UUID replacementOf(UUID old) {
         UUID cur = null;
         Replaced r = replaced.get(old);
@@ -443,7 +464,7 @@ final class VillagerStore {
         return cur;
     }
 
-    /** 復活して id になった村人の、前の UUID */
+    /** 姿が変わって id になった村人の、前の UUID */
     List<UUID> replacedBy(UUID id) {
         List<UUID> out = new ArrayList<>();
         UUID cur = id;

@@ -37,7 +37,12 @@ final class Enchants {
     private Enchants() { }
 
     /** ランダムに付けるエンチャントの設定 */
-    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool, boolean dye, boolean color) {
+    record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool, boolean dye, boolean color,
+                      String poolText) {
+
+        private String describe() {
+            return (book ? "book" : levelMin + "-" + levelMax) + (dye ? "/dye" : "") + (color ? "/color" : "");
+        }
 
         /** エンチャントを付ける設定か(染色・色だけなら false) */
         boolean enchants() {
@@ -46,7 +51,8 @@ final class Enchants {
 
         /** 設定と売り物が同じ間は変わらない印。変わったら選び直す */
         int signature(ItemStack base) {
-            return (this + "/" + base.getType().name()).hashCode();
+            // book-pool は書いてある文字で比べる(まだサーバーに無かったエンチャントが使えるようになっても、選び直さない)
+            return (describe() + poolText + "/" + base.getType().name()).hashCode();
         }
 
         /** 種から、付けるエンチャントと値段の上乗せを選ぶ。選べなければ null */
@@ -120,9 +126,7 @@ final class Enchants {
 
         @Override
         public String toString() {
-            StringBuilder sb = new StringBuilder(book ? "book" : levelMin + "-" + levelMax);
-            if (dye) sb.append("/dye");
-            if (color) sb.append("/color");
+            StringBuilder sb = new StringBuilder(describe());
             for (Enchantment e : pool) sb.append(',').append(e.getKey().getKey());
             return sb.toString();
         }
@@ -186,7 +190,7 @@ final class Enchants {
     }
 
     /** 設定に書き間違いがあり、エンチャントを付けられない */
-    static final RandomSpec INVALID = new RandomSpec(0, 0, false, List.of(), false, false);
+    static final RandomSpec INVALID = new RandomSpec(0, 0, false, List.of(), false, false, "");
 
     /** バニラの革細工師と同じく、ランダムな 2 色の染料を混ぜた色に染める(同じ色 2 回もある) */
     static ItemStack dyed(ItemStack item, Random rnd) {
@@ -259,15 +263,25 @@ final class Enchants {
 
     /** enchant に書いてあるエンチャントの種類の数(見つからないものも数える) */
     static int countListed(Object raw) {
-        if (raw == null) return 0;
+        return listedNames(raw).size();
+    }
+
+    /** book-pool に書いてあるエンチャントの名前(順番や書き方の違いはそろえる)。無ければ空 */
+    private static String poolText(Object raw) {
+        java.util.Set<String> names = listedNames(raw);
+        return names.isEmpty() ? "" : "," + String.join(",", names);
+    }
+
+    private static java.util.Set<String> listedNames(Object raw) {
+        if (raw == null) return java.util.Set.of();
         List<?> parts = raw instanceof List<?> list ? list : List.of(raw.toString().split("[,、]"));
-        java.util.Set<String> names = new java.util.HashSet<>();
+        java.util.Set<String> names = new java.util.TreeSet<>();
         for (Object o : parts) {
             if (o == null) continue;
             String s = o.toString().replace('\uFF1A', ':').replaceAll(":\\s*\\d+\\s*$", "").trim().toLowerCase(Locale.ROOT);
             if (!s.isEmpty()) names.add(s.startsWith("minecraft:") ? s.substring(10) : s);
         }
-        return names.size();
+        return names;
     }
 
     /** アイテムに付いているエンチャントの数(エンチャントの本は中身) */
@@ -349,8 +363,8 @@ final class Enchants {
         if (re == null && !book && !dye && !color) return null;
         List<Enchantment> pool = new ArrayList<>(parseFixed(raw.get("book-pool"), where, w).keySet());
         if (book && pool.isEmpty() && countListed(raw.get("book-pool")) > 0) return INVALID;   // 全部の本から選ばせない
-        if (book) return new RandomSpec(0, 0, true, pool, dye, color);
-        if (re == null) return new RandomSpec(0, 0, false, List.of(), dye, color);
+        if (book) return new RandomSpec(0, 0, true, pool, dye, color, poolText(raw.get("book-pool")));
+        if (re == null) return new RandomSpec(0, 0, false, List.of(), dye, color, "");
         int lo = 5, hi = 19;
         String s = re.toString().trim();
         try {
@@ -367,6 +381,6 @@ final class Enchants {
         }
         lo = Math.max(1, Math.min(30, lo));
         hi = Math.max(lo, Math.min(30, hi));
-        return new RandomSpec(lo, hi, false, List.of(), dye, color);
+        return new RandomSpec(lo, hi, false, List.of(), dye, color, "");
     }
 }

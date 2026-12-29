@@ -284,7 +284,8 @@ final class BackupManager implements Listener {
             if (alive instanceof ZombieVillager) zombie = true;
         }
         if (zombie) return Status.ZOMBIE;
-        if (store.getPending(now) != null) return plugin.respawns().isBlocked(now) ? Status.BLOCKED : Status.PENDING;
+        UUID waiting = store.pendingInChain(e.uuid);
+        if (waiting != null) return plugin.respawns().isBlocked(waiting) ? Status.BLOCKED : Status.PENDING;
         if (store.isZombie(now)) return Status.ZOMBIE;
         if (store.isRegistered(now)) {
             VillagerStore.Loc loc = store.locationOf(now);
@@ -353,7 +354,9 @@ final class BackupManager implements Listener {
         }
         boolean keepProfession = plugin.getConfig().getBoolean("respawn.keep-profession", true);
         VillagerStore store = plugin.store();
-        UUID old = store.resolve(e.uuid);
+        UUID waitingId = store.pendingInChain(e.uuid);
+        UUID last = store.resolve(e.uuid);
+        UUID old = waitingId != null ? waitingId : last;
         // 復活待ちなら、バックアップより新しい死亡時の状態で戻す
         VillagerStore.Pending waiting = store.getPending(old);
         VillagerState state = waiting != null ? waiting.state : e.state;
@@ -366,6 +369,7 @@ final class BackupManager implements Listener {
         plugin.respawns().cancel(old);
         store.removePending(old);
         store.takeZombie(old);
+        store.remove(last);
         store.remove(old);   // 「見当たらない」の古い登録は、戻した村人に置き換える
         plugin.saveState(v);
         store.link(old, v.getUniqueId());

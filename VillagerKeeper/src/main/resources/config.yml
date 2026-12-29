@@ -4806,28 +4806,28 @@ trades:
             max-uses: 2
             xp: 30
             biome: ocean
-          # ランダムなエンチャント(値段 8 + レベル)
+          # ランダムなエンチャント(値段 16 + レベル)
           - price: 16
             sell: NETHERITE_HELMET:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          # ランダムなエンチャント(値段 16 + レベル)
+          # ランダムなエンチャント(値段 32 + レベル)
           - price: 32
             sell: NETHERITE_CHESTPLATE:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          # ランダムなエンチャント(値段 14 + レベル)
+          # ランダムなエンチャント(値段 28 + レベル)
           - price: 28
             sell: NETHERITE_LEGGINGS:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          # ランダムなエンチャント(値段 8 + レベル)
+          # ランダムなエンチャント(値段 16 + レベル)
           - price: 16
             sell: NETHERITE_BOOTS:1
             random-enchant: 5-19
@@ -5697,7 +5697,7 @@ trades:
             xp: 10
             price-multiplier: 0.2
             group: [ドラクエ系, アトリエ系, モンハン系]
-          # ランダムなエンチャント(値段 12 + レベル)
+          # ランダムなエンチャント(値段 13 + レベル)
           - price: 13
             sell: DIAMOND_AXE:1
             random-enchant: 15-30
@@ -6195,7 +6195,7 @@ trades:
             max-uses: 12
             xp: 10
             slot: キノコ販売
-          # キノコの販売(1 枠ランダム): 歪んだキノコ
+          # キノコの販売(1 枠ランダム): mm:Deck1up
           - buy: ["mm:1EBc_hikikaekenn:6"]
             sell: "mm:Deck1up:1"
             max-uses: 1
@@ -6203,7 +6203,7 @@ trades:
             weight: 0.1
             slot: キノコ販売
             biome: swamp
-          # キノコの販売(1 枠ランダム): 歪んだキノコ
+          # キノコの販売(1 枠ランダム): mm:DeckPup
           - buy: [EMERALD:17]
             sell: "mm:DeckPup:1"
             max-uses: 3
