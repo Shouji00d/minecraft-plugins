@@ -71,6 +71,7 @@ final class BackupManager implements Listener {
         ALIVE("生きている", false),
         ZOMBIE("ゾンビ化中", false),
         PENDING("自動で復活する予定", false),
+        BLOCKED("復活できずにいる(ほかのプラグインに止められたか、場所が使えない)", true),
         UNLOADED("登録あり(チャンクが読み込まれていないため未確認)", false),
         MISSING("見当たらない(登録はあるが、読み込まれた場所にいない)", true),
         DEAD("いない", true);
@@ -143,7 +144,7 @@ final class BackupManager implements Listener {
 
     /** バックアップを 1 世代作る。作ったファイル(対象が 0 体でも作る)を返す。失敗したら null。 */
     File create(String reason) {
-        plugin.saveLoadedVillagers();
+        plugin.saveLoadedVillagers(false);
         VillagerStore store = plugin.store();
         List<Entry> list = new ArrayList<>();
         for (Map.Entry<UUID, VillagerState> e : store.registeredView().entrySet()) {
@@ -274,12 +275,16 @@ final class BackupManager implements Listener {
     Status status(Entry e) {
         VillagerStore store = plugin.store();
         UUID now = store.resolve(e.uuid);
-        Entity alive = plugin.getServer().getEntity(now);
-        if (alive != null && alive.isValid()) {
+        // 復活などの直後にサーバーが落ちると、古い UUID の村人が生きたまま戻っていることがあるので、すべて確かめる
+        boolean zombie = false;
+        for (UUID id : store.chain(e.uuid)) {
+            Entity alive = plugin.getServer().getEntity(id);
+            if (alive == null || !alive.isValid()) continue;
             if (alive instanceof Villager) return Status.ALIVE;
-            if (alive instanceof ZombieVillager) return Status.ZOMBIE;
+            if (alive instanceof ZombieVillager) zombie = true;
         }
-        if (store.getPending(now) != null) return Status.PENDING;
+        if (zombie) return Status.ZOMBIE;
+        if (store.getPending(now) != null) return plugin.respawns().isBlocked(now) ? Status.BLOCKED : Status.PENDING;
         if (store.isZombie(now)) return Status.ZOMBIE;
         if (store.isRegistered(now)) {
             VillagerStore.Loc loc = store.locationOf(now);
@@ -316,9 +321,11 @@ final class BackupManager implements Listener {
         Status st = status(e);
         // ゾンビ化中でも、そのゾンビ村人が見当たらない(消えた・読み込まれていない)なら force で戻せる
         boolean unseenZombie = st == Status.ZOMBIE && plugin.getServer().getEntity(plugin.store().resolve(e.uuid)) == null;
-        if (!st.restorable && !(force && (st == Status.UNLOADED || unseenZombie))) {
+        // 復活待ちは、待たずに今戻すなら force(自動の復活は取りやめるので、二重にはならない)
+        if (!st.restorable && !(force && (st == Status.UNLOADED || st == Status.PENDING || unseenZombie))) {
             error[0] = "この村人は今「" + st.label + "」なので戻せません"
-                    + (st == Status.UNLOADED || unseenZombie ? "(近くに行って確かめるか、force を付けると戻せます。二重にならないよう注意)" : "");
+                    + (st == Status.UNLOADED || unseenZombie ? "(近くに行って確かめるか、force を付けると戻せます。二重にならないよう注意)" : "")
+                    + (st == Status.PENDING ? "(待たずに今戻すなら force を付けてください)" : "");
             return null;
         }
         Location loc = target;
@@ -345,14 +352,19 @@ final class BackupManager implements Listener {
             return null;
         }
         boolean keepProfession = plugin.getConfig().getBoolean("respawn.keep-profession", true);
-        Villager v = world.spawn(loc, Villager.class, false, nv -> e.state.applyTo(nv, keepProfession));
-        if (v == null || !v.isValid()) {
-            if (v != null) v.remove();
-            error[0] = "村人の出現が他のプラグインにより取り消されました";
-            return null;
-        }
         VillagerStore store = plugin.store();
         UUID old = store.resolve(e.uuid);
+        // 復活待ちなら、バックアップより新しい死亡時の状態で戻す
+        VillagerStore.Pending waiting = store.getPending(old);
+        VillagerState state = waiting != null ? waiting.state : e.state;
+        Villager v = world.spawn(loc, Villager.class, false, nv -> state.applyTo(nv, keepProfession));
+        if (v == null || !v.isValid()) {
+            if (v != null) v.remove();
+            error[0] = "村人の出現が他のプラグインにより取り消されました。村人を出せる場所に立って here を付けてください";
+            return null;
+        }
+        plugin.respawns().cancel(old);
+        store.removePending(old);
         store.takeZombie(old);
         store.remove(old);   // 「見当たらない」の古い登録は、戻した村人に置き換える
         plugin.saveState(v);

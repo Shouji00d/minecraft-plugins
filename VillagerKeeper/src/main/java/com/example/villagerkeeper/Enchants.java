@@ -137,11 +137,18 @@ final class Enchants {
         return out;
     }
 
+    /** バニラで付けられるエンチャントのレベルの上限 */
+    private static final int MAX_LEVEL = 255;
+
     @SuppressWarnings("deprecation")
     static Enchantment byName(String name) {
         String n = name.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
-        NamespacedKey key = n.contains(":") ? NamespacedKey.fromString(n) : NamespacedKey.minecraft(n);
-        return key == null ? null : Registry.ENCHANTMENT.get(key);
+        try {
+            NamespacedKey key = n.contains(":") ? NamespacedKey.fromString(n) : NamespacedKey.minecraft(n);
+            return key == null ? null : Registry.ENCHANTMENT.get(key);
+        } catch (IllegalArgumentException ex) {
+            return null;   // 日本語や記号など、ID に使えない文字が入っている
+        }
     }
 
     /** "efficiency:5, unbreaking:3" → 順番どおりの Map。読めないものは警告して飛ばす */
@@ -155,12 +162,21 @@ final class Enchants {
             for (String s : raw.toString().split("[,、]")) parts.add(s);
         }
         for (String p : parts) {
-            String s = p.trim();
+            String s = p.trim().replace('\uFF1A', ':');   // 全角の「:」も区切りとして読む
             if (s.isEmpty()) continue;
             int level = 1;
             int colon = s.lastIndexOf(':');
             if (colon > 0 && s.substring(colon + 1).trim().matches("\\d+")) {
-                level = Integer.parseInt(s.substring(colon + 1).trim());
+                String digits = s.substring(colon + 1).trim();
+                try {
+                    level = Integer.parseInt(digits);
+                } catch (NumberFormatException ex) {
+                    level = Integer.MAX_VALUE;
+                }
+                if (level > MAX_LEVEL) {
+                    w.warn(where + ": エンチャント \"" + s + "\" のレベルは " + MAX_LEVEL + " までです(このエンチャントは付けません)");
+                    continue;
+                }
                 s = s.substring(0, colon);
             }
             Enchantment e = byName(s);

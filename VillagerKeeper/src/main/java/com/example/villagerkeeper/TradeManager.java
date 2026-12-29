@@ -169,7 +169,7 @@ final class TradeManager {
                         index++;
                         String where = profKey + "." + level + "[" + index + "]";
                         int failuresBefore = resolver.externalFailures();
-                        TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
+                        TradeOffer offer = parseSafely(raw, where, resolver, brewQuality);
                         if (offer == null) {
                             if (!currencyIncomplete && resolver.externalFailures() == failuresBefore) continue;   // 書き間違い
                             // MythicMobs・Brewery のアイテムを今は作れない取引: 選んでいる村人から取り上げないよう、ID を覚えておく
@@ -238,7 +238,7 @@ final class TradeManager {
         for (Map<?, ?> raw : sec.getMapList("trades")) {
             index++;
             String where = "wandering-trader[" + index + "]";
-            TradeOffer offer = TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
+            TradeOffer offer = parseSafely(raw, where, resolver, brewQuality);
             if (offer == null) continue;
             markSoldEgg(offer);
             offer.allowDuplicate = flag(raw.get("allow-duplicate"));
@@ -254,6 +254,16 @@ final class TradeManager {
             if (rule != null) rules.put(id, rule);
         }
         return offers.isEmpty() ? null : new Pool(pick, offers, rules);
+    }
+
+    /** 取引 1 件を読む。思わぬ書き間違いで例外になっても、その取引だけを飛ばし、設定全体の読み込みは続ける */
+    private TradeOffer parseSafely(Map<?, ?> raw, String where, ItemResolver resolver, int brewQuality) {
+        try {
+            return TradeOffer.parse(raw, where, this::warn, resolver, currency, brewQuality);
+        } catch (RuntimeException ex) {
+            warn(where + ": 読み取れないため、この取引は使いません (" + ex + ")");
+            return null;
+        }
     }
 
     private static boolean flag(Object o) {

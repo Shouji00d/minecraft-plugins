@@ -103,16 +103,19 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         if (tradeListener != null) tradeListener.restoreOpenSessions();
         if (store != null) {
             // 停止時のチャンクの保存はプラグインが止まった後なので、最新の状態と位置をここで記録する
-            if (npcFilter != null && tradeManager != null) saveLoadedVillagers();
+            if (npcFilter != null && tradeManager != null) saveLoadedVillagers(true);
             store.close();
         }
     }
 
-    /** 読み込まれている登録済みの村人の記録を、今の状態・位置に更新する。 */
-    void saveLoadedVillagers() {
+    /**
+     * 読み込まれている登録済みの村人の記録を、今の状態・位置に更新する。
+     * 取引中の村人は、そのプレイヤー向けの値段になっているので記録しない(停止時は値段を戻してあるので includeTrading で含める)。
+     */
+    void saveLoadedVillagers(boolean includeTrading) {
         for (World w : getServer().getWorlds()) {
             for (Villager v : w.getEntitiesByClass(Villager.class)) {
-                // 取引中の村人も、値段は restoreOpenSessions で戻してあるので記録する
+                if (v.isTrading() && !includeTrading) continue;
                 if (v.isValid() && store.isRegistered(v.getUniqueId()) && !npcFilter.isExternalNpc(v)) record(v);
             }
         }

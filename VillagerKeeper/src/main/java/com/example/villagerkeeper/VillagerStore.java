@@ -10,7 +10,9 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
@@ -35,9 +37,13 @@ final class VillagerStore {
         final long dueAt;
         /** 死んだ場所(再起動のあと、元の村人が残っていないかを確かめる)。1.17.1 以前の記録には無いので null */
         final Loc diedAt;
+        /** ここに復活できないときに順に試す、ほかの場所 */
+        final List<Loc> others;
 
-        Pending(VillagerState state, String world, double x, double y, double z, float yaw, long dueAt, Loc diedAt) {
+        Pending(VillagerState state, String world, double x, double y, double z, float yaw, long dueAt, Loc diedAt,
+                List<Loc> others) {
             this.diedAt = diedAt;
+            this.others = List.copyOf(others);
             this.state = state;
             this.world = world;
             this.x = x;
@@ -46,6 +52,17 @@ final class VillagerStore {
             this.yaw = yaw;
             this.dueAt = dueAt;
         }
+    }
+
+    /** 復活位置を次の候補に替える(今の位置は最後に回す)。ほかの候補が無ければそのまま */
+    void nextLocation(UUID id) {
+        Pending p = pending.get(id);
+        if (p == null || p.others.isEmpty()) return;
+        Loc next = p.others.get(0);
+        List<Loc> rest = new ArrayList<>(p.others.subList(1, p.others.size()));
+        rest.add(new Loc(p.world, p.x, p.y, p.z, p.yaw));
+        pending.put(id, new Pending(p.state, next.world(), next.x(), next.y(), next.z(), next.yaw(), p.dueAt, p.diedAt, rest));
+        dirty = true;
     }
 
     /** 最後に確認した位置(バックアップからの復帰に使う) */
@@ -92,6 +109,8 @@ final class VillagerStore {
         return t;
     });
     private volatile boolean dirty;
+    /** 読めなかった villagers.yml の控えも作れなかった。元のファイルを上書きしない */
+    private volatile boolean readOnly;
     /** まだ書き始めていない保存。続けて保存を頼まれたら、最新の内容 1 回分にまとめる */
     private final AtomicReference<Snapshot> queuedSave = new AtomicReference<>();
     private BukkitTask autosave;
@@ -120,7 +139,10 @@ final class VillagerStore {
             // 壊れたファイルを上書きしないよう、退避しておく
             try {
                 Files.copy(file.toPath(), new File(file.getParentFile(), "villagers.broken-" + System.currentTimeMillis() + ".yml").toPath());
-            } catch (IOException ignored) {
+            } catch (IOException copyFailed) {
+                readOnly = true;
+                plugin.getLogger().log(Level.SEVERE, "villagers.yml の控えも作れませんでした。元のファイルを守るため、次に起動するまで"
+                        + "村人の記録を保存しません。ディスクの空きとファイルの権限を確かめて、サーバーを再起動してください", copyFailed);
             }
             return;
         }
@@ -144,10 +166,16 @@ final class VillagerStore {
                 if (id == null || s == null) continue;
                 ConfigurationSection st = s.getConfigurationSection("state");
                 if (st == null) continue;
+                List<Loc> others = new ArrayList<>();
+                ConfigurationSection os = s.getConfigurationSection("others");
+                for (int i = 0; os != null && os.isConfigurationSection(Integer.toString(i)); i++) {
+                    Loc o = Loc.load(os.getConfigurationSection(Integer.toString(i)));
+                    if (o != null) others.add(o);
+                }
                 pending.put(id, new Pending(VillagerState.load(st), s.getString("world"),
                         s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
                         (float) s.getDouble("yaw"), s.getLong("due-at"),
-                        Loc.load(s.getConfigurationSection("died-at"))));
+                        Loc.load(s.getConfigurationSection("died-at")), others));
             }
         }
         ConfigurationSection zs = y.getConfigurationSection("zombies");
@@ -260,6 +288,13 @@ final class VillagerStore {
             cur = next;
         }
         return cur;
+    }
+
+    /** id から今の UUID までの、すべての UUID(古い順。id 自身も含む) */
+    List<UUID> chain(UUID id) {
+        List<UUID> out = new ArrayList<>();
+        for (UUID cur = id; cur != null && out.size() < 1000; cur = successors.get(cur)) out.add(cur);
+        return out;
     }
 
     /** 残しているバックアップに出てくる村人(roots)のたどり道だけを残し、それ以外の記録を消す。 */
@@ -378,6 +413,7 @@ final class VillagerStore {
             s.set("yaw", (double) p.yaw);
             s.set("due-at", p.dueAt);
             if (p.diedAt != null) p.diedAt.save(s.createSection("died-at"));
+            for (int i = 0; i < p.others.size(); i++) p.others.get(i).save(s.createSection("others." + i));
             p.state.save(s.createSection("state"));
         }
         ConfigurationSection zs = y.createSection("zombies");
@@ -396,6 +432,7 @@ final class VillagerStore {
     }
 
     private synchronized void write(String data) {
+        if (readOnly) return;
         try {
             File dir = file.getParentFile();
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("フォルダを作れません: " + dir);
