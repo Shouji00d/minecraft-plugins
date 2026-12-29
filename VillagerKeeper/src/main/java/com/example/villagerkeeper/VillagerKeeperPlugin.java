@@ -1,12 +1,19 @@
 package com.example.villagerkeeper;
 
+import org.bukkit.World;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Villager;
 import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
 
 public final class VillagerKeeperPlugin extends JavaPlugin {
 
     private TradeManager tradeManager;
+    private TradeListener tradeListener;
     private RespawnManager respawnManager;
     private NpcFilter npcFilter;
     private VillagerStore store;
@@ -54,7 +61,8 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         backupManager.load();
         backupManager.backupOnStartup();
 
-        getServer().getPluginManager().registerEvents(new TradeListener(this, tradeManager), this);
+        tradeListener = new TradeListener(this, tradeManager);
+        getServer().getPluginManager().registerEvents(tradeListener, this);
         getServer().getPluginManager().registerEvents(respawnManager, this);
         getServer().getPluginManager().registerEvents(backupManager, this);
         getServer().getPluginManager().registerEvents(levelManager, this);
@@ -81,7 +89,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         // MythicMobs・Brewery はアイテムやレシピの読み込みが遅れることがあるので、作れなかったものがあれば 5 秒後に読み直す
         getServer().getScheduler().runTaskLater(this, () -> {
             if (tradeManager.hadExternalFailures()) {
-                getLogger().info("MythicMobs・Brewery のアイテムを読み直します");
+                getLogger().info("作れなかった取引(MythicMobs・Brewery のアイテム、エンチャントなど)を読み直します");
                 tradeManager.load();
             }
         }, 100L);
@@ -92,10 +100,38 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     public void onDisable() {
         // 復活待ちはファイルに残し、次の起動時に復活させる
         if (respawnManager != null) respawnManager.cancelTasks();
-        if (store != null) store.close();
+        if (tradeListener != null) tradeListener.restoreOpenSessions();
+        if (store != null) {
+            // 停止時のチャンクの保存はプラグインが止まった後なので、最新の状態と位置をここで記録する
+            if (npcFilter != null && tradeManager != null) saveLoadedVillagers(true);
+            store.close();
+        }
     }
 
-    void reloadAll() {
+    /**
+     * 読み込まれている登録済みの村人の記録を、今の状態・位置に更新する。
+     * 取引中の村人は、そのプレイヤー向けの値段になっているので記録しない(停止時は値段を戻してあるので includeTrading で含める)。
+     */
+    void saveLoadedVillagers(boolean includeTrading) {
+        for (World w : getServer().getWorlds()) {
+            for (Villager v : w.getEntitiesByClass(Villager.class)) {
+                if (v.isTrading() && !includeTrading) continue;
+                if (v.isValid() && store.isRegistered(v.getUniqueId()) && !npcFilter.isExternalNpc(v)) record(v);
+            }
+        }
+    }
+
+    /** 設定を読み直す。config.yml の書き方が壊れていれば、今の設定のまま何もせず、その理由を返す。成功なら null。 */
+    String reloadAll() {
+        File file = new File(getDataFolder(), "config.yml");
+        if (file.exists()) {
+            try {
+                new YamlConfiguration().load(file);
+            } catch (IOException | InvalidConfigurationException ex) {
+                getLogger().warning("config.yml を読み込めないため、今の設定のまま続けます: " + ex.getMessage());
+                return String.valueOf(ex.getMessage());
+            }
+        }
         reloadConfig();
         npcFilter.load();
         brewBuyManager.load();
@@ -106,11 +142,17 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         respawnManager.load();
         backupManager.load();
         store.startAutosave(getConfig().getLong("storage.save-interval-seconds", 60L));
+        return null;
     }
 
     /** 村人の現在の状態を登録・保存する(未登録なら登録して「確定」させる)。取引中は保存しない(閉じたときに保存)。 */
     void saveState(Villager villager) {
         if (villager.isTrading()) return;
+        record(villager);
+    }
+
+    private void record(Villager villager) {
+        respawnManager.dropStalePending(villager);
         store.put(villager, VillagerState.capture(villager, tradeManager.pdcKeys()));
     }
 

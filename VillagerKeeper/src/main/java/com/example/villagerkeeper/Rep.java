@@ -18,7 +18,7 @@ final class Rep {
         return switch (t) {
             case MAJOR_NEGATIVE -> 100;
             case MINOR_NEGATIVE -> 200;
-            case MINOR_POSITIVE -> 200;
+            case MINOR_POSITIVE -> 25;    // 1.20.2 で 200 から 25 になった
             case MAJOR_POSITIVE -> 20;
             case TRADING -> 25;
         };

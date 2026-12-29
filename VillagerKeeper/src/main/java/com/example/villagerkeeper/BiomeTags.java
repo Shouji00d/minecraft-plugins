@@ -58,7 +58,7 @@ final class BiomeTags {
     static String typeFromBiome(String b) {
         if (b.contains("desert")) return "desert";
         if (b.contains("savanna") || b.contains("badlands")) return "savanna";
-        if (b.contains("snow") || b.contains("frozen") || b.contains("ice") || b.contains("grove")
+        if (b.contains("snow") || b.contains("frozen") || b.contains("ice") || b.equals("grove")
                 || b.contains("jagged_peaks")) return "snow";
         if (b.contains("taiga") || b.contains("windswept")) return "taiga";
         if (b.contains("jungle") || b.contains("bamboo") || isJungleLike(b)) return "jungle";

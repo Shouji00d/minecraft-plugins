@@ -63,6 +63,11 @@ final class ItemResolver {
         this.brews = brews;
     }
 
+    /** 今は作れない取引として数える(エンチャントが見つからないとき) */
+    void markUnavailable() {
+        externalFailures++;
+    }
+
     int externalFailures() {
         return externalFailures;
     }
@@ -101,18 +106,9 @@ final class ItemResolver {
     // ------------------------------------------------------------------ vanilla / MythicMobs
 
     private Resolved resolvePlain(String s, String text, String where) {
-        int amount = 1;
-        int colon = s.lastIndexOf(':');
-        if (colon > 0) {
-            String head = s.substring(0, colon).trim();
-            String tail = s.substring(colon + 1).trim();
-            boolean headIsPrefixOnly = head.equalsIgnoreCase("mm") || head.equalsIgnoreCase("mythic")
-                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom");
-            if (tail.matches("\\d+") && !headIsPrefixOnly) {
-                amount = Integer.parseInt(tail);
-                s = head;
-            }
-        }
+        String[] split = splitAmount(s);
+        s = split[0];
+        int amount = split[1] == null ? 1 : parseAmount(split[1]);
         if (amount < 1 || amount > 64) {
             warner.warn(where + ": 個数は 1〜64 にしてください (" + text + ")");
             return null;
@@ -147,6 +143,40 @@ final class ItemResolver {
             return null;
         }
         return new Resolved(new ItemStack(mat, amount), mat.name());
+    }
+
+    /** 取引 ID に使うキー(resolve が返す key と同じ)を、アイテムを作らずに文字だけから決める。読めなければ null */
+    static String keyOf(String text) {
+        String s = text.trim();
+        if (s.toLowerCase(Locale.ROOT).startsWith("brew:")) return "brew_" + s.substring(5).split(":")[0].trim();
+        s = splitAmount(s)[0];
+        String lower = s.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("custom:")) return "custom_" + s.substring(7).trim();
+        if (lower.startsWith("mm:") || lower.startsWith("mythic:")) return "mm_" + s.substring(s.indexOf(':') + 1).trim();
+        Material mat = Material.matchMaterial(s);
+        return mat == null ? null : mat.name();
+    }
+
+    /** "アイテム名:個数" → {アイテム名, 個数}。個数が無ければ {アイテム名, null} */
+    private static String[] splitAmount(String s) {
+        int colon = s.lastIndexOf(':');
+        if (colon > 0) {
+            String head = s.substring(0, colon).trim();
+            String tail = s.substring(colon + 1).trim();
+            boolean headIsPrefixOnly = head.equalsIgnoreCase("mm") || head.equalsIgnoreCase("mythic")
+                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom");
+            if (tail.matches("\\d+") && !headIsPrefixOnly) return new String[]{head, tail};
+        }
+        return new String[]{s, null};
+    }
+
+    /** 個数(数字だけの文字列)を読む。桁が大きすぎれば -1(個数の範囲外として警告される) */
+    private static int parseAmount(String digits) {
+        try {
+            return Integer.parseInt(digits);
+        } catch (NumberFormatException ex) {
+            return -1;
+        }
     }
 
     private ItemStack mythicItem(String name, String where) {
@@ -212,7 +242,8 @@ final class ItemResolver {
                 warner.warn(where + ": material・name・model を書いてください");
                 continue;
             }
-            String texture = c.getString("texture");
+            String texture = c.isSet("texture") ? c.getString("texture") : null;
+            // 書いていない項目に、jar に同梱の config.yml の値が使われないよう、isSet で確かめてから読む
             String matName = c.getString("material", texture != null ? "PLAYER_HEAD" : "");
             Material mat = Material.matchMaterial(matName);
             if (mat == null || mat.isAir() || !mat.isItem()) {
@@ -222,9 +253,9 @@ final class ItemResolver {
             ItemStack item = new ItemStack(mat, 1);
             ItemMeta meta = item.getItemMeta();
             if (meta != null) {
-                String name = c.getString("name");
+                String name = c.isSet("name") ? c.getString("name") : null;
                 if (name != null) meta.setDisplayName(color(name));
-                Object model = c.contains("model") ? c.get("model") : c.get("custom-model-data");
+                Object model = c.isSet("model") ? c.get("model") : c.isSet("custom-model-data") ? c.get("custom-model-data") : null;
                 if (model != null) {
                     try {
                         meta.setCustomModelData(Integer.parseInt(model.toString().trim()));
@@ -232,7 +263,7 @@ final class ItemResolver {
                         warner.warn(where + ": model は数字で書いてください (" + model + ")");
                     }
                 }
-                List<String> lore = c.getStringList("lore");
+                List<String> lore = c.isSet("lore") ? c.getStringList("lore") : List.of();
                 if (!lore.isEmpty()) meta.setLore(lore.stream().map(ItemResolver::color).toList());
                 if (texture != null) {
                     if (meta instanceof SkullMeta skull) {

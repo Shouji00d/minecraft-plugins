@@ -264,6 +264,7 @@ final class BrewBuyManager {
         if (index < 0) return false;   // 村人の取引に無い古い取引(取引欄を計算し直す前のもの)は通さない
         if (current.size() != offers.size()) return true;
         TradeManager.TradeOffer o = offers.get(index);
+        if (o.heldBrew) return false;   // Brewery が動いておらず、本物のお酒か確かめられない
         if (!o.isBuyBrew()) return true;
         ItemStack input = inventory == null ? null : singleInput(inventory);
         if (input == null) return false;

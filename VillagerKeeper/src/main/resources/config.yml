@@ -459,7 +459,7 @@ trades:
   # 値段のばらつき: 村人(行商人も)ごとに、普通の取引の値段を ±この割合でばらつかせる(0.2 なら ±20%)。0 で無効
   #   対象: price の取引、buy にエメラルドなどの通貨を直接書いた取引(払う通貨の個数)、
   #         品物を買い取る取引(sell が通貨・reward。プレイヤーが払う品物の個数)
-  #   対象外: お酒(sell-brew・buy-brew)、random-enchant・random-book(もともと値段がランダム)
+  #   対象外: お酒(sell-brew・buy-brew)、random-enchant・random-book(もともと値段がランダム)、random-dye・random-color
   #   値段は取引が選ばれたときに村人ごとに決まり、取引を引き直すまで同じです。
   #   差額で儲からないように、同じ品物を「どこかの村人が売る」かつ「どこかの村人が買い取る」ときは、
   #   その品物の取引はプレイヤーに不利な向き(売値は高く、買い取りは多く払わせる)にだけばらつかせます。
@@ -479,7 +479,7 @@ trades:
   #         fletcher, leatherworker, librarian, mason, shepherd,
   #         toolsmith, weaponsmith
   #
-  # レベル: 1=見習い 2=熟練者 3=ベテラン 4=専門家 5=達人
+  # レベル: 1=新米 2=見習い 3=一人前 4=熟練者 5=達人
   #
   # 1 レベルの書き方:
   #   pick:   このレベルで選ぶ数(候補より多ければ全部)
@@ -520,11 +520,13 @@ trades:
   #                      例: pick: 4 で always 2 つ + slot「売り」5 つ + slot「買い」5 つ → 決まった 2 つ + 売り 1 + 買い 1
   #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
   #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
+  #                      サーバーに無いエンチャントが 1 つでもあれば、その取引は並べない
   #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
   #                      price にそのレベルを足す(例 price: 13 + random-enchant: 5-19 → 18〜32)
   #   random-book:       true でバニラの司書と同じランダムなエンチャントの本を売る。
   #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
   #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
+  #                      1 つも見つからなければ、その取引は並べない
   #   random-dye:        true で革の防具をバニラの革細工師と同じランダムな色に染める
   #   random-color:      true で白い羊毛・カーペット・ベッド・旗など(WHITE_ で始まるもの)を、
   #                      バニラの羊飼いと同じく 16 色のどれかにする
@@ -548,7 +550,9 @@ trades:
   #   値上がり・割引を掛け、通貨アイテムに分け直して表示します。
   #   例: price 200 の取引を村の英雄 I で開く → 200 - 60 = 140 → エメラルド 50 + エメラルドペーパー 1
   #   評判と需要の効き具合は price-multiplier で決まります(0 にすると評判・需要では動かず、村の英雄だけ効く)。
-  #   buy で通貨アイテムを直接書いた取引は、バニラどおり 1 欄目の個数に掛かります。
+  #   buy にエメラルドブロックなどの通貨アイテムを直接書いた取引も、同じように金額で計算します
+  #   (例: エメラルドペーパー 13 枚 = 1170 から評判で 25 引き → 1145)。
+  #   ちょうど分けられない金額は、分けられる一番近い金額まで上げます(1145 → ペーパー 12 + ブロック 8 = 1152)。
   professions:
 
     # 農民(Excel の「農民」シートから作成)
@@ -590,12 +594,14 @@ trades:
             sell: EMERALD:1
             max-uses: 32
             xp: 5
+            price-multiplier: 0
             biome: taiga
           # グロウベリー
           - buy: [GLOW_BERRIES:11]
             sell: EMERALD:1
             max-uses: 32
             xp: 5
+            price-multiplier: 0
             biome: savanna
           # コーラスフルーツ
           - buy: [CHORUS_FRUIT:5]
@@ -1012,6 +1018,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
             group: 通常取引
           - buy: [EMERALD:1]
             sell: COOKED_PORKCHOP:5
@@ -2392,10 +2399,12 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            price-multiplier: 0
           - buy: [GLOW_BERRIES:10]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            price-multiplier: 0
           - buy: [CHORUS_FRUIT:4]
             sell: EMERALD:1
             max-uses: 12
@@ -3591,6 +3600,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            price-multiplier: 0
           - buy: [STICK:32]
             sell: EMERALD:1
             max-uses: 16
@@ -4158,6 +4168,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            price-multiplier: 0
           - buy: [LEATHER:6]
             sell: EMERALD:1
             max-uses: 16
@@ -4795,28 +4806,28 @@ trades:
             max-uses: 2
             xp: 30
             biome: ocean
-          # ランダムなエンチャント(値段 8 + レベル)
+          # ランダムなエンチャント(値段 16 + レベル)
           - price: 16
             sell: NETHERITE_HELMET:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          # ランダムなエンチャント(値段 16 + レベル)
+          # ランダムなエンチャント(値段 32 + レベル)
           - price: 32
             sell: NETHERITE_CHESTPLATE:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          # ランダムなエンチャント(値段 14 + レベル)
+          # ランダムなエンチャント(値段 28 + レベル)
           - price: 28
             sell: NETHERITE_LEGGINGS:1
             random-enchant: 5-19
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
-          # ランダムなエンチャント(値段 8 + レベル)
+          # ランダムなエンチャント(値段 16 + レベル)
           - price: 16
             sell: NETHERITE_BOOTS:1
             random-enchant: 5-19
@@ -5545,6 +5556,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 3
+            price-multiplier: 0
           - buy: [IRON_INGOT:4]
             sell: EMERALD:1
             max-uses: 12
@@ -5554,6 +5566,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 20
+            price-multiplier: 0
           # 誰も取引しないから調整
           - buy: [DIAMOND:4]
             sell: EMERALD_BLOCK:1
@@ -5684,7 +5697,7 @@ trades:
             xp: 10
             price-multiplier: 0.2
             group: [ドラクエ系, アトリエ系, モンハン系]
-          # ランダムなエンチャント(値段 12 + レベル)
+          # ランダムなエンチャント(値段 13 + レベル)
           - price: 13
             sell: DIAMOND_AXE:1
             random-enchant: 15-30
@@ -5933,6 +5946,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            price-multiplier: 0
           - buy: [EMERALD:1, COD:6]
             sell: COOKED_COD:6
             max-uses: 16
@@ -5949,9 +5963,9 @@ trades:
             biome: swamp
       2:
         trades:
-          - buy: [COD:15]
+          - buy: [COD:8]
             sell: EMERALD:1
-            max-uses: 16
+            max-uses: 24
             xp: 10
           - buy: [EMERALD:1, SALMON:6]
             sell: COOKED_SALMON:6
@@ -5969,9 +5983,9 @@ trades:
             biome: warm_ocean
       3:
         trades:
-          - buy: [SALMON:13]
+          - buy: [SALMON:8]
             sell: EMERALD:1
-            max-uses: 16
+            max-uses: 24
             xp: 20
           # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
@@ -5989,20 +6003,38 @@ trades:
             biome: ocean
       4:
         trades:
-          - buy: [TROPICAL_FISH:6]
+          - buy: [TROPICAL_FISH:4]
             sell: EMERALD:1
-            max-uses: 12
+            max-uses: 16
             xp: 30
+          - buy: [EMERALD:10]
+            sell: BARREL:1
+            max-uses: 4
+            xp: 10
+          # ランダムなエンチャント(値段 10 + レベル)。レベル 3 の釣り竿を持っていても並ぶように allow-duplicate を付ける
+          - price: 10
+            sell: FISHING_ROD:1
+            random-enchant: 20-30
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            allow-duplicate: true
       5:
         trades:
-          - buy: [PUFFERFISH:4]
+          - buy: [PUFFERFISH:3]
             sell: EMERALD:1
-            max-uses: 12
+            max-uses: 16
             xp: 30
           - buy: [OAK_BOAT:1]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+          # エンチャント無しの釣り竿
+          - price: 15
+            sell: FISHING_ROD:1
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
           # 【例】暖かい海:海洋の心
           - buy: [EMERALD_BLOCK:30]
             sell: HEART_OF_THE_SEA:1
@@ -6035,6 +6067,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+            price-multiplier: 0
             always: true
           - buy: [EMERALD:2]
             sell: BOW:1
@@ -6162,7 +6195,7 @@ trades:
             max-uses: 12
             xp: 10
             slot: キノコ販売
-          # キノコの販売(1 枠ランダム): 歪んだキノコ
+          # キノコの販売(1 枠ランダム): mm:Deck1up
           - buy: ["mm:1EBc_hikikaekenn:6"]
             sell: "mm:Deck1up:1"
             max-uses: 1
@@ -6170,7 +6203,7 @@ trades:
             weight: 0.1
             slot: キノコ販売
             biome: swamp
-          # キノコの販売(1 枠ランダム): 歪んだキノコ
+          # キノコの販売(1 枠ランダム): mm:DeckPup
           - buy: [EMERALD:17]
             sell: "mm:DeckPup:1"
             max-uses: 3
@@ -6653,26 +6686,31 @@ trades:
       2:
         pick: 3
         trades:
-          - buy: [WHITE_DYE:12]
-            sell: EMERALD:2
+          - buy: [WHITE_DYE:10]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [GRAY_DYE:8]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [GRAY_DYE:5]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [BLACK_DYE:4]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [BLACK_DYE:3]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [LIGHT_BLUE_DYE:5]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [LIGHT_BLUE_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
-          - buy: [LIME_DYE:4]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [LIME_DYE:3]
+            sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           # ウールリボン
           - price: 4
             sell: "mm:Craft_Wool_Helmet:1"
@@ -6714,26 +6752,31 @@ trades:
       3:
         pick: 3
         trades:
-          - buy: [RED_DYE:10]
+          - buy: [RED_DYE:9]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [LIGHT_GRAY_DYE:10]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [LIGHT_GRAY_DYE:6]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [PINK_DYE:10]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [PINK_DYE:6]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [YELLOW_DYE:6]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [YELLOW_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
-          - buy: [ORANGE_DYE:8]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [ORANGE_DYE:5]
+            sell: EMERALD:1
             max-uses: 16
             xp: 20
+            price-multiplier: 0
           # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BED:1
@@ -6744,30 +6787,36 @@ trades:
       4:
         pick: 3
         trades:
-          - buy: [BROWN_DYE:12]
-            sell: EMERALD:2
+          - buy: [BROWN_DYE:7]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [PURPLE_DYE:6]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [PURPLE_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [BLUE_DYE:12]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [BLUE_DYE:7]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           - buy: [GREEN_DYE:3]
-            sell: EMERALD:2
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [MAGENTA_DYE:6]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [MAGENTA_DYE:4]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [CYAN_DYE:4]
-            sell: EMERALD:2
+            price-multiplier: 0
+          - buy: [CYAN_DYE:3]
+            sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BANNER:1
@@ -6938,6 +6987,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 10
+            price-multiplier: 0
           # ランダムな色に染めた革装備
           - buy: [EMERALD:5]
             sell: LEATHER_HELMET:1
@@ -7404,6 +7454,7 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           - buy: [EMERALD:1]
             sell: CHISELED_STONE_BRICKS:4
             max-uses: 16
@@ -7470,6 +7521,7 @@ trades:
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            price-multiplier: 0
           - buy: [POPPED_CHORUS_FRUIT:12]
             sell: EMERALD:1
             max-uses: 12
@@ -7545,7 +7597,7 @@ trades:
   #   村人と違って登録・保存はしません。選ばれた取引はその行商人が消えるまでのもので、
   #   /vk reload で設定を変えても、すでにいる行商人の取引は変わりません(次にスポーンした行商人から)。
   #   buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は行商人には使えません。
-  #   trades が空なら何もしません(バニラのまま)。
+  #   trades が空・この項目ごと消した・enabled: false のときは何もしません(バニラのまま)。
   #   例:
   #   wandering-trader:
   #     pick: 2
@@ -7964,7 +8016,7 @@ leveling:
 #  reputation: 評判の良し悪し
 #    評判の点数はバニラと同じ式です:
 #      大きな好評×5 + 小さな好評 + 取引 - 小さな悪評 - 大きな悪評×5
-#    (最高 325、最低 -700。バニラではアイアンゴーレムが -100 以下で襲ってきます)
+#    (最高 150、最低 -700。バニラではアイアンゴーレムが -100 以下で襲ってきます)
 #    good 以上を「良い状態」、bad 以下を「悪い状態」とし、0 とそれぞれの間は直線で変わります。
 #    例: 評判 50 なら、プレイヤーの経験値は 100% と 300% の中間の 200%。
 #
@@ -8095,7 +8147,7 @@ brew-sell:
 #  リスポーンしません。詰め込みすぎによる圧死も、下の no-respawn-causes により
 #  リスポーンしません(いらない村人の処分に使えます)。
 #  それ以外(襲撃者、ゾンビ、窒息、void、落下、溶岩、雷、/kill など)で死んだ村人は、
-#  職業・レベル・経験値・取引・名前を引き継いで復活します。
+#  職業・レベル・経験値・取引・名前を引き継いで復活します。評判(ゾンビ村人を治療した割引など)は引き継ぎません。
 #  直前にプレイヤーが殴っていても、最後に襲撃者やゾンビなどのモブに倒された場合は
 #  プレイヤー以外の死として復活します。
 # ---------------------------------------------------------------------
@@ -8107,15 +8159,20 @@ respawn:
   # false: すべての村人を復活させる
   only-employed: true
 
-  # 死んでから復活するまでの秒数
-  delay-seconds: 5
+  # 死んでから復活するまでの秒数(660 = 11 分)
+  #   復活した村人は、在庫の補充回数(1 日 2 回まで)の記録が新しくなります。短くすると、売り切れの村人を溶岩などで
+  #   死なせて、すぐ補充させることができてしまいます。バニラの村人は、最後の補充から 10 分(600 秒)たつと
+  #   また補充できるようになるので、600 より長くしておくと、死なせても早く補充されることはありません。
+  delay-seconds: 660
 
   # 復活させる場所の優先順。上から順に使える場所を探します。
-  # どの場所も、ブロックに埋まる・溶岩や火の中・ワールドの高さの外なら使いません。
+  # どの場所も、ブロックに埋まる・溶岩や火や焚き火の中・サボテンなどの傷つくブロック・マグマブロックの上・
+  # ワールドの高さや境界の外なら使いません。復活するときに使えなくなっていた・ほかのプラグインに止められたときは、
+  # 次の場所を順に試します(最後は必ずワールドの初期スポーン地点。そこが埋まっていれば、その近く)。
   #   death       … 死んだ場所(下の unsafe-death-causes で死んだときは使わない)
   #   bed         … その村人が使っていたベッド
   #   job_site    … その村人の職業ブロック
-  #   world_spawn … ワールドの初期スポーン地点
+  #   world_spawn … ワールドの初期スポーン地点(ネザーとエンドでは、メインのワールドの初期スポーン地点)
   locations:
     - death
     - bed
@@ -8148,6 +8205,8 @@ respawn:
     - DROWNING
     - FREEZE
     - CONTACT
+    - CAMPFIRE
+    - WORLD_BORDER
 
   # false(既定): バニラどおり、ゾンビに倒されるとゾンビ村人になることがある。
   #   治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない。
@@ -8185,7 +8244,7 @@ storage:
 #        all  … すべて
 #    /vk backup restore <番号> [here] [force] [@世代]
 #        バックアップの位置に戻します。here を付けると自分の位置に戻します
-#        生きている・ゾンビ化中・自動で復活する予定の村人は、二重にならないよう戻せません
+#        生きている・ゾンビ化中の村人は、二重にならないよう戻せません。自動で復活する予定の村人は force で待たずに戻せます
 #        force … チャンクが読み込まれておらず確かめられない村人も戻す(二重になることがあるので注意)
 #    /vk backup now    … 今すぐバックアップを作る
 #    /vk backup files  … 世代の一覧(@1 が最新、@2 がその前 …)

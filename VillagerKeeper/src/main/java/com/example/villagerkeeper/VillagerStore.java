@@ -10,12 +10,15 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 
 /**
@@ -32,8 +35,15 @@ final class VillagerStore {
         final double x, y, z;
         final float yaw;
         final long dueAt;
+        /** 死んだ場所(再起動のあと、元の村人が残っていないかを確かめる)。1.17.1 以前の記録には無いので null */
+        final Loc diedAt;
+        /** ここに復活できないときに順に試す、ほかの場所 */
+        final List<Loc> others;
 
-        Pending(VillagerState state, String world, double x, double y, double z, float yaw, long dueAt) {
+        Pending(VillagerState state, String world, double x, double y, double z, float yaw, long dueAt, Loc diedAt,
+                List<Loc> others) {
+            this.diedAt = diedAt;
+            this.others = List.copyOf(others);
             this.state = state;
             this.world = world;
             this.x = x;
@@ -42,6 +52,27 @@ final class VillagerStore {
             this.yaw = yaw;
             this.dueAt = dueAt;
         }
+    }
+
+    /** 復活位置を次の候補に替える(今の位置は最後に回す)。ほかの候補が無ければそのまま */
+    void nextLocation(UUID id) {
+        Pending p = pending.get(id);
+        if (p == null || p.others.isEmpty()) return;
+        Loc next = p.others.get(0);
+        List<Loc> rest = new ArrayList<>(p.others.subList(1, p.others.size()));
+        rest.add(new Loc(p.world, p.x, p.y, p.z, p.yaw));
+        pending.put(id, new Pending(p.state, next.world(), next.x(), next.y(), next.z(), next.yaw(), p.dueAt, p.diedAt, rest));
+        dirty = true;
+    }
+
+    /** 復活位置の最後の候補に loc を加える(もう候補にあれば何もしない)。古い版が書いた復活待ちには、最後の手段の場所が無いため */
+    void addFallback(UUID id, Loc loc) {
+        Pending p = pending.get(id);
+        if (p == null || loc == null || p.others.contains(loc) || loc.equals(new Loc(p.world, p.x, p.y, p.z, p.yaw))) return;
+        List<Loc> others = new ArrayList<>(p.others);
+        others.add(loc);
+        pending.put(id, new Pending(p.state, p.world, p.x, p.y, p.z, p.yaw, p.dueAt, p.diedAt, others));
+        dirty = true;
     }
 
     /** 最後に確認した位置(バックアップからの復帰に使う) */
@@ -69,7 +100,14 @@ final class VillagerStore {
     record Death(long at, String cause) {
     }
 
+    record Cured(long at, VillagerState state) {
+    }
+
+    record Replaced(long at, UUID by) {
+    }
+
     private static final long DEATH_RECORD_DAYS = 90L;
+    private static final long CURED_RECORD_DAYS = 7L;
 
     private final VillagerKeeperPlugin plugin;
     private final File file;
@@ -82,12 +120,20 @@ final class VillagerStore {
     private final Map<UUID, Pending> pending = new HashMap<>();
     /** ゾンビ村人になった村人(キーはゾンビ村人の UUID)。治療されたら元の登録を戻す */
     private final Map<UUID, VillagerState> zombies = new HashMap<>();
+    /** 治療したゾンビ村人の UUID → 治療前の記録。治療の直後にサーバーが落ちてゾンビ村人に戻ったときに使う */
+    private final Map<UUID, Cured> cured = new HashMap<>();
+    /** 復活・ゾンビ化・治療で UUID が変わったときの、前の UUID → 次の UUID。落ちたあとに前の姿も残っていたら、片付けるのに使う */
+    private final Map<UUID, Replaced> replaced = new HashMap<>();
     private final ExecutorService writer = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "VillagerKeeper-save");
         t.setDaemon(true);
         return t;
     });
-    private boolean dirty;
+    private volatile boolean dirty;
+    /** 読めなかった villagers.yml の控えも作れなかった。元のファイルを上書きしない */
+    private volatile boolean readOnly;
+    /** まだ書き始めていない保存。続けて保存を頼まれたら、最新の内容 1 回分にまとめる */
+    private final AtomicReference<Snapshot> queuedSave = new AtomicReference<>();
     private BukkitTask autosave;
 
     VillagerStore(VillagerKeeperPlugin plugin) {
@@ -105,6 +151,8 @@ final class VillagerStore {
         locations.clear();
         successors.clear();
         deaths.clear();
+        cured.clear();
+        replaced.clear();
         if (!file.exists()) return;
         YamlConfiguration y = new YamlConfiguration();
         try {
@@ -114,7 +162,10 @@ final class VillagerStore {
             // 壊れたファイルを上書きしないよう、退避しておく
             try {
                 Files.copy(file.toPath(), new File(file.getParentFile(), "villagers.broken-" + System.currentTimeMillis() + ".yml").toPath());
-            } catch (IOException ignored) {
+            } catch (IOException copyFailed) {
+                readOnly = true;
+                plugin.getLogger().log(Level.SEVERE, "villagers.yml の控えも作れませんでした。元のファイルを守るため、次に起動するまで"
+                        + "村人の記録を保存しません。ディスクの空きとファイルの権限を確かめて、サーバーを再起動してください", copyFailed);
             }
             return;
         }
@@ -138,9 +189,16 @@ final class VillagerStore {
                 if (id == null || s == null) continue;
                 ConfigurationSection st = s.getConfigurationSection("state");
                 if (st == null) continue;
+                List<Loc> others = new ArrayList<>();
+                ConfigurationSection os = s.getConfigurationSection("others");
+                for (int i = 0; os != null && os.isConfigurationSection(Integer.toString(i)); i++) {
+                    Loc o = Loc.load(os.getConfigurationSection(Integer.toString(i)));
+                    if (o != null) others.add(o);
+                }
                 pending.put(id, new Pending(VillagerState.load(st), s.getString("world"),
                         s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
-                        (float) s.getDouble("yaw"), s.getLong("due-at")));
+                        (float) s.getDouble("yaw"), s.getLong("due-at"),
+                        Loc.load(s.getConfigurationSection("died-at")), others));
             }
         }
         ConfigurationSection zs = y.getConfigurationSection("zombies");
@@ -149,6 +207,25 @@ final class VillagerStore {
                 UUID id = uuid(k);
                 ConfigurationSection s = zs.getConfigurationSection(k);
                 if (id != null && s != null) zombies.put(id, VillagerState.load(s));
+            }
+        }
+        ConfigurationSection cs = y.getConfigurationSection("cured");
+        if (cs != null) {
+            long cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(CURED_RECORD_DAYS);
+            for (String k : cs.getKeys(false)) {
+                UUID id = uuid(k);
+                ConfigurationSection s = cs.getConfigurationSection(k);
+                if (id == null || s == null || s.getLong("at") < cutoff) continue;
+                cured.put(id, new Cured(s.getLong("at"), VillagerState.load(s)));
+            }
+        }
+        ConfigurationSection rs = y.getConfigurationSection("replaced");
+        if (rs != null) {
+            long cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(DEATH_RECORD_DAYS);
+            for (String k : rs.getKeys(false)) {
+                UUID id = uuid(k), by = uuid(rs.getString(k + ".by", ""));
+                long at = rs.getLong(k + ".at");
+                if (id != null && by != null && at >= cutoff) replaced.put(id, new Replaced(at, by));
             }
         }
         ConfigurationSection succ = y.getConfigurationSection("successors");
@@ -189,7 +266,7 @@ final class VillagerStore {
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
         }
-        write(serialize());
+        write(serialize(new Snapshot()));
     }
 
     // ------------------------------------------------------------------ registry
@@ -244,6 +321,11 @@ final class VillagerStore {
         dirty = true;
     }
 
+    /** link の取り消し(新しい UUID の村人・ゾンビ村人が、結局いなかったとき)。 */
+    void unlink(UUID from) {
+        if (successors.remove(from) != null) dirty = true;
+    }
+
     /** 古い UUID から、今のその村人の UUID をたどる。 */
     UUID resolve(UUID id) {
         UUID cur = id;
@@ -253,6 +335,13 @@ final class VillagerStore {
             cur = next;
         }
         return cur;
+    }
+
+    /** id から今の UUID までの、すべての UUID(古い順。id 自身も含む) */
+    List<UUID> chain(UUID id) {
+        List<UUID> out = new ArrayList<>();
+        for (UUID cur = id; cur != null && out.size() < 1000; cur = successors.get(cur)) out.add(cur);
+        return out;
     }
 
     /** 残しているバックアップに出てくる村人(roots)のたどり道だけを残し、それ以外の記録を消す。 */
@@ -312,6 +401,82 @@ final class VillagerStore {
         return s;
     }
 
+    /** 治療した: ゾンビ化中の記録から外し、しばらく控えておく。 */
+    VillagerState cureZombie(UUID zombieId) {
+        VillagerState s = zombies.remove(zombieId);
+        if (s != null) {
+            cured.put(zombieId, new Cured(System.currentTimeMillis(), s));
+            saveAsync();
+        }
+        return s;
+    }
+
+    boolean wasCured(UUID zombieId) {
+        return cured.containsKey(zombieId);
+    }
+
+    /** 治療したはずのゾンビ村人がまだいた: ゾンビ化中の記録に戻す。 */
+    void uncureZombie(UUID zombieId) {
+        Cured c = cured.remove(zombieId);
+        if (c == null) return;
+        zombies.put(zombieId, c.state());
+        successors.remove(zombieId);
+        saveAsync();
+    }
+
+    // ------------------------------------------------------------------ 姿が変わった村人
+
+    /** old の代わりに by が現れた。 */
+    void putReplaced(UUID old, UUID by) {
+        replaced.put(old, new Replaced(System.currentTimeMillis(), by));
+        dirty = true;
+    }
+
+    void removeReplaced(UUID old) {
+        if (replaced.remove(old) != null) dirty = true;
+    }
+
+    /** old のあとの姿で、復活待ちになっているもの。無ければ null */
+    UUID pendingAfter(UUID old) {
+        Replaced r = replaced.get(old);
+        for (int i = 0; r != null && i < 1000; i++) {
+            if (pending.containsKey(r.by())) return r.by();
+            r = replaced.get(r.by());
+        }
+        return null;
+    }
+
+    /** id とその後の UUID のうち、復活待ちになっているもの(新しいものを優先)。無ければ null */
+    UUID pendingInChain(UUID id) {
+        UUID found = null;
+        for (UUID u : chain(id)) if (pending.containsKey(u)) found = u;
+        return found;
+    }
+
+    /** old の次の姿として現れた、今の UUID。姿が変わっていなければ null */
+    UUID replacementOf(UUID old) {
+        UUID cur = null;
+        Replaced r = replaced.get(old);
+        for (int i = 0; r != null && i < 1000; i++) {
+            cur = r.by();
+            r = replaced.get(cur);
+        }
+        return cur;
+    }
+
+    /** 姿が変わって id になった村人の、前の UUID */
+    List<UUID> replacedBy(UUID id) {
+        List<UUID> out = new ArrayList<>();
+        UUID cur = id;
+        for (int i = 0; cur != null && i < 1000; i++) {
+            UUID before = null;
+            for (Map.Entry<UUID, Replaced> e : replaced.entrySet()) if (e.getValue().by().equals(cur)) before = e.getKey();
+            if (before != null) out.add(before);
+            cur = before;
+        }
+        return out;
+    }
+
     int zombieCount() {
         return zombies.size();
     }
@@ -319,27 +484,51 @@ final class VillagerStore {
     // ------------------------------------------------------------------ io
 
     void saveAsync() {
-        String data = serialize();
+        Snapshot now = new Snapshot();
         dirty = false;
         if (writer.isShutdown()) {
-            write(data);
-        } else {
-            writer.execute(() -> write(data));
+            write(serialize(now));
+            return;
         }
+        if (queuedSave.getAndSet(now) != null) return;
+        writer.execute(() -> {
+            try {
+                write(serialize(queuedSave.getAndSet(null)));
+            } catch (RuntimeException ex) {
+                dirty = true;   // 次の自動保存でやり直す
+                plugin.getLogger().log(Level.SEVERE, "villagers.yml を保存できませんでした", ex);
+            }
+        });
     }
 
-    private String serialize() {
+    /**
+     * 保存する内容の写し。YAML にする処理は村人が多いと重いので、メインスレッドでは表だけを写し、書き込みスレッドで文字にする。
+     * 中の VillagerState・Pending などは、作ったあと書き換えない(更新は新しいものに置き換える)。
+     */
+    private final class Snapshot {
+        final Map<UUID, VillagerState> registered = new HashMap<>(VillagerStore.this.registered);
+        final Map<UUID, Long> updatedAt = new HashMap<>(VillagerStore.this.updatedAt);
+        final Map<UUID, Loc> locations = new HashMap<>(VillagerStore.this.locations);
+        final Map<UUID, Pending> pending = new HashMap<>(VillagerStore.this.pending);
+        final Map<UUID, VillagerState> zombies = new HashMap<>(VillagerStore.this.zombies);
+        final Map<UUID, UUID> successors = new HashMap<>(VillagerStore.this.successors);
+        final Map<UUID, Death> deaths = new HashMap<>(VillagerStore.this.deaths);
+        final Map<UUID, Cured> cured = new HashMap<>(VillagerStore.this.cured);
+        final Map<UUID, Replaced> replaced = new HashMap<>(VillagerStore.this.replaced);
+    }
+
+    private static String serialize(Snapshot data) {
         YamlConfiguration y = new YamlConfiguration();
         ConfigurationSection reg = y.createSection("villagers");
-        for (Map.Entry<UUID, VillagerState> e : registered.entrySet()) {
+        for (Map.Entry<UUID, VillagerState> e : data.registered.entrySet()) {
             ConfigurationSection s = reg.createSection(e.getKey().toString());
-            s.set("updated", updatedAt.getOrDefault(e.getKey(), 0L));
-            Loc loc = locations.get(e.getKey());
+            s.set("updated", data.updatedAt.getOrDefault(e.getKey(), 0L));
+            Loc loc = data.locations.get(e.getKey());
             if (loc != null) loc.save(s.createSection("location"));
             e.getValue().save(s);
         }
         ConfigurationSection pend = y.createSection("pending");
-        for (Map.Entry<UUID, Pending> e : pending.entrySet()) {
+        for (Map.Entry<UUID, Pending> e : data.pending.entrySet()) {
             Pending p = e.getValue();
             ConfigurationSection s = pend.createSection(e.getKey().toString());
             s.set("world", p.world);
@@ -348,16 +537,30 @@ final class VillagerStore {
             s.set("z", p.z);
             s.set("yaw", (double) p.yaw);
             s.set("due-at", p.dueAt);
+            if (p.diedAt != null) p.diedAt.save(s.createSection("died-at"));
+            for (int i = 0; i < p.others.size(); i++) p.others.get(i).save(s.createSection("others." + i));
             p.state.save(s.createSection("state"));
         }
         ConfigurationSection zs = y.createSection("zombies");
-        for (Map.Entry<UUID, VillagerState> e : zombies.entrySet()) {
+        for (Map.Entry<UUID, VillagerState> e : data.zombies.entrySet()) {
             e.getValue().save(zs.createSection(e.getKey().toString()));
         }
+        ConfigurationSection cs = y.createSection("cured");
+        for (Map.Entry<UUID, Cured> e : data.cured.entrySet()) {
+            ConfigurationSection s = cs.createSection(e.getKey().toString());
+            s.set("at", e.getValue().at());
+            e.getValue().state().save(s);
+        }
+        ConfigurationSection rs = y.createSection("replaced");
+        for (Map.Entry<UUID, Replaced> e : data.replaced.entrySet()) {
+            ConfigurationSection s = rs.createSection(e.getKey().toString());
+            s.set("at", e.getValue().at());
+            s.set("by", e.getValue().by().toString());
+        }
         ConfigurationSection succ = y.createSection("successors");
-        for (Map.Entry<UUID, UUID> e : successors.entrySet()) succ.set(e.getKey().toString(), e.getValue().toString());
+        for (Map.Entry<UUID, UUID> e : data.successors.entrySet()) succ.set(e.getKey().toString(), e.getValue().toString());
         ConfigurationSection ds = y.createSection("deaths");
-        for (Map.Entry<UUID, Death> e : deaths.entrySet()) {
+        for (Map.Entry<UUID, Death> e : data.deaths.entrySet()) {
             ConfigurationSection s = ds.createSection(e.getKey().toString());
             s.set("at", e.getValue().at());
             s.set("cause", e.getValue().cause());
@@ -366,6 +569,7 @@ final class VillagerStore {
     }
 
     private synchronized void write(String data) {
+        if (readOnly) return;
         try {
             File dir = file.getParentFile();
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("フォルダを作れません: " + dir);
@@ -377,6 +581,7 @@ final class VillagerStore {
                 Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException ex) {
+            dirty = true;   // 次の自動保存でやり直す
             plugin.getLogger().log(Level.SEVERE, "villagers.yml を保存できませんでした", ex);
         }
     }

@@ -148,7 +148,7 @@ final class JobsBridge implements Listener {
     }
 
     boolean levelBonusActive() {
-        return registered && getLevel != null && !bonusJobs.isEmpty()
+        return enabled && registered && getLevel != null && !bonusJobs.isEmpty()
                 && (villagerPerLevel > 0 || playerPerLevel > 0);
     }
 

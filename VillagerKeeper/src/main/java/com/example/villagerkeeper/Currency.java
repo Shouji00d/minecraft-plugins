@@ -108,6 +108,17 @@ final class Currency {
         return null;
     }
 
+    /** value 以下で、分けられる一番高い金額に分ける(値上がりで取引欄に収まらなくなったとき用)。min より下がるなら null。 */
+    List<ItemStack> splitPriceBelow(int value, int maxSlots, int min) {
+        if (units.isEmpty()) return null;
+        long most = 64L * units.get(0).value() + (maxSlots >= 2 && units.size() >= 2 ? 64L * units.get(1).value() : 0);
+        for (int v = (int) Math.min(value, most); v >= Math.max(1, min); v--) {
+            List<ItemStack> coins = splitPrice(v, maxSlots);
+            if (coins != null) return coins;
+        }
+        return null;
+    }
+
     /** 村人が払う金額を、1 種類の通貨アイテム 1 欄(64 個まで)にする。できなければ null。 */
     ItemStack splitReward(int value) {
         if (value < 1) return null;
