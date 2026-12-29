@@ -164,6 +164,7 @@ final class TradeManager {
                     Map<String, PickRule> rules = new HashMap<>();
                     Set<String> unavailable = new LinkedHashSet<>();
                     Set<String> unavailableBrews = new HashSet<>();
+                    Map<String, Integer> enchantCounts = new HashMap<>();
                     int index = 0;
                     for (Map<?, ?> raw : rawList) {
                         index++;
@@ -180,6 +181,7 @@ final class TradeManager {
                             while (offers.containsKey(id) || unavailable.contains(id)) id = base + "#" + (n++);
                             unavailable.add(id);
                             if (raw.get("buy-brew") != null) unavailableBrews.add(id);
+                            if (raw.get("enchant") != null) enchantCounts.put(id, Enchants.countListed(raw.get("enchant")));
                             PickRule rule = PickRule.parse(raw, where, msg -> { });
                             if (rule != null) rules.put(id, rule);
                             continue;
@@ -194,7 +196,7 @@ final class TradeManager {
                         if (rule != null) rules.put(id, rule);
                     }
                     if (!offers.isEmpty() || !unavailable.isEmpty()) {
-                        levels.put(level, new Pool(pick, offers, rules, unavailable, unavailableBrews));
+                        levels.put(level, new Pool(pick, offers, rules, unavailable, unavailableBrews, enchantCounts));
                     }
                 }
                 if (noOffers(levels)) {
@@ -1213,24 +1215,29 @@ final class TradeManager {
         final Set<String> unavailable;
         /** そのうち buy-brew のもの(お酒を確かめられないので、並べたまま取引は止める) */
         final Set<String> unavailableBrews;
+        /** 今は作れない取引のうち enchant のあるもの → 付くはずのエンチャントの数 */
+        final Map<String, Integer> enchantCounts;
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules) {
-            this(pick, offers, rules, Set.of(), Set.of());
+            this(pick, offers, rules, Set.of(), Set.of(), Map.of());
         }
 
         Pool(int pick, LinkedHashMap<String, TradeOffer> offers, Map<String, PickRule> rules, Set<String> unavailable,
-             Set<String> unavailableBrews) {
+             Set<String> unavailableBrews, Map<String, Integer> enchantCounts) {
             this.pick = pick;
             this.offers = offers;
             this.rules = rules;
             this.unavailable = unavailable;
             this.unavailableBrews = unavailableBrews;
+            this.enchantCounts = enchantCounts;
         }
 
         /** 取引の設定。今は作れない取引なら、村人に並んでいる取引(shown)をそのまま使う仮の設定。どちらも無ければ null */
         TradeOffer offerOrHeld(String id, MerchantRecipe shown) {
             TradeOffer o = offers.get(id);
             if (o != null || shown == null || !unavailable.contains(id)) return o;
+            // 前の版が、エンチャントの付いていないまま並べた品は残さない
+            if (Enchants.count(shown.getResult()) < enchantCounts.getOrDefault(id, 0)) return null;
             TradeOffer t = TradeOffer.held(id, shown);
             t.heldBrew = unavailableBrews.contains(id);
             return t;
@@ -1626,7 +1633,18 @@ final class TradeManager {
             } else if (sellRaw != null) {
                 ItemResolver.Resolved r = resolver.resolve(String.valueOf(sellRaw), where);
                 if (r == null) return null;
-                sell = Enchants.applyFixed(r.item(), Enchants.parseFixed(raw.get("enchant"), where, w));
+                boolean[] missing = {false};
+                Map<org.bukkit.enchantments.Enchantment, Integer> enchants = Enchants.parseFixed(raw.get("enchant"), where, msg -> {
+                    missing[0] = true;
+                    w.warn(msg);
+                });
+                if (missing[0]) {
+                    // エンチャントの無いまま同じ値段で売らない。付けられるようになるまで、この取引は並べない
+                    w.warn(where + ": 付けられないエンチャントがあるため、直るまでこの取引は売りません");
+                    resolver.markUnavailable();
+                    return null;
+                }
+                sell = Enchants.applyFixed(r.item(), enchants);
                 sellKey = r.key();
                 if (raw.get("enchant") != null) {
                     sellKey += "_" + String.valueOf(raw.get("enchant")).replaceAll("[^A-Za-z0-9]+", "_");

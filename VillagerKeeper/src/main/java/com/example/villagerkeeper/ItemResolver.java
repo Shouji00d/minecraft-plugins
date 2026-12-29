@@ -63,6 +63,11 @@ final class ItemResolver {
         this.brews = brews;
     }
 
+    /** 今は作れない取引として数える(エンチャントが見つからないとき) */
+    void markUnavailable() {
+        externalFailures++;
+    }
+
     int externalFailures() {
         return externalFailures;
     }

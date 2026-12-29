@@ -25,6 +25,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTransformEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.util.ArrayList;
@@ -76,6 +77,8 @@ final class RespawnManager implements Listener {
     private final Map<UUID, Set<ChunkPos>> checking = new HashMap<>();
     /** ゾンビ化などで「死んだが村人としては戻さない」と決まった UUID */
     private final Set<UUID> noRespawn = new HashSet<>();
+    /** 治療で戻ったばかりで、まだ死んでいない村人(次の tick まで) */
+    private final Set<UUID> justCured = new HashSet<>();
 
     RespawnManager(VillagerKeeperPlugin plugin) {
         this.plugin = plugin;
@@ -118,9 +121,12 @@ final class RespawnManager implements Listener {
         }
         if (!(entity instanceof Villager villager)) return;
         UUID id = villager.getUniqueId();
+        justCured.remove(id);
         if (noRespawn.remove(id)) return;
         // Shopkeepers の店員などは持ち主のプラグインが自前で再出現させるので触らない
         if (plugin.npcs().isExternalNpc(villager)) return;
+        // 今回の死より前の復活待ちが残っていたら(サーバーが落ちて生き返っていた村人)、取り消してから今回の死因で決める
+        if (originals.get(id) != villager) forgetPending(id);
 
         Player killer = findPlayerKiller(villager);
         if (plugin.store().isRegistered(id)) {
@@ -142,6 +148,35 @@ final class RespawnManager implements Listener {
             return;
         }
         schedule(villager, cause);
+    }
+
+    /**
+     * 復活待ちなのに、生きた村人が読み込まれたとき(死んだ直後にサーバーが落ち、死ぬ前のチャンクに戻った場合)。
+     * その村人をそのまま使い、復活は取りやめる(2 人に増えないように)。
+     */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntitiesLoad(EntitiesLoadEvent event) {
+        for (Entity e : event.getEntities()) {
+            if (!(e instanceof Villager villager) || plugin.store().getPending(villager.getUniqueId()) == null) continue;
+            plugin.getServer().getScheduler().runTask(plugin, () -> keepSurvivor(villager));
+        }
+    }
+
+    private void keepSurvivor(Villager villager) {
+        if (!villager.isValid() || plugin.store().getPending(villager.getUniqueId()) == null) return;
+        plugin.saveState(villager);   // 登録し直す。古い復活待ちもここで消える
+        if (log) plugin.getLogger().info("復活待ちの村人が生きて残っていたため、復活を取りやめました (" + describe(villager) + ")");
+    }
+
+    /** 生きている村人を記録するとき: 復活待ちが残っていれば取り消す。 */
+    void dropStalePending(Villager villager) {
+        if (villager.isValid()) forgetPending(villager.getUniqueId());
+    }
+
+    private void forgetPending(UUID id) {
+        if (plugin.store().getPending(id) == null) return;
+        cancel(id);
+        plugin.store().removePending(id);
     }
 
     /** ゾンビ化・魔女化を止める(止めた場合、ゾンビに倒された村人はリスポーン対象になる)。 */
@@ -198,7 +233,9 @@ final class RespawnManager implements Listener {
                 boolean byPlayer = findPlayerKiller(villager) != null;
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
                     if (zombie.isValid() || plugin.store().takeZombie(zombie.getUniqueId()) == null) return;
-                    if (enabled && !byPlayer && !villager.isValid()) schedule(villager, "INFECTION");
+                    plugin.store().unlink(id);   // 復活待ちは元の UUID で持つので、いないゾンビ村人へたどらせない
+                    // 復活の対象かどうかは、登録を外す前に確かめてある
+                    if (enabled && !byPlayer && !villager.isValid()) enqueue(id, villager, "INFECTION");
                 });
             }
             plugin.store().remove(id);
@@ -218,8 +255,13 @@ final class RespawnManager implements Listener {
     private void onCured(ZombieVillager zombie, Entity transformed) {
         VillagerState saved = plugin.store().takeZombie(zombie.getUniqueId());
         if (!(transformed instanceof Villager cured)) return;
+        justCured.add(cured.getUniqueId());
         plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (!cured.isValid()) return;
+            boolean died = !justCured.remove(cured.getUniqueId());
+            if (!cured.isValid()) {
+                if (!died) respawnCured(zombie, cured, saved);
+                return;
+            }
             if (saved != null) saved.applyPdcTo(cured);
             plugin.store().link(zombie.getUniqueId(), cured.getUniqueId());
             if (saved != null || TradeManager.isEmployed(cured)) {
@@ -227,6 +269,18 @@ final class RespawnManager implements Listener {
                 if (log) plugin.getLogger().info("ゾンビ村人が治療され、村人として登録し直しました");
             }
         });
+    }
+
+    /** 治療で戻った村人の出現が、他のプラグインに取り消されたとき: ゾンビ村人ももういないので、復活待ちにする。 */
+    private void respawnCured(ZombieVillager zombie, Villager cured, VillagerState saved) {
+        if (zombie.isValid() || (saved == null && !TradeManager.isEmployed(cured))) return;
+        if (!enabled) {
+            plugin.getLogger().warning("治療された村人の出現が他のプラグインに取り消されました(respawn.enabled が false なので復活しません)");
+            return;
+        }
+        plugin.getLogger().warning("治療された村人の出現が他のプラグインに取り消されたため、復活待ちにしました");
+        if (saved != null) saved.applyPdcTo(cured);
+        enqueue(zombie.getUniqueId(), cured, "CURED");
     }
 
     // ------------------------------------------------------------------ core
@@ -244,7 +298,11 @@ final class RespawnManager implements Listener {
             plugin.store().remove(id);
             return;
         }
+        enqueue(id, villager, cause);
+    }
 
+    /** villager の今の状態を、id の復活待ちとして予約する。 */
+    private void enqueue(UUID id, Villager villager, String cause) {
         Location where = chooseLocation(villager, cause);
         if (where == null || where.getWorld() == null) {
             plugin.getLogger().warning("村人のリスポーン位置が見つかりませんでした: " + id);
@@ -276,6 +334,12 @@ final class RespawnManager implements Listener {
         for (Map.Entry<UUID, VillagerStore.Pending> e : plugin.store().pendingView().entrySet()) {
             UUID id = e.getKey();
             if (tasks.containsKey(id)) continue;
+            if (plugin.getServer().getEntity(id) instanceof Villager survivor && survivor.isValid()) {
+                keepSurvivor(survivor);
+                continue;
+            }
+            World world = plugin.getServer().getWorld(e.getValue().world);
+            if (world != null) plugin.store().addFallback(id, VillagerStore.Loc.of(spawnOf(world)));
             long wait = Math.max(1L, (e.getValue().dueAt - now) / 50L);
             tasks.put(id, plugin.getServer().getScheduler().runTaskLater(plugin, () -> respawnAfterRestart(id), wait));
             count++;
@@ -455,7 +519,7 @@ final class RespawnManager implements Listener {
             if (loc != null && isSafe(loc)) return loc;
         }
         // どこも安全でなければ、最後の手段としてワールドの初期スポーン地点
-        return world != null ? world.getSpawnLocation().clone() : null;
+        return world != null ? spawnOf(world) : null;
     }
 
     private Location candidate(Villager v, String cause, String kind) {
@@ -469,7 +533,7 @@ final class RespawnManager implements Listener {
                 Location job = v.getMemory(MemoryKey.JOB_SITE);
                 yield job != null && job.getWorld() != null ? job.clone().add(0.5, 1.0, 0.5) : null;
             }
-            case "world_spawn" -> v.getWorld().getSpawnLocation().clone();
+            case "world_spawn" -> spawnOf(v.getWorld());
             default -> null;
         };
     }
@@ -478,7 +542,7 @@ final class RespawnManager implements Listener {
     private List<VillagerStore.Loc> otherLocations(Villager v, String cause, Location chosen) {
         List<Location> found = new ArrayList<>();
         for (String kind : locationOrder) found.add(candidate(v, cause, kind));
-        found.add(v.getWorld().getSpawnLocation());
+        found.add(spawnOf(v.getWorld()));
         List<VillagerStore.Loc> out = new ArrayList<>();
         Set<VillagerStore.Loc> seen = new HashSet<>();
         seen.add(VillagerStore.Loc.of(chosen));
@@ -489,7 +553,17 @@ final class RespawnManager implements Listener {
         return out;
     }
 
+    /** 初期スポーン地点。ネザーとエンドの初期スポーン地点は岩や溶岩の中・奈落の上のことがあるので、メインのワールドのものを使う。 */
+    private Location spawnOf(World world) {
+        return (hasSafeSpawn(world) ? world : plugin.getServer().getWorlds().get(0)).getSpawnLocation().clone();
+    }
+
+    private static boolean hasSafeSpawn(World world) {
+        return world.getEnvironment() != World.Environment.NETHER && world.getEnvironment() != World.Environment.THE_END;
+    }
+
     private static boolean isWorldSpawn(Location loc) {
+        if (!hasSafeSpawn(loc.getWorld())) return false;
         Location spawn = loc.getWorld().getSpawnLocation();
         return spawn.getBlockX() == loc.getBlockX() && spawn.getBlockY() == loc.getBlockY() && spawn.getBlockZ() == loc.getBlockZ();
     }
@@ -509,6 +583,10 @@ final class RespawnManager implements Listener {
         int y = loc.getBlockY();
         if (y < w.getMinHeight() || y + 1 >= w.getMaxHeight()) return false;
         Block feet = loc.getBlock();
+        // ソウルサンドと泥は高さが 1 ブロックに少し足りず、上に立つと足がそのブロックの中にあることになる
+        if ((feet.getType() == Material.SOUL_SAND || feet.getType() == Material.MUD) && loc.getY() - y >= 0.8) {
+            feet = feet.getRelative(BlockFace.UP);
+        }
         return isClear(feet) && isClear(feet.getRelative(BlockFace.UP))
                 && feet.getRelative(BlockFace.DOWN).getType() != Material.MAGMA_BLOCK
                 && w.getWorldBorder().isInside(loc);

@@ -65,6 +65,16 @@ final class VillagerStore {
         dirty = true;
     }
 
+    /** 復活位置の最後の候補に loc を加える(もう候補にあれば何もしない)。古い版が書いた復活待ちには、最後の手段の場所が無いため */
+    void addFallback(UUID id, Loc loc) {
+        Pending p = pending.get(id);
+        if (p == null || loc == null || p.others.contains(loc) || loc.equals(new Loc(p.world, p.x, p.y, p.z, p.yaw))) return;
+        List<Loc> others = new ArrayList<>(p.others);
+        others.add(loc);
+        pending.put(id, new Pending(p.state, p.world, p.x, p.y, p.z, p.yaw, p.dueAt, p.diedAt, others));
+        dirty = true;
+    }
+
     /** 最後に確認した位置(バックアップからの復帰に使う) */
     record Loc(String world, double x, double y, double z, float yaw) {
         static Loc of(org.bukkit.Location l) {
@@ -277,6 +287,11 @@ final class VillagerStore {
         if (from == null || to == null || from.equals(to)) return;
         successors.put(from, to);
         dirty = true;
+    }
+
+    /** link の取り消し(新しい UUID の村人・ゾンビ村人が、結局いなかったとき)。 */
+    void unlink(UUID from) {
+        if (successors.remove(from) != null) dirty = true;
     }
 
     /** 古い UUID から、今のその村人の UUID をたどる。 */

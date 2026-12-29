@@ -520,6 +520,7 @@ trades:
   #                      例: pick: 4 で always 2 つ + slot「売り」5 つ + slot「買い」5 つ → 決まった 2 つ + 売り 1 + 買い 1
   #   enchant:           sell に決まったエンチャントを付ける。"efficiency:5, unbreaking:3"(英語の ID:レベル)
   #                      BOOK / ENCHANTED_BOOK に付けるとエンチャントの本になる(例 sell: BOOK:1, enchant: "mending:1")
+  #                      サーバーに無いエンチャントが 1 つでもあれば、その取引は並べない
   #   random-enchant:    "5-19" のように書くと、バニラの道具鍛冶などと同じくそのレベルのランダムなエンチャントを付け、
   #                      price にそのレベルを足す(例 price: 13 + random-enchant: 5-19 → 18〜32)
   #   random-book:       true でバニラの司書と同じランダムなエンチャントの本を売る。
@@ -8154,7 +8155,7 @@ respawn:
   #   death       … 死んだ場所(下の unsafe-death-causes で死んだときは使わない)
   #   bed         … その村人が使っていたベッド
   #   job_site    … その村人の職業ブロック
-  #   world_spawn … ワールドの初期スポーン地点
+  #   world_spawn … ワールドの初期スポーン地点(ネザーとエンドでは、メインのワールドの初期スポーン地点)
   locations:
     - death
     - bed

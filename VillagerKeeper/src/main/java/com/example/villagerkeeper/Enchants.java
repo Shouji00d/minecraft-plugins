@@ -151,6 +151,26 @@ final class Enchants {
         }
     }
 
+    /** enchant に書いてあるエンチャントの種類の数(見つからないものも数える) */
+    static int countListed(Object raw) {
+        if (raw == null) return 0;
+        List<?> parts = raw instanceof List<?> list ? list : List.of(raw.toString().split("[,、]"));
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Object o : parts) {
+            if (o == null) continue;
+            String s = o.toString().replace('\uFF1A', ':').replaceAll(":\\s*\\d+\\s*$", "").trim().toLowerCase(Locale.ROOT);
+            if (!s.isEmpty()) names.add(s.startsWith("minecraft:") ? s.substring(10) : s);
+        }
+        return names.size();
+    }
+
+    /** アイテムに付いているエンチャントの数(エンチャントの本は中身) */
+    static int count(ItemStack item) {
+        ItemMeta meta = item == null ? null : item.getItemMeta();
+        if (meta == null) return 0;
+        return meta instanceof EnchantmentStorageMeta esm ? esm.getStoredEnchants().size() : meta.getEnchants().size();
+    }
+
     /** "efficiency:5, unbreaking:3" → 順番どおりの Map。読めないものは警告して飛ばす */
     static Map<Enchantment, Integer> parseFixed(Object raw, String where, TradeManager.Warner w) {
         Map<Enchantment, Integer> out = new LinkedHashMap<>();

@@ -1,11 +1,11 @@
-# VillagerKeeper 1.17.3
+# VillagerKeeper 1.17.4
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.17.3.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.17.4.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
@@ -29,7 +29,7 @@ Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 - 系統と育ち方: 候補に `group` を書くと、村人がすでに持っている系統の候補が次のレベルで出やすくなる(下の「取引の系統」)
 - カスタムアイテム: RecipeManager の料理のような「素材 + 名前 + カスタムモデルデータ」のアイテムを `custom-items` に定義し、`custom:名前:個数` で使える(下の「カスタムアイテム」)
 - 登録: 村人は就職した時点で登録され、`plugins/VillagerKeeper/villagers.yml` に保存される。引き直し・レベルアップ・在庫補充のたびに更新
-- 復活: 登録済みの村人が、プレイヤー以外の原因(襲撃者・ゾンビ・窒息・void など)で死ぬと復活する。復活待ちもファイルに保存されるので、サーバーが落ちても次の起動で復活する(そのときは、死んだ場所の近くに元の村人が残っていないか確かめてから)。復活は死んでから 11 分後(`respawn.delay-seconds`)。ほかのプラグインに出現を止められたときや、場所が使えないときは、`respawn.locations` のほかの場所と初期スポーン地点を順に試し、どこもだめなら復活待ちのまま残して 1〜30 分おきにやり直す
+- 復活: 登録済みの村人が、プレイヤー以外の原因(襲撃者・ゾンビ・窒息・void など)で死ぬと復活する。復活待ちもファイルに保存されるので、サーバーが落ちても次の起動で復活する(そのときは、死んだ場所の近くに元の村人が残っていないか確かめてから)。復活は死んでから 11 分後(`respawn.delay-seconds`)。ほかのプラグインに出現を止められたときや、場所が使えないときは、`respawn.locations` のほかの場所と初期スポーン地点(ネザーとエンドでは、メインのワールドのもの)を順に試し、どこもだめなら復活待ちのまま残して 1〜30 分おきにやり直す
 - 復活しない死因: プレイヤーに倒されたときと、`respawn.no-respawn-causes` に書いた死因(既定は `CRAMMING` = 詰め込みすぎによる圧死)。圧死は、いらない村人の処分方法として使える。圧死でも復活させるなら `no-respawn-causes: []` にする
 - バックアップ: サーバーの起動時に、レベル 2 以上の村人の状態と位置を `plugins/VillagerKeeper/backups/` に保存する。プレイヤーがうっかり倒した村人なども、管理者が `/vk backup restore` で戻せる(下の「バックアップと復帰」)
 - ゾンビ化: バニラどおり。治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない
@@ -131,7 +131,7 @@ trades:
           - buy: [BOOK:1]
             price: 45
             sell: BOOK:1
-            enchant: "mending:1"      # 決まったエンチャント(本ならエンチャントの本になる)
+            enchant: "mending:1"      # 決まったエンチャント(本ならエンチャントの本になる。サーバーに無いエンチャントなら、この取引は並べない)
 ```
 
 - ランダムなエンチャントは、その取引が選ばれたときに村人ごとの種を決めて PDC(villagerkeeper:trade_quality)に保存し、取引を引き直すまで同じものを売る
@@ -196,7 +196,7 @@ custom-items:
 
 - 取引では `sell: "custom:チョココロネ:3"` のように使う(buy にも書ける)
 - 名前・説明文は RecipeManager と同じく Bukkit の色コード付き文字列で付けるので、名前・モデル・説明文がぴったり同じなら作業台で作ったものと重なる
-- 同梱の config.yml には RecipeManager の `1_Craft_Foods.txt` から写した料理 52 種が入っている
+- 同梱の config.yml には RecipeManager の `1_Craft_Foods.txt` から写した料理など、カスタムアイテム 93 種が入っている
 
 
 ### カスタムヘッド
@@ -350,7 +350,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.17.3.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.17.4.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 

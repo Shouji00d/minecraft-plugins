@@ -89,7 +89,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
         // MythicMobs・Brewery はアイテムやレシピの読み込みが遅れることがあるので、作れなかったものがあれば 5 秒後に読み直す
         getServer().getScheduler().runTaskLater(this, () -> {
             if (tradeManager.hadExternalFailures()) {
-                getLogger().info("MythicMobs・Brewery のアイテムを読み直します");
+                getLogger().info("作れなかった取引(MythicMobs・Brewery のアイテム、エンチャントなど)を読み直します");
                 tradeManager.load();
             }
         }, 100L);
@@ -152,6 +152,7 @@ public final class VillagerKeeperPlugin extends JavaPlugin {
     }
 
     private void record(Villager villager) {
+        respawnManager.dropStalePending(villager);
         store.put(villager, VillagerState.capture(villager, tradeManager.pdcKeys()));
     }
 
