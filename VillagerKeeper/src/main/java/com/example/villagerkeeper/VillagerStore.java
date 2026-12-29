@@ -100,7 +100,14 @@ final class VillagerStore {
     record Death(long at, String cause) {
     }
 
+    record Cured(long at, VillagerState state) {
+    }
+
+    record Replaced(long at, UUID by) {
+    }
+
     private static final long DEATH_RECORD_DAYS = 90L;
+    private static final long CURED_RECORD_DAYS = 7L;
 
     private final VillagerKeeperPlugin plugin;
     private final File file;
@@ -113,6 +120,10 @@ final class VillagerStore {
     private final Map<UUID, Pending> pending = new HashMap<>();
     /** ゾンビ村人になった村人(キーはゾンビ村人の UUID)。治療されたら元の登録を戻す */
     private final Map<UUID, VillagerState> zombies = new HashMap<>();
+    /** 治療したゾンビ村人の UUID → 治療前の記録。治療の直後にサーバーが落ちてゾンビ村人に戻ったときに使う */
+    private final Map<UUID, Cured> cured = new HashMap<>();
+    /** 復活した村人の、死んだときの UUID → 復活後の UUID。落ちたあとに元の村人も残っていたら、片付けるのに使う */
+    private final Map<UUID, Replaced> replaced = new HashMap<>();
     private final ExecutorService writer = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "VillagerKeeper-save");
         t.setDaemon(true);
@@ -140,6 +151,8 @@ final class VillagerStore {
         locations.clear();
         successors.clear();
         deaths.clear();
+        cured.clear();
+        replaced.clear();
         if (!file.exists()) return;
         YamlConfiguration y = new YamlConfiguration();
         try {
@@ -194,6 +207,25 @@ final class VillagerStore {
                 UUID id = uuid(k);
                 ConfigurationSection s = zs.getConfigurationSection(k);
                 if (id != null && s != null) zombies.put(id, VillagerState.load(s));
+            }
+        }
+        ConfigurationSection cs = y.getConfigurationSection("cured");
+        if (cs != null) {
+            long cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(CURED_RECORD_DAYS);
+            for (String k : cs.getKeys(false)) {
+                UUID id = uuid(k);
+                ConfigurationSection s = cs.getConfigurationSection(k);
+                if (id == null || s == null || s.getLong("at") < cutoff) continue;
+                cured.put(id, new Cured(s.getLong("at"), VillagerState.load(s)));
+            }
+        }
+        ConfigurationSection rs = y.getConfigurationSection("replaced");
+        if (rs != null) {
+            long cutoff = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(DEATH_RECORD_DAYS);
+            for (String k : rs.getKeys(false)) {
+                UUID id = uuid(k), by = uuid(rs.getString(k + ".by", ""));
+                long at = rs.getLong(k + ".at");
+                if (id != null && by != null && at >= cutoff) replaced.put(id, new Replaced(at, by));
             }
         }
         ConfigurationSection succ = y.getConfigurationSection("successors");
@@ -369,6 +401,61 @@ final class VillagerStore {
         return s;
     }
 
+    /** 治療した: ゾンビ化中の記録から外し、しばらく控えておく。 */
+    VillagerState cureZombie(UUID zombieId) {
+        VillagerState s = zombies.remove(zombieId);
+        if (s != null) {
+            cured.put(zombieId, new Cured(System.currentTimeMillis(), s));
+            saveAsync();
+        }
+        return s;
+    }
+
+    boolean wasCured(UUID zombieId) {
+        return cured.containsKey(zombieId);
+    }
+
+    /** 治療したはずのゾンビ村人がまだいた: ゾンビ化中の記録に戻す。 */
+    void uncureZombie(UUID zombieId) {
+        Cured c = cured.remove(zombieId);
+        if (c == null) return;
+        zombies.put(zombieId, c.state());
+        successors.remove(zombieId);
+        saveAsync();
+    }
+
+    // ------------------------------------------------------------------ 復活した村人
+
+    /** old の代わりに by が復活した。 */
+    void putReplaced(UUID old, UUID by) {
+        replaced.put(old, new Replaced(System.currentTimeMillis(), by));
+        dirty = true;
+    }
+
+    /** old の代わりに復活した、今の村人の UUID。復活していなければ null */
+    UUID replacementOf(UUID old) {
+        UUID cur = null;
+        Replaced r = replaced.get(old);
+        for (int i = 0; r != null && i < 1000; i++) {
+            cur = r.by();
+            r = replaced.get(cur);
+        }
+        return cur;
+    }
+
+    /** 復活して id になった村人の、前の UUID */
+    List<UUID> replacedBy(UUID id) {
+        List<UUID> out = new ArrayList<>();
+        UUID cur = id;
+        for (int i = 0; cur != null && i < 1000; i++) {
+            UUID before = null;
+            for (Map.Entry<UUID, Replaced> e : replaced.entrySet()) if (e.getValue().by().equals(cur)) before = e.getKey();
+            if (before != null) out.add(before);
+            cur = before;
+        }
+        return out;
+    }
+
     int zombieCount() {
         return zombies.size();
     }
@@ -405,6 +492,8 @@ final class VillagerStore {
         final Map<UUID, VillagerState> zombies = new HashMap<>(VillagerStore.this.zombies);
         final Map<UUID, UUID> successors = new HashMap<>(VillagerStore.this.successors);
         final Map<UUID, Death> deaths = new HashMap<>(VillagerStore.this.deaths);
+        final Map<UUID, Cured> cured = new HashMap<>(VillagerStore.this.cured);
+        final Map<UUID, Replaced> replaced = new HashMap<>(VillagerStore.this.replaced);
     }
 
     private static String serialize(Snapshot data) {
@@ -434,6 +523,18 @@ final class VillagerStore {
         ConfigurationSection zs = y.createSection("zombies");
         for (Map.Entry<UUID, VillagerState> e : data.zombies.entrySet()) {
             e.getValue().save(zs.createSection(e.getKey().toString()));
+        }
+        ConfigurationSection cs = y.createSection("cured");
+        for (Map.Entry<UUID, Cured> e : data.cured.entrySet()) {
+            ConfigurationSection s = cs.createSection(e.getKey().toString());
+            s.set("at", e.getValue().at());
+            e.getValue().state().save(s);
+        }
+        ConfigurationSection rs = y.createSection("replaced");
+        for (Map.Entry<UUID, Replaced> e : data.replaced.entrySet()) {
+            ConfigurationSection s = rs.createSection(e.getKey().toString());
+            s.set("at", e.getValue().at());
+            s.set("by", e.getValue().by().toString());
         }
         ConfigurationSection succ = y.createSection("successors");
         for (Map.Entry<UUID, UUID> e : data.successors.entrySet()) succ.set(e.getKey().toString(), e.getValue().toString());

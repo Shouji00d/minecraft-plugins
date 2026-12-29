@@ -30,7 +30,7 @@ import java.util.Random;
  *   random-color: true                     … 白い羊毛・カーペット・ベッド・旗などを、バニラの羊飼いと同じく
  *                                            16 色のどれかにする(WHITE_ で始まるアイテムの色を差し替える)
  *
- * ランダムな結果は村人ごとに保存した種(seed)から作るので、同じ村人はずっと同じエンチャントを売る。
+ * ランダムな結果は村人ごとの種(seed)から選び、選んだエンチャント(Chosen)も保存するので、同じ村人はずっと同じものを売る。
  */
 final class Enchants {
 
@@ -39,35 +39,83 @@ final class Enchants {
     /** ランダムに付けるエンチャントの設定 */
     record RandomSpec(int levelMin, int levelMax, boolean book, List<Enchantment> pool, boolean dye, boolean color) {
 
-        /** 種から、エンチャント済みのアイテムと、値段に足す額を作る */
-        Rolled roll(ItemStack base, int basePrice, long seed) {
+        /** エンチャントを付ける設定か(染色・色だけなら false) */
+        boolean enchants() {
+            return book || levelMin > 0;
+        }
+
+        /** 設定と売り物が同じ間は変わらない印。変わったら選び直す */
+        int signature(ItemStack base) {
+            return (this + "/" + base.getType().name()).hashCode();
+        }
+
+        /** 種から、付けるエンチャントと値段の上乗せを選ぶ。選べなければ null */
+        Chosen choose(ItemStack base, long seed) {
+            if (!enchants()) return null;
             Random rnd = new Random(seed);
-            ItemStack item = base.clone();
-            if (dye) item = dyed(item, rnd);
-            if (color) item = recolored(item, rnd);
-            if (levelMin <= 0 && !book) return new Rolled(item, basePrice);
+            ItemStack item = colored(base, rnd);
+            Map<String, Integer> out = new LinkedHashMap<>();
             if (book) {
                 List<Enchantment> candidates = pool.isEmpty() ? tradeableEnchantments() : pool;
-                if (candidates.isEmpty()) return new Rolled(item, basePrice);
+                if (candidates.isEmpty()) return null;
                 Enchantment e = candidates.get(rnd.nextInt(candidates.size()));
                 int level = 1 + rnd.nextInt(Math.max(1, e.getMaxLevel()));
-                if (item.getType() != Material.ENCHANTED_BOOK) item = new ItemStack(Material.ENCHANTED_BOOK, item.getAmount());
-                ItemMeta meta = item.getItemMeta();
-                if (meta instanceof EnchantmentStorageMeta esm) {
-                    esm.addStoredEnchant(e, level, true);
-                    item.setItemMeta(esm);
-                }
-                int price = basePrice + rnd.nextInt(5 + level * 10) + 3 * level;
-                if (e.isTreasure()) price *= 2;
-                return new Rolled(item, Math.min(64, price));
+                out.put(e.getKey().toString(), level);
+                return new Chosen(signature(base), rnd.nextInt(5 + level * 10) + 3 * level, out);
             }
             int level = levelMin + rnd.nextInt(levelMax - levelMin + 1);
             try {
                 item = Bukkit.getItemFactory().enchantWithLevels(item, Math.max(1, Math.min(30, level)), false, rnd);
             } catch (RuntimeException | LinkageError ex) {
-                return new Rolled(item, basePrice);
+                return null;
             }
-            return new Rolled(item, basePrice + level);
+            for (Map.Entry<Enchantment, Integer> e : enchantsOf(item).entrySet()) out.put(e.getKey().getKey().toString(), e.getValue());
+            return new Chosen(signature(base), level, out);
+        }
+
+        /**
+         * 選んだ結果を記録していない村人(1.17.4 以前)の分を作る。seed から選び直した結果が、並んでいる取引(shown)と違えば、
+         * 村人が売れるエンチャントの種類が変わっているので、並んでいるほうを残す。shownValue は、並んでいる値段の金額
+         */
+        Chosen adopt(ItemStack base, int basePrice, long seed, ItemStack shown, int shownValue) {
+            Chosen rolled = choose(base, seed);
+            if (!enchants() || shown == null) return rolled;
+            Material type = book || base.getType() == Material.BOOK ? Material.ENCHANTED_BOOK : base.getType();
+            Map<Enchantment, Integer> has = enchantsOf(shown);
+            if (shown.getType() != type || has.isEmpty() || (book && has.size() != 1)) return rolled;
+            Map<String, Integer> out = new LinkedHashMap<>();
+            for (Map.Entry<Enchantment, Integer> e : has.entrySet()) out.put(e.getKey().getKey().toString(), e.getValue());
+            if (rolled != null && rolled.enchants.equals(out)) return rolled;
+            if (!book) return new Chosen(signature(base), Math.max(levelMin, Math.min(levelMax, shownValue - basePrice)), out);
+            Map.Entry<Enchantment, Integer> e = has.entrySet().iterator().next();
+            if (!pool.isEmpty() && !pool.contains(e.getKey())) return rolled;
+            int level = e.getValue(), value = e.getKey().isTreasure() ? shownValue / 2 : shownValue;
+            return new Chosen(signature(base), Math.max(3 * level, Math.min(4 + 13 * level, value - basePrice)), out);
+        }
+
+        /** エンチャント済みのアイテムと、上乗せした値段を作る。chosen が無い・今は付けられないなら、種から選ぶ */
+        Rolled roll(ItemStack base, int basePrice, long seed, Chosen chosen) {
+            ItemStack item = colored(base, new Random(seed));
+            Map<Enchantment, Integer> enchants = chosen == null ? null : chosen.resolve();
+            if (enchants == null) {
+                chosen = choose(base, seed);
+                enchants = chosen == null ? null : chosen.resolve();
+            }
+            if (enchants == null) return new Rolled(item, basePrice);
+            int price = basePrice + chosen.add;
+            if (book) {
+                if (item.getType() != Material.ENCHANTED_BOOK) item = new ItemStack(Material.ENCHANTED_BOOK, item.getAmount());
+                for (Enchantment e : enchants.keySet()) if (e.isTreasure()) price *= 2;
+                price = Math.min(64, price);
+            }
+            return new Rolled(applyFixed(item, enchants), price);
+        }
+
+        private ItemStack colored(ItemStack base, Random rnd) {
+            ItemStack item = base.clone();
+            if (dye) item = dyed(item, rnd);
+            if (color) item = recolored(item, rnd);
+            return item;
         }
 
         @Override
@@ -81,6 +129,64 @@ final class Enchants {
     }
 
     record Rolled(ItemStack item, int price) { }
+
+    /**
+     * 村人ごとに選んだ結果(エンチャントの ID → レベルと、値段の上乗せ)。種だけだと、Minecraft やプラグインの更新で
+     * 村人が売れるエンチャントの種類が変わったときに別の結果になるので、選んだものを記録しておく。
+     */
+    record Chosen(int signature, int add, Map<String, Integer> enchants) {
+        /** 今のサーバーに無いエンチャントがあれば null */
+        Map<Enchantment, Integer> resolve() {
+            Map<Enchantment, Integer> out = new LinkedHashMap<>();
+            for (Map.Entry<String, Integer> e : enchants.entrySet()) {
+                Enchantment found = byName(e.getKey());
+                if (found == null) return null;
+                out.put(found, e.getValue());
+            }
+            return out;
+        }
+
+        // "印/上乗せ/minecraft:mending*1+..."(取引 ID と一緒に "1:id=...;" と並べる)
+        String encode() {
+            List<String> parts = new ArrayList<>();
+            for (Map.Entry<String, Integer> e : enchants.entrySet()) parts.add(e.getKey() + "*" + e.getValue());
+            return signature + "/" + add + "/" + String.join("+", parts);
+        }
+
+        static Chosen decode(String s) {
+            try {
+                String[] f = s.split("/", 3);
+                Map<String, Integer> out = new LinkedHashMap<>();
+                for (String p : f[2].split("\\+")) {
+                    int star = p.lastIndexOf('*');
+                    if (star > 0) out.put(p.substring(0, star), Integer.parseInt(p.substring(star + 1)));
+                }
+                return new Chosen(Integer.parseInt(f[0]), Integer.parseInt(f[1]), out);
+            } catch (RuntimeException ex) {
+                return null;
+            }
+        }
+    }
+
+    static String encodeChosen(Map<String, Chosen> chosen) {
+        List<String> parts = new ArrayList<>();
+        for (Map.Entry<String, Chosen> e : chosen.entrySet()) parts.add(e.getKey() + "=" + e.getValue().encode());
+        return String.join(";", parts);
+    }
+
+    static Map<String, Chosen> decodeChosen(String s) {
+        Map<String, Chosen> out = new LinkedHashMap<>();
+        if (s == null || s.isEmpty()) return out;
+        for (String part : s.split(";")) {
+            int eq = part.lastIndexOf('=');
+            Chosen c = eq <= 0 ? null : Chosen.decode(part.substring(eq + 1));
+            if (c != null) out.put(part.substring(0, eq), c);
+        }
+        return out;
+    }
+
+    /** 設定に書き間違いがあり、エンチャントを付けられない */
+    static final RandomSpec INVALID = new RandomSpec(0, 0, false, List.of(), false, false);
 
     /** バニラの革細工師と同じく、ランダムな 2 色の染料を混ぜた色に染める(同じ色 2 回もある) */
     static ItemStack dyed(ItemStack item, Random rnd) {
@@ -166,9 +272,13 @@ final class Enchants {
 
     /** アイテムに付いているエンチャントの数(エンチャントの本は中身) */
     static int count(ItemStack item) {
+        return enchantsOf(item).size();
+    }
+
+    private static Map<Enchantment, Integer> enchantsOf(ItemStack item) {
         ItemMeta meta = item == null ? null : item.getItemMeta();
-        if (meta == null) return 0;
-        return meta instanceof EnchantmentStorageMeta esm ? esm.getStoredEnchants().size() : meta.getEnchants().size();
+        if (meta == null) return Map.of();
+        return meta instanceof EnchantmentStorageMeta esm ? esm.getStoredEnchants() : meta.getEnchants();
     }
 
     /** "efficiency:5, unbreaking:3" → 順番どおりの Map。読めないものは警告して飛ばす */
@@ -238,6 +348,7 @@ final class Enchants {
                 || rc.toString().trim().equals("○"));
         if (re == null && !book && !dye && !color) return null;
         List<Enchantment> pool = new ArrayList<>(parseFixed(raw.get("book-pool"), where, w).keySet());
+        if (book && pool.isEmpty() && countListed(raw.get("book-pool")) > 0) return INVALID;   // 全部の本から選ばせない
         if (book) return new RandomSpec(0, 0, true, pool, dye, color);
         if (re == null) return new RandomSpec(0, 0, false, List.of(), dye, color);
         int lo = 5, hi = 19;
@@ -252,7 +363,7 @@ final class Enchants {
             }
         } catch (NumberFormatException ex) {
             w.warn(where + ": random-enchant は \"5-19\" のように書いてください (" + s + ")");
-            return null;
+            return INVALID;
         }
         lo = Math.max(1, Math.min(30, lo));
         hi = Math.max(lo, Math.min(30, hi));

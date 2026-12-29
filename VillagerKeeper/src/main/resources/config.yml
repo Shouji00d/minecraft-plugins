@@ -479,7 +479,7 @@ trades:
   #         fletcher, leatherworker, librarian, mason, shepherd,
   #         toolsmith, weaponsmith
   #
-  # レベル: 1=見習い 2=熟練者 3=ベテラン 4=専門家 5=達人
+  # レベル: 1=新米 2=見習い 3=一人前 4=熟練者 5=達人
   #
   # 1 レベルの書き方:
   #   pick:   このレベルで選ぶ数(候補より多ければ全部)
@@ -526,6 +526,7 @@ trades:
   #   random-book:       true でバニラの司書と同じランダムなエンチャントの本を売る。
   #                      値段 = price + 3×レベル + ランダム(0〜4+10×レベル)、宝のエンチャントは 2 倍、64 まで(price: 2 でバニラと同じ)
   #   book-pool:         random-book で選ぶエンチャントを絞る。"mending, efficiency, unbreaking"
+  #                      1 つも見つからなければ、その取引は並べない
   #   random-dye:        true で革の防具をバニラの革細工師と同じランダムな色に染める
   #   random-color:      true で白い羊毛・カーペット・ベッド・旗など(WHITE_ で始まるもの)を、
   #                      バニラの羊飼いと同じく 16 色のどれかにする
@@ -6689,22 +6690,27 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           - buy: [GRAY_DYE:5]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           - buy: [BLACK_DYE:3]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           - buy: [LIGHT_BLUE_DYE:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           - buy: [LIME_DYE:3]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            price-multiplier: 0
           # ウールリボン
           - price: 4
             sell: "mm:Craft_Wool_Helmet:1"
@@ -6750,22 +6756,27 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            price-multiplier: 0
           - buy: [LIGHT_GRAY_DYE:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            price-multiplier: 0
           - buy: [PINK_DYE:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            price-multiplier: 0
           - buy: [YELLOW_DYE:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            price-multiplier: 0
           - buy: [ORANGE_DYE:5]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
+            price-multiplier: 0
           # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BED:1
@@ -6780,26 +6791,32 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           - buy: [PURPLE_DYE:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           - buy: [BLUE_DYE:7]
             sell: EMERALD:1
             max-uses: 16
             xp: 30
-          - buy: [GREEN_DYE:2]
+            price-multiplier: 0
+          - buy: [GREEN_DYE:3]
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           - buy: [MAGENTA_DYE:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           - buy: [CYAN_DYE:3]
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+            price-multiplier: 0
           # 色は村人ごとにランダム
           - buy: [EMERALD:3]
             sell: WHITE_BANNER:1
@@ -8130,7 +8147,7 @@ brew-sell:
 #  リスポーンしません。詰め込みすぎによる圧死も、下の no-respawn-causes により
 #  リスポーンしません(いらない村人の処分に使えます)。
 #  それ以外(襲撃者、ゾンビ、窒息、void、落下、溶岩、雷、/kill など)で死んだ村人は、
-#  職業・レベル・経験値・取引・名前を引き継いで復活します。
+#  職業・レベル・経験値・取引・名前を引き継いで復活します。評判(ゾンビ村人を治療した割引など)は引き継ぎません。
 #  直前にプレイヤーが殴っていても、最後に襲撃者やゾンビなどのモブに倒された場合は
 #  プレイヤー以外の死として復活します。
 # ---------------------------------------------------------------------
@@ -8151,7 +8168,7 @@ respawn:
   # 復活させる場所の優先順。上から順に使える場所を探します。
   # どの場所も、ブロックに埋まる・溶岩や火や焚き火の中・サボテンなどの傷つくブロック・マグマブロックの上・
   # ワールドの高さや境界の外なら使いません。復活するときに使えなくなっていた・ほかのプラグインに止められたときは、
-  # 次の場所を順に試します(最後は必ずワールドの初期スポーン地点)。
+  # 次の場所を順に試します(最後は必ずワールドの初期スポーン地点。そこが埋まっていれば、その近く)。
   #   death       … 死んだ場所(下の unsafe-death-causes で死んだときは使わない)
   #   bed         … その村人が使っていたベッド
   #   job_site    … その村人の職業ブロック

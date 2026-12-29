@@ -53,6 +53,8 @@ final class TradeManager {
     final NamespacedKey keyLevelers;
     /** 値段のばらつき(price-variance)の取引ごとの乱数 "1:id=4821"(選ばれたときに決め、引き直すまで変えない) */
     final NamespacedKey keyVariance;
+    /** random-enchant・random-book で選んだエンチャント */
+    final NamespacedKey keyChosen;
 
     /** 探検家の地図を探して見つからなかった取引 "2:id=<設定のハッシュ>"(引き直すか設定を変えるまで、もう探さない) */
     final NamespacedKey keyMapMisses;
@@ -89,13 +91,14 @@ final class TradeManager {
         this.keyVillagerXp = new NamespacedKey(plugin, "villager_xp");
         this.keyLevelers = new NamespacedKey(plugin, "level_players");
         this.keyVariance = new NamespacedKey(plugin, "trade_variance");
+        this.keyChosen = new NamespacedKey(plugin, "trade_enchants");
         this.keyMapMisses = new NamespacedKey(plugin, "trade_map_misses");
         this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
         return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyLevelers, keyVariance,
-                keyMapMisses);
+                keyMapMisses, keyChosen);
     }
 
     // ------------------------------------------------------------------ config
@@ -181,6 +184,7 @@ final class TradeManager {
                             while (offers.containsKey(id) || unavailable.contains(id)) id = base + "#" + (n++);
                             unavailable.add(id);
                             if (raw.get("buy-brew") != null) unavailableBrews.add(id);
+                            if (raw.get("random-enchant") != null) enchantCounts.put(id, 1);
                             if (raw.get("enchant") != null) enchantCounts.put(id, Enchants.countListed(raw.get("enchant")));
                             PickRule rule = PickRule.parse(raw, where, msg -> { });
                             if (rule != null) rules.put(id, rule);
@@ -324,7 +328,7 @@ final class TradeManager {
                 added.add(sellBrewRecipe(o, q, createBrew(o, q)));
             } else {
                 TradeOffer v = varied(o, o.varyMode != 0 ? rnd.nextInt(PriceVariance.ROLL_MAX + 1) : null);
-                added.add(rolled(v, o.randomEnchant != null ? rnd.nextInt(Integer.MAX_VALUE) : null).toRecipe());
+                added.add(rolled(v, o.randomEnchant != null ? rnd.nextInt(Integer.MAX_VALUE) : null, null).toRecipe());
             }
         }
         if (added.isEmpty()) return;
@@ -412,6 +416,7 @@ final class TradeManager {
         pdc.remove(keyMaps);
         pdc.remove(keyMapMisses);
         pdc.remove(keyVariance);
+        pdc.remove(keyChosen);
         pdc.remove(keyVillagerXp);
         pdc.remove(keyLevelers);
     }
@@ -581,6 +586,23 @@ final class TradeManager {
         String qualityText = encodeQualities(qualities);
         boolean qualityChanged = !qualityText.equals(storedQuality == null ? "" : storedQuality);
 
+        // ランダムなエンチャントは、種から選んだ結果も記録する(売れるエンチャントの種類が変わっても、同じものを売り続けるように)
+        String storedChosen = pdc.get(keyChosen, PersistentDataType.STRING);
+        Map<String, Enchants.Chosen> oldC = fresh ? Map.of() : Enchants.decodeChosen(storedChosen);
+        Map<String, Enchants.Chosen> chosenEnchants = new LinkedHashMap<>();
+        for (int i = 0; i < offers.size(); i++) {
+            TradeOffer o = offers.get(i);
+            if (o.randomEnchant == null) continue;
+            String key = order.get(i);
+            Integer seed = qualities.get(key);
+            boolean kept = seed.equals(oldQ.get(key));
+            Enchants.Chosen c = chosenFor(o, seed, kept ? oldC.get(key) : null, kept ? previous.get(key) : null);
+            if (c != null) chosenEnchants.put(key, c);
+        }
+        for (String key : held) if (oldC.containsKey(key)) chosenEnchants.put(key, oldC.get(key));
+        String chosenText = Enchants.encodeChosen(chosenEnchants);
+        if (!chosenText.equals(storedChosen == null ? "" : storedChosen)) qualityChanged = true;
+
         // 値段のばらつき: 選ばれたときに乱数を決めて、引き直すまで同じ値段にする
         String storedVariance = pdc.get(keyVariance, PersistentDataType.STRING);
         Map<String, Integer> oldV = fresh ? Map.of() : decodeQualities(storedVariance);
@@ -611,7 +633,8 @@ final class TradeManager {
             }
             MerchantRecipe r = o.isSellBrew()
                     ? sellBrewRecipe(o, qualities.get(order.get(i)), createBrew(o, qualities.get(order.get(i))))
-                    : withMap(rolled(varied(o, rolls.get(order.get(i))), qualities.get(order.get(i))), maps.get(order.get(i))).toRecipe();
+                    : withMap(rolled(varied(o, rolls.get(order.get(i))), qualities.get(order.get(i)),
+                            chosenEnchants.get(order.get(i))), maps.get(order.get(i))).toRecipe();
             MerchantRecipe old = previous.get(order.get(i));
             if (old != null) {
                 r.setUses(Math.min(old.getUses(), r.getMaxUses()));
@@ -633,6 +656,11 @@ final class TradeManager {
             pdc.remove(keyQuality);
         } else {
             pdc.set(keyQuality, PersistentDataType.STRING, qualityText);
+        }
+        if (chosenEnchants.isEmpty()) {
+            pdc.remove(keyChosen);
+        } else {
+            pdc.set(keyChosen, PersistentDataType.STRING, chosenText);
         }
         if (rolls.isEmpty()) {
             pdc.remove(keyVariance);
@@ -879,9 +907,20 @@ final class TradeManager {
         return o.withRoll(buy, o.sell, o.priceValue);
     }
 
-    TradeOffer rolled(TradeOffer o, Integer seed) {
+    /** この村人が売る、ランダムなエンチャントの中身。記録(stored)が今の設定のものならそれ、記録が無ければ並んでいる取引に合わせる */
+    private Enchants.Chosen chosenFor(TradeOffer o, Integer seed, Enchants.Chosen stored, MerchantRecipe shown) {
+        if (o.randomEnchant == null || seed == null) return null;
+        if (stored != null) {
+            return stored.signature() == o.randomEnchant.signature(o.sell) ? stored : o.randomEnchant.choose(o.sell, seed);
+        }
+        int value = 0;
+        if (shown != null) for (ItemStack in : shown.getIngredients()) value += currency.unitValue(in) * in.getAmount();
+        return o.randomEnchant.adopt(o.sell, o.priceValue, seed, shown == null ? null : shown.getResult(), value);
+    }
+
+    TradeOffer rolled(TradeOffer o, Integer seed, Enchants.Chosen chosen) {
         if (o.randomEnchant == null || seed == null) return o;
-        Enchants.Rolled r = o.randomEnchant.roll(o.sell, o.priceValue, seed);
+        Enchants.Rolled r = o.randomEnchant.roll(o.sell, o.priceValue, seed, chosen);
         List<ItemStack> buy = o.buy;
         int price = o.priceValue;
         if (o.priceValue > 0 && r.price() != o.priceValue) {
@@ -979,6 +1018,7 @@ final class TradeManager {
         List<TradeOffer> out = new ArrayList<>();
         if (list.isEmpty()) return out;
         Map<String, Integer> seeds = null;
+        Map<String, Enchants.Chosen> chosen = null;
         Map<String, Integer> rolls = null;
         Map<String, ItemStack> mapItems = null;
         List<MerchantRecipe> current = villager.getRecipes();
@@ -1000,7 +1040,11 @@ final class TradeManager {
                     if (seeds == null) {
                         seeds = decodeQualities(villager.getPersistentDataContainer().get(keyQuality, PersistentDataType.STRING));
                     }
-                    o = rolled(o, seeds.get(entry));
+                    if (chosen == null) {
+                        chosen = Enchants.decodeChosen(villager.getPersistentDataContainer().get(keyChosen, PersistentDataType.STRING));
+                    }
+                    Integer seed = seeds.get(entry);
+                    o = rolled(o, seed, chosenFor(o, seed, chosen.get(entry), shown));
                 }
                 if (o.explorerMap != null) {
                     if (mapItems == null) {
@@ -1667,6 +1711,11 @@ final class TradeManager {
             TradeOffer offer = new TradeOffer(id, buy, sell, Math.max(1, maxUses), Math.max(0, xp), Math.max(0f, mult), playerXp,
                     priceValue, extraBuy, null, null, 0, null, 0, 0);
             offer.randomEnchant = Enchants.parseRandom(raw, where, w);
+            if (offer.randomEnchant == Enchants.INVALID) {
+                w.warn(where + ": 付けられないエンチャントがあるため、直るまでこの取引は売りません");
+                resolver.markUnavailable();
+                return null;
+            }
             Object varianceRaw = raw.get("price-variance");
             if (varianceRaw != null) {
                 double v = doubleOf(varianceRaw, -1);
