@@ -1,15 +1,16 @@
-# VillagerKeeper 1.18.0
+# VillagerKeeper 1.18.1
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.18.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.18.1.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
 1.1.0 以前から更新する場合、古い config.yml は取引の書き方が違うため、いったん削除して新しいものを作り直してください。1.2.0・1.3.0 からの場合も、通貨(currency)と respawn の設定が増えたので作り直しをおすすめします。
+1.18.0 からの場合、config.yml の変更は要りません。
 1.17.6 以前からの場合、プラグインは config.yml を変えなくても今までどおり動きます。肉屋の取引を系統ごとに分けるには、同梱の config.yml の `trades.group-split` と、肉屋レベル 5 のベリー類 3 件の `group: 通常取引` を写してください。
 1.17.5 からの場合、config.yml の変更は要りません(同梱の config.yml で変わったのはコメントだけです)。
 1.17.4 以前からの場合、プラグインは config.yml を変えなくても動きます。同梱の config.yml では、羊飼いの染料の買い取りの `price-multiplier`(0)と、緑色の染料の個数(3)が変わっています。
@@ -68,7 +69,7 @@ trades:
 
 - 新しいレベルの候補を選ぶとき、重み = `weight`(省略時 1)× (村人がすでに持っている系統なら `group-bonus`)で 1 つずつ選ぶ。同じレベルで先に選んだ取引の系統も数に入る
 - レベル 1 の最初の引きで方向が決まり、レベルが上がるほどその系統に寄っていく(確定ではないので、ほかの系統も混ざる)
-- 系統を混ぜたくない職業は `trades.group-split` に書く(1.18.0 から)。最初に選ばれた取引の系統だけになり、ほかの系統は出ない。`default-group` の系統はどの村人にも出て、系統の候補が足りない枠も埋める。`bonus` は、村人の系統が `default-group` の何倍選ばれやすいか。同梱の config.yml では肉屋が `default-group: 通常取引`・`bonus: 16`
+- 系統を混ぜたくない職業は `trades.group-split` に書く(1.18.0 から)。最初に選ばれた取引の系統だけになり、ほかの系統は出ない。決まった系統は村人に記録し(PDC の villagerkeeper:trade_group)、レベルが上がっても、復活しても、設定から取引を消しても変わらない(その系統の候補をすべて消したときと、職業を失ったときだけ決め直す)。`default-group` の系統はどの村人にも出て、系統の候補が足りない枠も埋める。`bonus` は、村人の系統が `default-group` の何倍選ばれやすいか。同梱の config.yml では肉屋が `default-group: 通常取引`・`bonus: 16`
 
 ```yaml
 trades:
@@ -363,7 +364,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.18.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.18.1.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 

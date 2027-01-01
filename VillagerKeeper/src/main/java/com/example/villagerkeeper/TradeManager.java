@@ -55,6 +55,8 @@ final class TradeManager {
     final NamespacedKey keyVariance;
     /** random-enchant・random-book で選んだエンチャント */
     final NamespacedKey keyChosen;
+    /** group-split の職業で決まった系統。設定から取引が消えても系統が変わらないように、選んだ取引とは別に覚えておく */
+    final NamespacedKey keyGroup;
 
     /** 探検家の地図を探して見つからなかった取引 "2:id=<設定のハッシュ>"(引き直すか設定を変えるまで、もう探さない) */
     final NamespacedKey keyMapMisses;
@@ -94,13 +96,14 @@ final class TradeManager {
         this.keyLevelers = new NamespacedKey(plugin, "level_players");
         this.keyVariance = new NamespacedKey(plugin, "trade_variance");
         this.keyChosen = new NamespacedKey(plugin, "trade_enchants");
+        this.keyGroup = new NamespacedKey(plugin, "trade_group");
         this.keyMapMisses = new NamespacedKey(plugin, "trade_map_misses");
         this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
         return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyLevelers, keyVariance,
-                keyMapMisses, keyChosen);
+                keyMapMisses, keyChosen, keyGroup);
     }
 
     // ------------------------------------------------------------------ config
@@ -444,6 +447,7 @@ final class TradeManager {
         pdc.remove(keyMapMisses);
         pdc.remove(keyVariance);
         pdc.remove(keyChosen);
+        pdc.remove(keyGroup);
         pdc.remove(keyVillagerXp);
         pdc.remove(keyLevelers);
     }
@@ -493,6 +497,14 @@ final class TradeManager {
             for (int i = 0; i < oldIds.size() && i < current.size(); i++) previous.put(oldIds.get(i), current.get(i));
         }
 
+        // group-split の職業の系統。一度決まったら、職業を失うまで変えない(設定からその系統が無くなったときだけ決め直す)
+        GroupSplit split = splits.get(prof);
+        String storedGroup = pdc.get(keyGroup, PersistentDataType.STRING);
+        Set<String> lineage = Set.of();
+        if (split != null && !fresh) {
+            lineage = storedGroup != null && hasGroup(levels, storedGroup) ? Set.of(storedGroup) : split.decided(levels, picks);
+        }
+
         // 1) 現在のレベルまで、候補の選択をそろえる
         Set<String> here = null;   // 村人のバイオームの印(biome を書いた候補の判定用。必要になったら調べる)
         for (int lv = 1; lv <= level; lv++) {
@@ -517,9 +529,7 @@ final class TradeManager {
             List<String> remaining = new ArrayList<>(pool.offers.keySet());
             remaining.removeAll(chosen);
             if (chosen.size() < target) {
-                GroupSplit split = splits.get(prof);
-                Set<String> held = split == null ? heldGroups(levels, picks, lv, chosen)
-                        : split.decided(levels, picks, lv, chosen);
+                Set<String> held = split == null ? heldGroups(levels, picks, lv, chosen) : lineage;
                 Set<String> slots = new HashSet<>();
                 for (String id : chosen) {
                     PickRule r = pool.rules.get(id);
@@ -555,12 +565,18 @@ final class TradeManager {
                     PickRule r = pool.rules.get(next);
                     if (r != null) {
                         if (split == null) held.addAll(r.groups);
-                        else if (held.isEmpty()) held = split.decided(levels, picks, lv, chosen);
+                        else if (held.isEmpty()) held = lineage = split.of(r);
                         if (r.slot != null) slots.add(r.slot);
                     }
                 }
             }
             picks.put(lv, chosen);
+        }
+        if (split != null && !lineage.isEmpty()) {
+            String group = lineage.iterator().next();
+            if (!group.equals(storedGroup)) pdc.set(keyGroup, PersistentDataType.STRING, group);
+        } else if (fresh) {
+            pdc.remove(keyGroup);
         }
 
         // 2) 取引の並び(レベル順・選んだ順)
@@ -741,6 +757,12 @@ final class TradeManager {
             if (r != null) held.addAll(r.groups);
         }
         return held;
+    }
+
+    /** この職業の候補に、その系統のものがあるか(今は作れない取引も数える) */
+    private static boolean hasGroup(TreeMap<Integer, Pool> levels, String group) {
+        for (Pool p : levels.values()) for (PickRule r : p.rules.values()) if (r.groups.contains(group)) return true;
+        return false;
     }
 
     /**
@@ -1333,25 +1355,29 @@ final class TradeManager {
      */
     record GroupSplit(String defaultGroup, double bonus) {
 
+        /** この取引で決まる系統(系統の無い取引なら空) */
+        Set<String> of(PickRule r) {
+            if (r == null || r.groups.isEmpty()) return Set.of();
+            return Set.of(defaultGroup != null && r.groups.contains(defaultGroup) ? defaultGroup : r.groups.iterator().next());
+        }
+
         /**
-         * 村人の系統。決まっていなければ空(あとで書き換えないこと)。
-         * 新しい村人では最初に選んだ取引の系統。前の版で系統が混ざった村人では、defaultGroup 以外で最初のもの。
+         * 系統を記録していない村人(1.18.0 以前)の系統を、選んである取引から決める。決まらなければ空。
+         * 前の版で系統が混ざった村人では、defaultGroup 以外で最初のもの。
          */
-        Set<String> decided(TreeMap<Integer, Pool> levels, TreeMap<Integer, List<String>> picks, int lv, List<String> chosenNow) {
-            TreeMap<Integer, List<String>> all = new TreeMap<>(picks);
-            all.put(lv, chosenNow);
-            boolean onlyDefault = false;
-            for (Map.Entry<Integer, List<String>> e : all.entrySet()) {
+        Set<String> decided(TreeMap<Integer, Pool> levels, TreeMap<Integer, List<String>> picks) {
+            Set<String> found = Set.of();
+            for (Map.Entry<Integer, List<String>> e : picks.entrySet()) {
                 Pool p = levels.get(e.getKey());
                 if (p == null) continue;
                 for (String id : e.getValue()) {
-                    PickRule r = p.rules.get(id);
-                    if (r == null || r.groups.isEmpty()) continue;
-                    if (defaultGroup == null || !r.groups.contains(defaultGroup)) return Set.of(r.groups.iterator().next());
-                    onlyDefault = true;
+                    Set<String> g = of(p.rules.get(id));
+                    if (g.isEmpty()) continue;
+                    if (!g.contains(defaultGroup == null ? "" : defaultGroup)) return g;
+                    found = g;
                 }
             }
-            return onlyDefault ? Set.of(defaultGroup) : Set.of();
+            return found;
         }
 
         /** 村人の系統でない候補を、並べてよいか */
