@@ -456,6 +456,19 @@ trades:
   # group-bonus を 1 にすると、系統は選ばれやすさに影響しません(follow-only だけ効く)。
   group-bonus: 4
 
+  # 系統ごとに取引を分ける職業(VillagerKeeper 1.18.0 から)。ここに書いた職業では、系統が混ざりません
+  #   ・最初に選ばれた取引の系統が、その村人の系統になり、ほかの系統の取引は出なくなります
+  #     一度決まった系統は、レベルが上がっても、復活しても変わりません(職業を失うと、次の就職で決め直し)
+  #   ・default-group: どの系統の村人にも出る系統。村人の系統の候補が足りないときは、これで埋まります。省略できます
+  #   ・bonus: 村人の系統の候補が、default-group の候補の何倍選ばれやすいか。省略すると group-bonus
+  #   系統を書いていない候補は、どの系統の村人にも出ます(default-group と同じ選ばれやすさ)。
+  #   すでに選ばれている取引は変わりません。系統が混ざっている村人は、次のレベルから 1 つの系統に寄ります。
+  #   職業ごと消すと、その職業は上の group-bonus の選び方に戻ります。
+  group-split:
+    butcher:
+      default-group: 通常取引
+      bonus: 16
+
   # 値段のばらつき: 村人(行商人も)ごとに、普通の取引の値段を ±この割合でばらつかせる(0.2 なら ±20%)。0 で無効
   #   対象: price の取引、buy にエメラルドなどの通貨を直接書いた取引(払う通貨の個数)、
   #         品物を買い取る取引(sell が通貨・reward。プレイヤーが払う品物の個数)
@@ -2400,15 +2413,18 @@ trades:
             max-uses: 12
             xp: 30
             price-multiplier: 0
+            group: 通常取引
           - buy: [GLOW_BERRIES:10]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
             price-multiplier: 0
+            group: 通常取引
           - buy: [CHORUS_FRUIT:4]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            group: 通常取引
           - buy-brew: レモネード
             reward: 4
             max-uses: 12

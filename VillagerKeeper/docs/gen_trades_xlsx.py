@@ -97,6 +97,10 @@ t=cfg['trades']
 ws.append(["取引の差し替え","trades.enabled",t['enabled'],"false にすると全職業バニラ"])
 ws.append(["選ぶ数の既定値","trades.default-pick",t['default-pick'],"選ぶ数を書かなかったレベルで選ぶ数"])
 ws.append(["系統の倍率","trades.group-bonus",t['group-bonus'],"持っている系統の候補が何倍選ばれやすいか"])
+for k,v in (t.get('group-split') or {}).items():
+    jp=dict(PROFS).get(k,k)
+    ws.append([f"{jp}の既定の系統",f"trades.group-split.{k}.default-group",v.get('default-group'),f"{jp}は系統を混ぜない。最初に決まった系統と、この系統だけが出る"])
+    ws.append([f"{jp}の系統の倍率",f"trades.group-split.{k}.bonus",v.get('bonus'),f"{jp}で、決まった系統が既定の系統の何倍選ばれやすいか"])
 ws.append(["スポナー対策","trades.protect-spawners",t.get('protect-spawners',True),"村人・行商人から買ったスポーンエッグをスポナーに使えなくする"])
 for u in cfg['currency']['units']:
     ws.append(["通貨","currency.units",u['item'],f"価値 {u['value']}(エメラルド換算)"])

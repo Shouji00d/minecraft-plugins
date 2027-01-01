@@ -55,6 +55,8 @@ final class TradeManager {
     final NamespacedKey keyVariance;
     /** random-enchant・random-book で選んだエンチャント */
     final NamespacedKey keyChosen;
+    /** group-split の職業で決まった系統。設定から取引が消えても系統が変わらないように、選んだ取引とは別に覚えておく */
+    final NamespacedKey keyGroup;
 
     /** 探検家の地図を探して見つからなかった取引 "2:id=<設定のハッシュ>"(引き直すか設定を変えるまで、もう探さない) */
     final NamespacedKey keyMapMisses;
@@ -63,6 +65,8 @@ final class TradeManager {
     private int defaultPick;
     /** すでに持っている系統(group)の候補が選ばれやすくなる倍率 */
     private double groupBonus;
+    /** 系統ごとに取引を分ける職業(trades.group-split)。職業キー → 分け方 */
+    private Map<String, GroupSplit> splits = Collections.emptyMap();
     /** 値段のばらつき(村人ごと)の幅。0.2 なら ±20%。0 で無効 */
     private double priceVariance;
     private Currency currency = new Currency(List.of());
@@ -92,13 +96,14 @@ final class TradeManager {
         this.keyLevelers = new NamespacedKey(plugin, "level_players");
         this.keyVariance = new NamespacedKey(plugin, "trade_variance");
         this.keyChosen = new NamespacedKey(plugin, "trade_enchants");
+        this.keyGroup = new NamespacedKey(plugin, "trade_group");
         this.keyMapMisses = new NamespacedKey(plugin, "trade_map_misses");
         this.keySoldEgg = new NamespacedKey(plugin, "sold_spawn_egg");
     }
 
     List<NamespacedKey> pdcKeys() {
         return List.of(keyProfession, keyPicks, keyRendered, keyQuality, keyMaps, keyVillagerXp, keyLevelers, keyVariance,
-                keyMapMisses, keyChosen);
+                keyMapMisses, keyChosen, keyGroup);
     }
 
     // ------------------------------------------------------------------ config
@@ -110,6 +115,7 @@ final class TradeManager {
         enabled = plugin.getConfig().getBoolean("trades.enabled", true);
         defaultPick = Math.max(1, plugin.getConfig().getInt("trades.default-pick", 3));
         groupBonus = Math.max(0, plugin.getConfig().getDouble("trades.group-bonus", 4.0));
+        splits = loadSplits();
         protectSpawners = plugin.getConfig().getBoolean("trades.protect-spawners", true);
         priceVariance = plugin.getConfig().getDouble("trades.price-variance", 0);
         if (priceVariance < 0 || priceVariance > 0.9) {
@@ -228,6 +234,30 @@ final class TradeManager {
         plugin.getLogger().info("取引を差し替える職業: " + describe());
     }
 
+    /** trades.group-split を読む。config.yml に書いていなければ(jar に同梱の既定値は使わず)空 */
+    private Map<String, GroupSplit> loadSplits() {
+        Map<String, GroupSplit> out = new HashMap<>();
+        if (!plugin.getConfig().isSet("trades.group-split")) return out;
+        ConfigurationSection root = plugin.getConfig().getConfigurationSection("trades.group-split");
+        if (root == null) return out;
+        for (String prof : root.getKeys(false)) {
+            if (!root.isSet(prof)) continue;
+            ConfigurationSection sec = root.getConfigurationSection(prof);
+            if (sec == null) {
+                warn("trades.group-split." + prof + ": default-group と bonus を、職業の下に字下げして書いてください");
+                continue;
+            }
+            String def = sec.isSet("default-group") ? sec.getString("default-group", "").trim().toLowerCase(Locale.ROOT) : "";
+            double bonus = sec.isSet("bonus") ? sec.getDouble("bonus", groupBonus) : groupBonus;
+            if (bonus <= 0) {
+                warn("trades.group-split." + prof + ".bonus は 0 より大きい数で書いてください(1 として扱います)");
+                bonus = 1;
+            }
+            out.put(prof.trim().toLowerCase(Locale.ROOT), new GroupSplit(def.isEmpty() ? null : def, bonus));
+        }
+        return out;
+    }
+
     /**
      * trades.wandering-trader を読む。書き方は職業の 1 レベル分と同じ(pick と trades)。
      * buy-brew(お酒の買い取り)と explorer-map(探検家の地図)は村人専用なので使えない。
@@ -312,7 +342,7 @@ final class TradeManager {
         List<MerchantRecipe> added = new ArrayList<>();
         List<TradeOffer> taken = new ArrayList<>();
         while (added.size() < target) {
-            String next = pickWeighted(pool, remaining, held, slots, here, taken);
+            String next = pickWeighted(pool, remaining, held, slots, here, taken, null);
             if (next == null) break;
             remaining.remove(next);
             taken.add(pool.offers.get(next));
@@ -417,6 +447,7 @@ final class TradeManager {
         pdc.remove(keyMapMisses);
         pdc.remove(keyVariance);
         pdc.remove(keyChosen);
+        pdc.remove(keyGroup);
         pdc.remove(keyVillagerXp);
         pdc.remove(keyLevelers);
     }
@@ -466,6 +497,14 @@ final class TradeManager {
             for (int i = 0; i < oldIds.size() && i < current.size(); i++) previous.put(oldIds.get(i), current.get(i));
         }
 
+        // group-split の職業の系統。一度決まったら、職業を失うまで変えない(設定からその系統が無くなったときだけ決め直す)
+        GroupSplit split = splits.get(prof);
+        String storedGroup = pdc.get(keyGroup, PersistentDataType.STRING);
+        Set<String> lineage = Set.of();
+        if (split != null && !fresh) {
+            lineage = storedGroup != null && hasGroup(levels, storedGroup) ? Set.of(storedGroup) : split.decided(levels, picks);
+        }
+
         // 1) 現在のレベルまで、候補の選択をそろえる
         Set<String> here = null;   // 村人のバイオームの印(biome を書いた候補の判定用。必要になったら調べる)
         for (int lv = 1; lv <= level; lv++) {
@@ -490,7 +529,7 @@ final class TradeManager {
             List<String> remaining = new ArrayList<>(pool.offers.keySet());
             remaining.removeAll(chosen);
             if (chosen.size() < target) {
-                Set<String> held = heldGroups(levels, picks, lv, chosen);
+                Set<String> held = split == null ? heldGroups(levels, picks, lv, chosen) : lineage;
                 Set<String> slots = new HashSet<>();
                 for (String id : chosen) {
                     PickRule r = pool.rules.get(id);
@@ -512,7 +551,7 @@ final class TradeManager {
                     if (t != null) taken.add(t);
                 }
                 while (chosen.size() < target) {
-                    String next = pickWeighted(pool, remaining, held, slots, here, taken);
+                    String next = pickWeighted(pool, remaining, held, slots, here, taken, split);
                     if (next == null) break;
                     remaining.remove(next);
                     TradeOffer cand = pool.offers.get(next);
@@ -525,12 +564,19 @@ final class TradeManager {
                     taken.add(cand);
                     PickRule r = pool.rules.get(next);
                     if (r != null) {
-                        held.addAll(r.groups);
+                        if (split == null) held.addAll(r.groups);
+                        else if (held.isEmpty()) held = lineage = split.of(r);
                         if (r.slot != null) slots.add(r.slot);
                     }
                 }
             }
             picks.put(lv, chosen);
+        }
+        if (split != null && !lineage.isEmpty()) {
+            String group = lineage.iterator().next();
+            if (!group.equals(storedGroup)) pdc.set(keyGroup, PersistentDataType.STRING, group);
+        } else if (fresh) {
+            pdc.remove(keyGroup);
         }
 
         // 2) 取引の並び(レベル順・選んだ順)
@@ -713,6 +759,12 @@ final class TradeManager {
         return held;
     }
 
+    /** この職業の候補に、その系統のものがあるか(今は作れない取引も数える) */
+    private static boolean hasGroup(TreeMap<Integer, Pool> levels, String group) {
+        for (Pool p : levels.values()) for (PickRule r : p.rules.values()) if (r.groups.contains(group)) return true;
+        return false;
+    }
+
     /**
      * 残りの候補から 1 つを重み付きで選ぶ。
      *   重み = weight(省略時 1) × (すでに持っている系統なら group-bonus)
@@ -720,10 +772,12 @@ final class TradeManager {
      *   always の候補は、ランダムより先に必ず選ばれる(書いた順)
      *   slot が同じ候補は、このレベルで 1 つまで(slots = すでに埋まった slot)
      *   すでに持っている取引(taken。前のレベルの分も含む)と同じ品物の候補は選ばない(allow-duplicate の取引は別)
+     * split があれば(trades.group-split)、held はその村人の系統 1 つだけで、ほかの系統の候補は選ばない:
+     *   村人の系統 = weight × bonus / default-group・系統の無い候補 = weight / 系統が決まる前 = どの候補も weight
      * 選べる候補がなければ null。
      */
     private String pickWeighted(Pool pool, List<String> remaining, Set<String> held, Set<String> slots, Set<String> here,
-                                List<TradeOffer> taken) {
+                                List<TradeOffer> taken, GroupSplit split) {
         for (String id : remaining) {
             PickRule r = pool.rules.get(id);
             if (r == null || !r.always) continue;
@@ -745,7 +799,8 @@ final class TradeManager {
                 if (r.slot != null && slots.contains(r.slot)) continue;
                 boolean match = holdsAny(r, held);
                 if (r.followOnly && !match) continue;
-                wgt = r.weight * (match ? groupBonus : 1);
+                if (split != null && !match && !split.allows(r, held)) continue;
+                wgt = r.weight * (match ? (split != null ? split.bonus : groupBonus) : 1);
             }
             if (wgt <= 0) continue;
             ids.add(id);
@@ -1295,6 +1350,43 @@ final class TradeManager {
     }
 
     /**
+     * 系統ごとに取引を分ける職業の設定(trades.group-split)。村人の系統は 1 つだけで、最初に選ばれた取引の系統になる。
+     * その村人には、その系統と defaultGroup(と系統の無い候補)だけが並ぶ。
+     */
+    record GroupSplit(String defaultGroup, double bonus) {
+
+        /** この取引で決まる系統(系統の無い取引なら空) */
+        Set<String> of(PickRule r) {
+            if (r == null || r.groups.isEmpty()) return Set.of();
+            return Set.of(defaultGroup != null && r.groups.contains(defaultGroup) ? defaultGroup : r.groups.iterator().next());
+        }
+
+        /**
+         * 系統を記録していない村人(1.18.0 以前)の系統を、選んである取引から決める。決まらなければ空。
+         * 前の版で系統が混ざった村人では、defaultGroup 以外で最初のもの。
+         */
+        Set<String> decided(TreeMap<Integer, Pool> levels, TreeMap<Integer, List<String>> picks) {
+            Set<String> found = Set.of();
+            for (Map.Entry<Integer, List<String>> e : picks.entrySet()) {
+                Pool p = levels.get(e.getKey());
+                if (p == null) continue;
+                for (String id : e.getValue()) {
+                    Set<String> g = of(p.rules.get(id));
+                    if (g.isEmpty()) continue;
+                    if (!g.contains(defaultGroup == null ? "" : defaultGroup)) return g;
+                    found = g;
+                }
+            }
+            return found;
+        }
+
+        /** 村人の系統でない候補を、並べてよいか */
+        boolean allows(PickRule r, Set<String> decided) {
+            return decided.isEmpty() || r.groups.isEmpty() || (defaultGroup != null && r.groups.contains(defaultGroup));
+        }
+    }
+
+    /**
      * 候補の選ばれ方。
      *   group:       系統の名前(1 つか、リスト)。同じ系統をすでに持っている村人ほど選ばれやすい
      *   weight:      選ばれやすさ(省略時 1)
@@ -1333,7 +1425,7 @@ final class TradeManager {
                     biomes.add(b);
                 }
             }
-            Set<String> groups = new HashSet<>();
+            Set<String> groups = new LinkedHashSet<>();   // 書いた順(group-split では最初の系統を使う)
             if (g instanceof List<?> list) {
                 for (Object o : list) if (o != null) groups.add(o.toString().trim().toLowerCase(Locale.ROOT));
             } else if (g != null) {
