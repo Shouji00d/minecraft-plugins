@@ -25,6 +25,7 @@ import java.util.Map;
  *
  *   EMERALD:3                … バニラのアイテム(minecraft: は省略可)
  *   mm:1EBc_hikikaekenn:2    … MythicMobs のアイテム(mythic: でも可)
+ *   qa:ak47:1                … QualityArmory の銃・弾など(qualityarmory: でも可)。名前は /qa give で使う名前
  *   brew:Wheatbeer           … Brewery のお酒(最高品質)
  *   brew:Wheatbeer:6         … 品質 6(1〜10)
  *   brew:Wheatbeer:10:1      … 品質 10、個数 1
@@ -32,6 +33,7 @@ import java.util.Map;
  *
  * 外部プラグインには依存させず、入っていれば反射で API を呼ぶ。
  *   MythicMobs                 MythicBukkit.inst().getItemManager().getItemStack(名前)
+ *   QualityArmory              QualityArmory.getCustomItemAsItemStack(getCustomItemByName(名前))
  *   Brewery / BreweryX         BreweryApi.createBrewItem(レシピ名, 品質)
  *   TheBrewingProject          TheBrewingProjectApi のレシピの手順どおりにお酒を作る(品質は常に最高)
  */
@@ -47,6 +49,10 @@ final class ItemResolver {
     private boolean mythicChecked;
     private Object mythicItemManager;
     private Method mythicGetItemStack;
+
+    private boolean armoryChecked;
+    private Method armoryGetByName;
+    private Method armoryGetItemStack;
 
     private final BrewSupport brews;
     private boolean tbpQualityWarned;
@@ -80,7 +86,7 @@ final class ItemResolver {
     /** サーバーに入っている、連携できるプラグインの名前(/vk status と起動ログ用) */
     static String describeIntegrations() {
         List<String> found = new java.util.ArrayList<>();
-        for (String name : List.of("MythicMobs", "BreweryX", "Brewery", "TheBrewingProject")) {
+        for (String name : List.of("MythicMobs", "QualityArmory", "BreweryX", "Brewery", "TheBrewingProject")) {
             if (Bukkit.getPluginManager().getPlugin(name) != null) found.add(name);
         }
         return found.isEmpty() ? "(なし)" : String.join(", ", found);
@@ -136,6 +142,16 @@ final class ItemResolver {
             item.setAmount(amount);
             return new Resolved(item, "mm_" + name);
         }
+        if (isArmory(lower)) {
+            String name = s.substring(s.indexOf(':') + 1).trim();
+            ItemStack item = armoryItem(name, where);
+            if (item == null) {
+                externalFailures++;
+                return null;
+            }
+            item.setAmount(amount);
+            return new Resolved(item, "qa_" + name);
+        }
 
         Material mat = Material.matchMaterial(s);
         if (mat == null || mat.isAir() || !mat.isItem()) {
@@ -153,6 +169,7 @@ final class ItemResolver {
         String lower = s.toLowerCase(Locale.ROOT);
         if (lower.startsWith("custom:")) return "custom_" + s.substring(7).trim();
         if (lower.startsWith("mm:") || lower.startsWith("mythic:")) return "mm_" + s.substring(s.indexOf(':') + 1).trim();
+        if (isArmory(lower)) return "qa_" + s.substring(s.indexOf(':') + 1).trim();
         Material mat = Material.matchMaterial(s);
         return mat == null ? null : mat.name();
     }
@@ -164,7 +181,8 @@ final class ItemResolver {
             String head = s.substring(0, colon).trim();
             String tail = s.substring(colon + 1).trim();
             boolean headIsPrefixOnly = head.equalsIgnoreCase("mm") || head.equalsIgnoreCase("mythic")
-                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom");
+                    || head.equalsIgnoreCase("minecraft") || head.equalsIgnoreCase("custom")
+                    || head.equalsIgnoreCase("qa") || head.equalsIgnoreCase("qualityarmory");
             if (tail.matches("\\d+") && !headIsPrefixOnly) return new String[]{head, tail};
         }
         return new String[]{s, null};
@@ -207,6 +225,43 @@ final class ItemResolver {
             return null;
         }
         warner.warn(where + ": MythicMobs のアイテム \"" + name + "\" が見つかりません(名前の大文字・小文字も確認してください)");
+        return null;
+    }
+
+    // ------------------------------------------------------------------ QualityArmory
+
+    private static boolean isArmory(String lower) {
+        return lower.startsWith("qa:") || lower.startsWith("qualityarmory:");
+    }
+
+    private ItemStack armoryItem(String name, String where) {
+        if (!armoryChecked) {
+            armoryChecked = true;
+            Plugin qa = Bukkit.getPluginManager().getPlugin("QualityArmory");
+            if (qa != null) {
+                try {
+                    Class<?> c = qa.getClass().getClassLoader().loadClass("me.zombie_striker.qg.api.QualityArmory");
+                    Method byName = c.getMethod("getCustomItemByName", String.class);
+                    armoryGetItemStack = c.getMethod("getCustomItemAsItemStack", byName.getReturnType());
+                    armoryGetByName = byName;
+                } catch (ReflectiveOperationException | LinkageError | RuntimeException ex) {
+                    warner.warn("QualityArmory の API を呼び出せませんでした: " + ex);
+                }
+            }
+        }
+        if (armoryGetByName == null) {
+            warner.warn(where + ": QualityArmory を使えないため \"qa:" + name + "\" を使えません");
+            return null;
+        }
+        try {
+            Object found = armoryGetByName.invoke(null, name);
+            Object result = found == null ? null : armoryGetItemStack.invoke(null, found);
+            if (result instanceof ItemStack item && item.getType() != Material.AIR) return item.clone();
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            warner.warn(where + ": QualityArmory のアイテム \"" + name + "\" を作れませんでした: " + ex);
+            return null;
+        }
+        warner.warn(where + ": QualityArmory のアイテム \"" + name + "\" が見つかりません(/qa give で使う名前を書いてください)");
         return null;
     }
 

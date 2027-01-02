@@ -550,6 +550,7 @@ trades:
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
   # MythicMobs のアイテムは "mm:アイテム名:個数" と書きます(例 "mm:smart_phone_green:1")。
+  # QualityArmory の銃・弾は "qa:名前:個数" と書きます(例 "qa:9mm:16")。名前は /qa give で使う名前です。
   # 下の custom-items に書いたアイテムは "custom:名前:個数" と書きます(例 "custom:チョココロネ:3")。
   # Brewery のお酒は "brew:レシピ名:品質" と書きます(品質 1〜10、省略すると 10)。
   #   例 "brew:Wheatbeer"、"brew:Apple Cider:8"

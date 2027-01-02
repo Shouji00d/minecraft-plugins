@@ -1,11 +1,11 @@
-# VillagerKeeper 1.18.1
+# VillagerKeeper 1.19.0
 
 村人の取引を config.yml の候補からバニラと同じようにランダムで選ばせ、就職した村人がプレイヤー以外の原因で死んだときに復活させる Paper 用プラグインです。
 Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 
 ## 使い方
 
-1. `VillagerKeeper-1.18.1.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
+1. `VillagerKeeper-1.19.0.jar` をサーバーの `plugins` フォルダに入れる(古い VillagerKeeper の jar は消す)
 2. サーバーを起動すると `plugins/VillagerKeeper/config.yml` ができる
 3. config.yml を編集して `/vk reload`
 
@@ -39,6 +39,7 @@ Shopkeepers の店員と Citizens の NPC は処理の対象外です。
 - ゾンビ化: バニラどおり。治療すると元の村人(職業・取引・登録)に戻り、治療されないまま倒されたら戻らない
 - 外部アイテムを作れないとき: MythicMobs・Brewery の読み込み遅れや不具合でアイテムを作れない間、その取引をすでに持っている村人からは取引を消さず、並んでいるものをそのまま残す(その間は値引きなし、お酒の買い取りは取引できない。作れるようになって `/vk reload` すると元の設定に合わせ直す)。config.yml から消した取引は、これまでどおり別の候補に置き換わる
 - MythicMobs: 取引のアイテムに `mm:アイテム名:個数` と書ける(MythicMobs が必要)
+- QualityArmory: 銃・弾などを `qa:名前:個数` と書ける(QualityArmory が必要)。名前は `/qa give` で使う名前(例 `qa:9mm:16`)
 - Brewery: お酒を `brew:レシピ名:品質` と書いて売らせられる(Brewery・BreweryX・TheBrewingProject のどれか)
 - お酒の販売: 取引候補に `sell-brew: レシピ名` と `price: 標準の値段` を書くと、村人ごとにランダムな品質のお酒を売る。値段は品質に応じて標準の 0.7〜2 倍、値引きしても標準の 0.7 倍まで(下の「お酒の販売」)
 - お酒の買い取り: 取引候補に `buy-brew: レシピ名` と `reward: 基準の代金` を書くと、取引画面でバニラの取引と同じようにお酒を売れる。代金は品質に応じて基準の 0.1〜2 倍(下の「お酒の買い取り」)
@@ -364,7 +365,7 @@ Java 21 と Maven を入れた状態で、このフォルダで次を実行し�
 mvn package
 ```
 
-`target/VillagerKeeper-1.18.1.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
+`target/VillagerKeeper-1.19.0.jar` ができます。pom.xml の `paper.version` はサーバーのバージョンに合わせてください。
 
 ## フォルダ構成
 
