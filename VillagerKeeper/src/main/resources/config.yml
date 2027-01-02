@@ -461,6 +461,8 @@ trades:
   #     一度決まった系統は、レベルが上がっても、復活しても変わりません(職業を失うと、次の就職で決め直し)
   #   ・default-group: どの系統の村人にも出る系統。村人の系統の候補が足りないときは、これで埋まります。省略できます
   #   ・bonus: 村人の系統の候補が、default-group の候補の何倍選ばれやすいか。省略すると group-bonus
+  #   ・groups: 「系統名: 割合」。書くと、取引を選ぶ前に、村人ごとにこの割合で系統を決めます(1.20.0 から)
+  #     まだ系統が決まっていない今いる村人も、次に取引画面を開いたときに決まり、合わない系統の取引は外れます
   #   系統を書いていない候補は、どの系統の村人にも出ます(default-group と同じ選ばれやすさ)。
   #   すでに選ばれている取引は変わりません。系統が混ざっている村人は、次のレベルから 1 つの系統に寄ります。
   #   職業ごと消すと、その職業は上の group-bonus の選び方に戻ります。
@@ -468,6 +470,12 @@ trades:
     butcher:
       default-group: 通常取引
       bonus: 16
+    # 矢師: 11 人に 1 人くらいが「銃」の矢師になり、通常の取引に加えて銃と弾を売る。ほかの矢師に銃と弾は出ない
+    fletcher:
+      default-group: 通常
+      groups:
+        通常: 10
+        銃: 1
 
   # 値段のばらつき: 村人(行商人も)ごとに、普通の取引の値段を ±この割合でばらつかせる(0.2 なら ±20%)。0 で無効
   #   対象: price の取引、buy にエメラルドなどの通貨を直接書いた取引(払う通貨の個数)、
@@ -496,6 +504,7 @@ trades:
   #
   # 1 レベルの書き方:
   #   pick:   このレベルで選ぶ数(候補より多ければ全部)
+  #   group-pick: 「系統名: 選ぶ数」。group-split の職業で、その系統の村人だけ pick の代わりに使う(省略可)
   #   trades: 候補のリスト
   #
   # 1 つの取引の書き方:
@@ -550,6 +559,7 @@ trades:
   #
   # アイテム名は英語の ID(EMERALD, DIAMOND, GOLDEN_CARROT など)です。
   # MythicMobs のアイテムは "mm:アイテム名:個数" と書きます(例 "mm:smart_phone_green:1")。
+  # QualityArmory の銃・弾は "qa:名前:個数" と書きます(例 "qa:9mm:16")。名前は /qa give で使う名前です。
   # 下の custom-items に書いたアイテムは "custom:名前:個数" と書きます(例 "custom:チョココロネ:3")。
   # Brewery のお酒は "brew:レシピ名:品質" と書きます(品質 1〜10、省略すると 10)。
   #   例 "brew:Wheatbeer"、"brew:Apple Cider:8"
@@ -6068,16 +6078,21 @@ trades:
             sell: EMERALD:1
             max-uses: 16
             xp: 2
+            group: 通常
           - buy: [EMERALD:1]
             sell: ARROW:16
             max-uses: 12
             xp: 1
+            group: 通常
           - buy: [EMERALD:1, GRAVEL:10]
             sell: FLINT:10
             max-uses: 12
             xp: 1
+            group: 通常
       2:
         pick: 3
+        group-pick:
+          銃: 4
         trades:
           - buy: [FLINT:26]
             sell: EMERALD:1
@@ -6085,132 +6100,195 @@ trades:
             xp: 10
             price-multiplier: 0
             always: true
+            group: 通常
           - buy: [EMERALD:2]
             sell: BOW:1
             max-uses: 12
             xp: 5
             always: true
+            group: 通常
           # 原木の買い取り(1 枠ランダム): オークの原木
           - buy: [OAK_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): サクラの原木
           - buy: [CHERRY_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): ポプラの原木(26.3 以降のサーバーのみ)
           - buy: [POPLAR_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): トウヒの原木
           - buy: [SPRUCE_LOG:22]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): シラカバの原木
           - buy: [BIRCH_LOG:20]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): ダークオークの原木
           - buy: [DARK_OAK_LOG:16]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): ペールオークの原木
           - buy: [PALE_OAK_LOG:16]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): 真紅の幹
           - buy: [CRIMSON_STEM:15]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): 歪んだ幹
           - buy: [WARPED_STEM:15]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): アカシアの原木
           - buy: [ACACIA_LOG:13]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): マングローブの原木
           - buy: [MANGROVE_LOG:12]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
           # 原木の買い取り(1 枠ランダム): ジャングルの原木
           - buy: [JUNGLE_LOG:10]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            slot: 原木買い取り
+            group: 通常
+          # ---- QualityArmory の銃・弾。「銃」の矢師にだけ、枠「弾」「銃」から 1 つずつ出る。弾薬が同じ銃と弾は揃いやすい
+          # 弾: 9mm
+          - price: 8
+            sell: "qa:9mm:16"
+            max-uses: 16
+            xp: 5
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 弾
+          # 弾: マスケットの玉
+          - price: 8
+            sell: "qa:musketball:16"
+            max-uses: 16
+            xp: 5
+            group: [銃, 弾薬 musketball]
+            weight: 50
+            slot: 弾
+          # 弾: ショットシェル
+          - price: 8
+            sell: "qa:shell:7"
+            max-uses: 16
+            xp: 5
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 弾
       3:
         pick: 4
+        group-pick:
+          銃: 6
         trades:
           - buy: [STRING:14]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             always: true
+            group: 通常
           - buy: [EMERALD:3]
             sell: CROSSBOW:1
             max-uses: 12
             xp: 10
             always: true
+            group: 通常
           # キノコの買い取り(1 枠ランダム): 茶色のキノコ
           - buy: [BROWN_MUSHROOM:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
+            group: 通常
           # キノコの買い取り(1 枠ランダム): 赤色のキノコ
           - buy: [RED_MUSHROOM:6]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
+            group: 通常
           # キノコの買い取り(1 枠ランダム): 真紅のキノコ
           - buy: [CRIMSON_FUNGUS:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
+            group: 通常
           # キノコの買い取り(1 枠ランダム): 歪んだキノコ
           - buy: [WARPED_FUNGUS:4]
             sell: EMERALD:1
             max-uses: 16
             xp: 20
             slot: キノコ買い取り
+            group: 通常
           # キノコの販売(1 枠ランダム): 茶色のキノコ
           - buy: [EMERALD:8]
             sell: BROWN_MUSHROOM:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
+            group: 通常
           # キノコの販売(1 枠ランダム): 赤色のキノコ
           - buy: [EMERALD:8]
             sell: RED_MUSHROOM:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
+            group: 通常
           # キノコの販売(1 枠ランダム): 真紅のキノコ
           - buy: [EMERALD:13]
             sell: CRIMSON_FUNGUS:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
+            group: 通常
           # キノコの販売(1 枠ランダム): 歪んだキノコ
           - buy: [EMERALD:13]
             sell: WARPED_FUNGUS:1
             max-uses: 12
             xp: 10
             slot: キノコ販売
+            group: 通常
           # キノコの販売(1 枠ランダム): mm:Deck1up
           - buy: ["mm:1EBc_hikikaekenn:6"]
             sell: "mm:Deck1up:1"
@@ -6219,6 +6297,7 @@ trades:
             weight: 0.1
             slot: キノコ販売
             biome: swamp
+            group: 通常
           # キノコの販売(1 枠ランダム): mm:DeckPup
           - buy: [EMERALD:17]
             sell: "mm:DeckPup:1"
@@ -6227,8 +6306,187 @@ trades:
             weight: 0.1
             slot: キノコ販売
             biome: swamp
+            group: 通常
+          # ---- QualityArmory の銃・弾。「銃」の矢師にだけ、枠「弾」「銃」から 1 つずつ出る。弾薬が同じ銃と弾は揃いやすい
+          # 弾: 9mm
+          - price: 8
+            sell: "qa:9mm:16"
+            max-uses: 16
+            xp: 10
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 弾
+          # 弾: マスケットの玉
+          - price: 8
+            sell: "qa:musketball:16"
+            max-uses: 16
+            xp: 10
+            group: [銃, 弾薬 musketball]
+            weight: 50
+            slot: 弾
+          # 弾: ショットシェル
+          - price: 8
+            sell: "qa:shell:7"
+            max-uses: 16
+            xp: 10
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 弾
+          # 弾: 5.56 NATO
+          - price: 16
+            sell: "qa:556:12"
+            max-uses: 16
+            xp: 10
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 弾
+          # 弾: 7.62x39mm
+          - price: 24
+            sell: "qa:762:12"
+            max-uses: 16
+            xp: 10
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 弾
+          # 銃: Enfield(弾 9mm)
+          - price: 15
+            sell: "qa:enfield:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: P30(弾 9mm)
+          - price: 21
+            sell: "qa:p30:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: SW-1911(弾 9mm)
+          - price: 21
+            sell: "qa:sw1911:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: Makarov "PM"(弾 9mm)
+          - price: 21
+            sell: "qa:makarov:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: Mauser C96(弾 9mm)
+          - price: 21
+            sell: "qa:mauser:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: FN-Five-Seven(弾 9mm)
+          - price: 21
+            sell: "qa:fnfiveseven:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: Magnum(弾 9mm)
+          - price: 21
+            sell: "qa:magnum:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: "Harper's Ferry" Flintlock Pistol(弾 マスケットの玉)
+          - price: 15
+            sell: "qa:flintlockpistol:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 musketball]
+            weight: 50
+            slot: 銃
+          # 銃: "Brown Bess" Musket(弾 マスケットの玉)
+          - price: 15
+            sell: "qa:musket:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 musketball]
+            weight: 50
+            slot: 銃
+          # 銃: 火縄銃(弾 マスケットの玉)
+          - price: 84
+            sell: "qa:hinawa:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 musketball]
+            weight: 50
+            slot: 銃
+          # 銃: Henry Rifle(弾 5.56 NATO)
+          - price: 15
+            sell: "qa:henryrifle:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: Auto9(弾 5.56 NATO)
+          - price: 21
+            sell: "qa:auto9:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: Sawed-off Shotgun(弾 ショットシェル)
+          - price: 30
+            sell: "qa:sawedoffshotgun:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 銃
+          # 銃: Spas-12(弾 ショットシェル)
+          - price: 30
+            sell: "qa:spas12:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 銃
+          # 銃: Remington(弾 ショットシェル)
+          - price: 30
+            sell: "qa:remington:1"
+            max-uses: 3
+            xp: 10
+            price-multiplier: 0.2
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 銃
       4:
         pick: 3
+        group-pick:
+          銃: 5
         trades:
           # 集中
           - price: 20
@@ -6237,10 +6495,12 @@ trades:
             max-uses: 1
             xp: 30
             price-multiplier: 0.2
+            group: 通常
           - buy: [FEATHER:24]
             sell: EMERALD:1
             max-uses: 16
             xp: 30
+            group: 通常
           # ランダムなエンチャント(値段 2 + レベル)
           - price: 2
             sell: BOW:1
@@ -6248,6 +6508,7 @@ trades:
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
+            group: 通常
           # 長弓
           - price: 7
             sell: "mm:Normal_Bow1:1"
@@ -6255,6 +6516,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: [snow, taiga]
+            group: 通常
           # 合成弓
           - price: 9
             sell: "mm:Normal_Bow2:1"
@@ -6262,6 +6524,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: [desert, savanna]
+            group: 通常
           # 和弓
           - price: 11
             sell: "mm:Normal_Bow3:1"
@@ -6269,55 +6532,413 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: [swamp, ocean]
+            group: 通常
           # 原木の買い取り(1 枠ランダム): オークの原木
           - buy: [OAK_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常
           # 原木の買い取り(1 枠ランダム): サクラの原木
           - buy: [CHERRY_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常
           # 原木の買い取り(1 枠ランダム): ポプラの原木(26.3 以降のサーバーのみ)
           - buy: [POPLAR_LOG:18]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常
           # 原木の買い取り(1 枠ランダム): トウヒの原木
           - buy: [SPRUCE_LOG:22]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常
           # 原木の買い取り(1 枠ランダム): シラカバの原木
           - buy: [BIRCH_LOG:20]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常
           # ダークオークの葉っぱ
           - buy: [EMERALD:3]
             sell: DARK_OAK_LEAVES:10
             max-uses: 16
             xp: 10
             biome: jungle
+            group: 通常
           # ジャングルの葉っぱ
           - buy: [EMERALD:3]
             sell: JUNGLE_LEAVES:8
             max-uses: 16
             xp: 10
             biome: swamp
+            group: 通常
           # 原木の買い取り(1 枠ランダム): ペールオークの原木
           - buy: [PALE_OAK_LOG:16]
             sell: EMERALD:1
             max-uses: 16
             xp: 10
+            group: 通常
+          # ---- QualityArmory の銃・弾。「銃」の矢師にだけ、枠「弾」「銃」から 1 つずつ出る。弾薬が同じ銃と弾は揃いやすい
+          # 弾: 9mm
+          - price: 8
+            sell: "qa:9mm:16"
+            max-uses: 16
+            xp: 15
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 弾
+          # 弾: ショットシェル
+          - price: 8
+            sell: "qa:shell:7"
+            max-uses: 16
+            xp: 15
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 弾
+          # 弾: 5.56 NATO
+          - price: 16
+            sell: "qa:556:12"
+            max-uses: 16
+            xp: 15
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 弾
+          # 弾: 7.62x39mm
+          - price: 24
+            sell: "qa:762:12"
+            max-uses: 16
+            xp: 15
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 弾
+          # 弾: 融合シェル
+          - price: 16
+            sell: "qa:fusion_cell:32"
+            max-uses: 16
+            xp: 15
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 弾
+          # 弾: FlamerFuel
+          - price: 16
+            sell: "qa:fuel:8"
+            max-uses: 16
+            xp: 15
+            group: [銃, 弾薬 fuel]
+            weight: 50
+            slot: 弾
+          # 銃: Glock-17(弾 9mm)
+          - price: 54
+            sell: "qa:glock:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: Deagle(弾 9mm)
+          - price: 54
+            sell: "qa:deagle:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: Skorpion vz.61(弾 9mm)
+          - price: 48
+            sell: "qa:skorpion:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: UMP(弾 9mm)
+          - price: 51
+            sell: "qa:ump:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: UZI(弾 9mm)
+          - price: 60
+            sell: "qa:uzi:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: Mac-10(弾 9mm)
+          - price: 75
+            sell: "qa:mac10:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: MP5K(弾 9mm)
+          - price: 75
+            sell: "qa:mp5k:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: STEN Gun(弾 9mm)
+          - price: 75
+            sell: "qa:sten:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: MP 40(弾 9mm)
+          - price: 114
+            sell: "qa:mp40:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: M16(弾 5.56 NATO)
+          - price: 108
+            sell: "qa:m16:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: M4A1s(弾 5.56 NATO)
+          - price: 108
+            sell: "qa:m4a1s:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: M4A1s (Burst)(弾 5.56 NATO)
+          - price: 108
+            sell: "qa:m4a1sburst:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: FAMAS-G2(弾 5.56 NATO)
+          - price: 135
+            sell: "qa:famas:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: Galil-AR(弾 5.56 NATO)
+          - price: 135
+            sell: "qa:galil:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: FN Fal(弾 7.62x39mm)
+          - price: 114
+            sell: "qa:fnfal:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: VZ.58(弾 7.62x39mm)
+          - price: 135
+            sell: "qa:vz58:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: AK47(弾 7.62x39mm)
+          - price: 150
+            sell: "qa:ak47:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: AK47-U(弾 7.62x39mm)
+          - price: 150
+            sell: "qa:ak47u:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: CTAR-21(弾 7.62x39mm)
+          - price: 150
+            sell: "qa:ctar21:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: SG-553(弾 5.56 NATO)
+          - price: 96
+            sell: "qa:sg553:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: Sturmgewehr 44(弾 7.62x39mm)
+          - price: 114
+            sell: "qa:sturmgewehr44:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: FN-P90(弾 5.56 NATO)
+          - price: 90
+            sell: "qa:fnp90:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: DP-27(弾 7.62x39mm)
+          - price: 90
+            sell: "qa:dp27:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: Vera(弾 5.56 NATO)
+          - price: 90
+            sell: "qa:vera:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: AA-12(弾 ショットシェル)
+          - price: 120
+            sell: "qa:aa12:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 銃
+          # 銃: Pancor Jackhammer(弾 ショットシェル)
+          - price: 120
+            sell: "qa:pancorjackhammer:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 shell]
+            weight: 50
+            slot: 銃
+          # 銃: "That Gun"(弾 5.56 NATO)
+          - price: 60
+            sell: "qa:thatgun:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: Lazer Rifle(弾 融合シェル)
+          - price: 60
+            sell: "qa:lazerrifle:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 銃
+          # 銃: Institute Rifle(弾 融合シェル)
+          - price: 60
+            sell: "qa:instituterifle:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 銃
+          # 銃: "Blaster" Pistol(弾 融合シェル)
+          - price: 48
+            sell: "qa:blaster:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 銃
+          # 銃: "Needler"(弾 融合シェル)
+          - price: 60
+            sell: "qa:alienneedler:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 銃
+          # 銃: UNSCAssaultRifle(弾 5.56 NATO)
+          - price: 114
+            sell: "qa:unscassaultrifle:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: M41PulseRifle(弾 5.56 NATO)
+          - price: 150
+            sell: "qa:m41pulserifle:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
       5:
         pick: 3
+        group-pick:
+          銃: 5
         trades:
           - buy: [TRIPWIRE_HOOK:8]
             sell: EMERALD:1
             max-uses: 12
             xp: 30
+            group: 通常
           # ランダムなエンチャント(値段 3 + レベル)
           - price: 3
             sell: CROSSBOW:1
@@ -6325,12 +6946,14 @@ trades:
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
+            group: 通常
           # コンポジットボウ
           - price: 14
             sell: "mm:Normal_Bow4:1"
             max-uses: 3
             xp: 15
             price-multiplier: 0.2
+            group: 通常
           # 獣の骨弓
           - price: 28
             sell: "mm:Hy_Bow1:1"
@@ -6338,6 +6961,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: jungle
+            group: 通常
           # イケてる弓
           - price: 21
             sell: "mm:Hy_Bow2:1"
@@ -6345,6 +6969,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: [snow, taiga]
+            group: 通常
           # 少女の弓
           - price: 57
             sell: "mm:Nether_Bow1:1"
@@ -6352,6 +6977,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: [swamp, ocean]
+            group: 通常
           # 大地の弓
           - price: 48
             sell: "mm:Nether_Bow2:1"
@@ -6359,6 +6985,7 @@ trades:
             xp: 15
             price-multiplier: 0.2
             biome: [desert, savanna]
+            group: 通常
           # 仕込みの弓
           - buy: ["mm:1EBc_hikikaekenn:16", "mm:Material_spirit_mass:2"]
             sell: "mm:UniqueBow2:1"
@@ -6367,6 +6994,7 @@ trades:
             price-multiplier: 0.2
             weight: 0.1
             biome: [desert, snow, jungle]
+            group: 通常
           # 剛射（近接攻撃力反映8割＋自ノックバック飛行不可、戦闘勢の権限必須）
           - price: 110
             sell: ENCHANTED_BOOK:1
@@ -6375,6 +7003,7 @@ trades:
             xp: 30
             price-multiplier: 0.2
             weight: 0.2
+            group: 通常
           # 追撃（近接攻撃力反映2割、戦闘勢の権限必須）
           - price: 100
             sell: ENCHANTED_BOOK:1
@@ -6383,6 +7012,201 @@ trades:
             xp: 30
             price-multiplier: 0.2
             weight: 0.2
+            group: 通常
+          # ---- QualityArmory の銃・弾。「銃」の矢師にだけ、枠「弾」「銃」から 1 つずつ出る。弾薬が同じ銃と弾は揃いやすい
+          # 弾: 5.56 NATO
+          - price: 16
+            sell: "qa:556:12"
+            max-uses: 16
+            xp: 20
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 弾
+          # 弾: 7.62x39mm
+          - price: 24
+            sell: "qa:762:12"
+            max-uses: 16
+            xp: 20
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 弾
+          # 弾: 融合シェル
+          - price: 16
+            sell: "qa:fusion_cell:32"
+            max-uses: 16
+            xp: 20
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 弾
+          # 弾: FlamerFuel
+          - price: 16
+            sell: "qa:fuel:8"
+            max-uses: 16
+            xp: 20
+            group: [銃, 弾薬 fuel]
+            weight: 50
+            slot: 弾
+          # 弾: .50BMG
+          - price: 960
+            sell: "qa:50bmg:2"
+            max-uses: 4
+            xp: 20
+            group: [銃, 弾薬 50bmg]
+            weight: 50
+            slot: 弾
+          # 銃: SKS-45(弾 7.62x39mm)
+          - price: 60
+            sell: "qa:sks:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: Dragunov(弾 7.62x39mm)
+          - price: 63
+            sell: "qa:dragunov:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: Kar-98K(弾 7.62x39mm)
+          - price: 75
+            sell: "qa:kar98k:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: M40(弾 7.62x39mm)
+          - price: 81
+            sell: "qa:m40:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: M1 Garand(弾 7.62x39mm)
+          - price: 81
+            sell: "qa:m1garand:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: AWP(弾 7.62x39mm)
+          - price: 90
+            sell: "qa:awp:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: Barrett-M82(弾 .50BMG)
+          - price: 120
+            sell: "qa:barrett:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 50bmg]
+            weight: 50
+            slot: 銃
+          # 銃: AS-Val(弾 7.62x39mm)
+          - price: 210
+            sell: "qa:asval:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: PPSh-41(弾 7.62x39mm)
+          - price: 210
+            sell: "qa:ppsh41:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: RPK(弾 7.62x39mm)
+          - price: 210
+            sell: "qa:rpk:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: PKP(弾 7.62x39mm)
+          - price: 360
+            sell: "qa:pkp:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 762]
+            weight: 50
+            slot: 銃
+          # 銃: Minigun(弾 5.56 NATO)
+          - price: 450
+            sell: "qa:minigun:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 556]
+            weight: 50
+            slot: 銃
+          # 銃: Flamer(弾 FlamerFuel)
+          - price: 240
+            sell: "qa:flamer:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 fuel]
+            weight: 50
+            slot: 銃
+          # 銃: Overwatch Pulse Rifle(弾 融合シェル)
+          - price: 150
+            sell: "qa:pulserifle:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 fusion_cell]
+            weight: 50
+            slot: 銃
+          # 銃: 10mmピストル(弾 9mm)
+          - price: 300
+            sell: "qa:10mmpistol:1"
+            max-uses: 3
+            xp: 15
+            price-multiplier: 0.2
+            group: [銃, 弾薬 9mm]
+            weight: 50
+            slot: 銃
+          # 銃: ヘカートII(弾 .50BMG)
+          - buy: ["mm:1EBc_hikikaekenn:48"]
+            sell: "qa:barrett_hecate2:1"
+            max-uses: 1
+            xp: 45
+            price-multiplier: 0.2
+            group: [銃, 弾薬 50bmg]
+            weight: 5
+            slot: 銃
+          # 銃: ZVファルコン(弾 .50BMG)
+          - buy: ["mm:1EBc_hikikaekenn:48"]
+            sell: "qa:barrett_zv:1"
+            max-uses: 1
+            xp: 45
+            price-multiplier: 0.2
+            group: [銃, 弾薬 50bmg]
+            weight: 5
+            slot: 銃
 
     # 聖職者(Excel の「聖職者」シートから作成)
     cleric:
